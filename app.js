@@ -102,8 +102,8 @@ function explain(r, then, done = 'Try one') {
   if (!DEMOS[r.id]) return show(`<h1 class="sm">${r.ask}</h1>${body(r)}<div class="acts">${btn('go', 'Try one', 1)}</div>`, { go: [GO, then] });
   let last = false, d;
   const step = () => last ? then() : d.next();
-  show(`<h1 class="sm">${r.ask}</h1><div class="rule">${r.rule}</div><div id="demo"></div><div class="acts">${btn('go', 'Next step', 1)}<button id="skip">Skip</button></div>`, { go: [GO, step], skip: [[], then] });
-  d = runDemo($('#demo'), r.id, end => { last = end; $('#go').textContent = end ? done : 'Next step'; $('#skip').hidden = end; });
+  show(`<h1 class="sm">${r.ask}</h1><div class="rule">${r.rule}</div><div id="demo"></div><div class="acts">${btn('go', 'Next step', 1)}<button id="skip">Skip</button></div><div class="play" id="play"></div>`, { go: [GO, step], skip: [[], then] });
+  d = runDemo($('#demo'), $('#play'), r.id, end => { last = end; $('#go').textContent = end ? done : 'Next step'; $('#skip').hidden = end; });
 }
 function ask(it, r) {
   show(`<h1>${r.ask}</h1><div class="acts">${btn('rev', 'Show the answer', 1)}</div>`, { rev: [GO, () => reveal(it, r)] });
@@ -220,10 +220,10 @@ function list() {
   if (spot) { scrollTo(0, spot); spot = 0; }
   m.querySelectorAll('#list button').forEach(b => b.onclick = () => {
     const r = byId[b.dataset.id], y = scrollY;
-    show(`<p class="tag ${r.kind}"><span class="k">${KINDS[r.kind][0]}</span> ${GRADES[r.g]}</p><h1>${r.name}</h1><p>${r.ask}</p>${DEMOS[r.id] ? `${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div>` : body(r)}<div class="acts">${DEMOS[r.id] ? btn('go', 'Next step', 1) : ''}${btn('bk', 'Back')}</div>`, { bk: [['Escape'], () => { spot = y; list(); }] }, false);
+    show(`<p class="tag ${r.kind}"><span class="k">${KINDS[r.kind][0]}</span> ${GRADES[r.g]}</p><h1>${r.name}</h1><p>${r.ask}</p>${DEMOS[r.id] ? `${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div>` : body(r)}<div class="acts">${DEMOS[r.id] ? btn('go', 'Next step', 1) : ''}${btn('bk', 'Back')}</div>${DEMOS[r.id] ? '<div class="play" id="play"></div>' : ''}`, { bk: [['Escape'], () => { spot = y; list(); }] }, false);
     if (DEMOS[r.id]) {
       let last = false;
-      const d = runDemo($('#demo'), r.id, end => { last = end; $('#go').textContent = end ? 'Watch again' : 'Next step'; });
+      const d = runDemo($('#demo'), $('#play'), r.id, end => { last = end; $('#go').textContent = end ? 'Watch again' : 'Next step'; });
       $('#go').onclick = keys[' '] = keys.Enter = () => last ? d.again() : d.next();
     }
   });

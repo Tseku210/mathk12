@@ -4,6 +4,8 @@
 //   draw(v): the picture. .inN appears at step N, .dimN fades at step N. CSS keys other motion on data-step.
 //   sliders: [name, label, min, max], shown at the last step; digits marked data-d can be clicked instead
 //   tip: what to try at the end
+//   tall: the picture's height at its biggest, so that sliding never moves the buttons
+//   side: 1 if the picture is tall enough to hold the tip and sliders beside it
 const big = n => n.toLocaleString('en-US');
 const dg = (x, i, lo) => `<button type="button" class="dg" data-d="${i}" data-lo="${lo ? 1 : 0}" aria-label="Digit ${x}, click to change">${x}</button>`;
 const U = (s, k = '') => `<span class="under ${k}">${s}</span>`;
@@ -76,6 +78,7 @@ const DEMOS = {
     tip: 'Change the exponents and count the tiles.',
   },
   atri: {
+    tall: 159,
     start: { b: 8, h: 5, t: 2 }, sliders: [['t', 'Tip', 0, 8], ['b', 'Base', 3, 9], ['h', 'Height', 2, 7]], fix: v => { v.t = Math.min(v.t, v.b); },
     steps: v => [`How much space is inside this triangle?`, 'Make a copy and spin it around.', `Together they make a parallelogram with area ${v.b} × ${v.h} = ${v.b * v.h}.`, `The triangle is half of that: ${v.b * v.h / 2}.`],
     draw: v => { const u = 17, A = [20, 12 + v.h * u], B = [20 + v.b * u, A[1]], K = [20 + v.t * u, 12], m = [(B[0] + K[0]) / 2, (B[1] + K[1]) / 2];
@@ -83,6 +86,7 @@ const DEMOS = {
     tip: 'Slide the tip. The triangle leans, but does its area change?',
   },
   pyth: {
+    tall: 250, side: 1,
     start: { a: 3, b: 4 }, sliders: [['a', 'Side <i>a</i>', 1, 5], ['b', 'Side <i>b</i>', 1, 5]],
     steps: v => ['How are the three sides of a right triangle connected?', `Build a square on each leg, the two short sides. They hold ${v.a * v.a} and ${v.b * v.b} small squares.`, `Build one on the hypotenuse, the long side. It holds exactly ${v.a * v.a} + ${v.b * v.b} = ${v.a * v.a + v.b * v.b}.`, `So the hypotenuse is √${v.a * v.a + v.b * v.b}${Number.isInteger(Math.hypot(v.a, v.b)) ? ' = ' + Math.hypot(v.a, v.b) : ', about ' + Math.hypot(v.a, v.b).toFixed(1)}.`],
     draw: v => { const { a, b } = v, u = Math.min(22, 238 / (a + 2 * b), 238 / (2 * a + b)), ox = 6 + a * u, oy = 6 + (a + b) * u, P = (x, y) => [ox + x * u, oy - y * u];
@@ -92,6 +96,7 @@ const DEMOS = {
     tip: 'Change the sides. Do the two small squares always fill the big one?',
   },
   slope: {
+    side: 1,
     start: { run: 2, rise: 4 }, sliders: [['rise', 'Rise', -5, 5], ['run', 'Run', 1, 5]],
     steps: v => ['How steep is this line?', `Start at one point and go right ${v.run}. That is the run.`, v.rise ? `Then go ${v.rise > 0 ? 'up' : 'down'} ${Math.abs(v.rise)} to reach the line again. That is the rise.` : 'You are already back on the line, so the rise is 0.', `Slope is rise ÷ run: ${minus(v.rise)} ÷ ${v.run} = ${minus(+(v.rise / v.run).toFixed(2))}. ${v.rise ? `Each step right takes you ${v.rise > 0 ? 'up' : 'down'} that much.` : 'A flat line has slope 0.'}`],
     draw: v => { const m = v.rise / v.run, x0 = -Math.ceil(v.run / 2), y0 = -Math.ceil(v.rise / 2) || 0, x1 = x0 + v.run, y1 = y0 + v.rise, Y = x => gy(y0 + m * (x - x0));
@@ -99,6 +104,7 @@ const DEMOS = {
     tip: 'Change the rise and the run. How do you get a line that goes downhill?',
   },
   ymxb: {
+    side: 1,
     start: { m: 2, b: -3 }, sliders: [['m', 'Slope <i>m</i>', -3, 3], ['b', 'Start <i>b</i>', -3, 3]],
     steps: v => { const eq = `<i>y</i> = ${minus(v.m)}<i>x</i> ${v.b < 0 ? '−' : '+'} ${Math.abs(v.b)}`; return [`How do you draw ${eq}?`, `Start with <i>b</i>. Put a dot at ${minus(v.b)} on the <i>y</i>-axis.`, v.m ? `Then use <i>m</i>. Go 1 right and ${v.m > 0 ? 'up' : 'down'} ${Math.abs(v.m)}, and put another dot.` : 'Then use <i>m</i>. It is 0, so go right without going up or down.', `Join the dots. That line is ${eq}.`]; },
     draw: v => svg(228, 228, `${grid}<path class="ln in3" d="M${gx(-7)} ${gy(v.b - 7 * v.m)}L${gx(7)} ${gy(v.b + 7 * v.m)}"/><circle class="f in1" cx="114" cy="${gy(v.b)}" r="6"/><path class="go in2" d="M114 ${gy(v.b)}H133V${gy(v.b + v.m)}"/><circle class="f in2" cx="133" cy="${gy(v.b + v.m)}" r="6"/>`),
@@ -106,11 +112,12 @@ const DEMOS = {
   },
 };
 
-// Puts a demo into box. onStep(isLast) runs after each step. Returns {next, again}.
-function runDemo(box, id, onStep) {
+// Puts a demo into box. Its tip and sliders go into play, which sits below the buttons so that it never pushes them down.
+// onStep(isLast) runs after each step. Returns {next, again}.
+function runDemo(box, play, id, onStep) {
   const D = DEMOS[id], v = structuredClone(D.start); let step = 0;
-  box.innerHTML = '<div class="stage" data-step="0"></div><p class="cap" aria-live="polite"></p><div class="play" hidden></div>';
-  const [stage, cap, play] = box.children;
+  box.innerHTML = '<div class="stage" data-step="0"></div><p class="cap" aria-live="polite"></p>'; play.hidden = true; if (D.side) box.append(play);
+  const [stage, cap] = box.children; if (D.tall) stage.style.minHeight = D.tall + 'px';
   const paint = () => {
     stage.innerHTML = D.draw(v); cap.innerHTML = D.steps(v)[step];
     stage.querySelectorAll('[data-d]').forEach(b => { b.disabled = step < 3; b.onclick = e => { const k = +b.dataset.d, lo = +b.dataset.lo; v.d[k] = v.d[k] === 9 ? lo : v.d[k] + 1; paint(); if (!e.detail) stage.querySelector(`[data-d="${k}"]`).focus(); }; });

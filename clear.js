@@ -114,6 +114,7 @@ for (const id in CLEAR) { const r = RULES.find(z => z.id === id); Object.assign(
 
 // The same factors and multiples picture, one step at a time, for any two numbers.
 DEMOS.gcflcm = {
+  tall: 144,
   start: { a: 4, b: 6 }, sliders: [['a', 'First number', 2, 10], ['b', 'Second number', 2, 10]],
   steps: v => { const g = gcd(v.a, v.b), l = v.a * v.b / g; return [
     `Take two numbers: ${v.a} and ${v.b}.`,

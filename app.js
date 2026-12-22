@@ -102,7 +102,7 @@ function explain(r, then, done = 'Try one') {
   if (!DEMOS[r.id]) return show(`<h1 class="sm">${r.ask}</h1>${body(r)}<div class="acts">${btn('go', 'Try one', 1)}</div>`, { go: [GO, then] });
   let last = false, d;
   const step = () => last ? then() : d.next();
-  show(`<h1 class="sm">${r.ask}</h1><div class="rule">${r.rule}</div><div id="demo"></div><div class="acts">${btn('go', 'Next step', 1)}<button id="skip">Skip</button></div><div class="play" id="play"></div>`, { go: [GO, step], skip: [[], then] });
+  show(`<h1 class="sm">${r.ask}</h1>${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div><div class="acts">${btn('go', 'Next step', 1)}<button id="skip">Skip</button></div><div class="play" id="play"></div>`, { go: [GO, step], skip: [[], then] });
   d = runDemo($('#demo'), $('#play'), r.id, end => { last = end; $('#go').textContent = end ? done : 'Next step'; $('#skip').hidden = end; });
 }
 function ask(it, r) {

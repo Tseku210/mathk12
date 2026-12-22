@@ -1,4 +1,4 @@
-import { F } from './helpers';
+import { F, X } from './helpers';
 import { lesson } from './types';
 import type { Html, Lesson } from './types';
 
@@ -22,6 +22,7 @@ const line = (d: string, k: string, a = '') => `<path d="${d}" class="${k}" ${a}
 const arrow = (x: number, y: number, w: number, a: string) => line(`M${px(x)} ${y}h${w}m-7 -5l7 5l-7 5`, 'w0', a);
 const say = (x: number, y: number, s: Html | number, k = '', a = '') => `<text x="${px(x)}" y="${px(y)}" class="${k}" ${a}>${s}</text>`;
 const tapper = (what: string | number, label: string, s: Html, a = '') => `<g data-tap="${what}" role="button" tabindex="0" aria-label="${label}" ${a}>${s}</g>`;
+const over = (x: number, y: number, n: Html | number, d: Html | number, k = '', a = '') => G(a, say(x, y - 5, n, 'sm ' + k) + line(`M${px(x - 11)} ${y}h22`, 'w0') + say(x, y + 17, d, 'sm ' + k));   // a fraction
 // A number in a box. Tappable when it is given a label.
 const chip = (x: number, y: number, s: number, k: string, label?: string) => { const g = box(x, y, 46, 42, k, 'rx="8"') + say(x + 23, y + 28, s); return label ? tapper(s, label, g) : g; };
 
@@ -328,5 +329,103 @@ export const LESSONS: Record<string, Lesson> = {
         yes: '3 cones fill the can, so one cone is 90π ÷ 3 = 30π.' },
     ],
     rule: `${V('V')} = ${F(1, 3)} × ${c2(`π${V('r')}²${V('h')}`)}`, end: `${c2(`π${V('r')}²${V('h')}`)} is a can with the same width and height. The cone is a third of it.`,
+  }),
+  subneg: lesson({
+    v: { p: [0, 0, 0] },
+    draw: v => { const c = (j: number, y: number, s: string, k: string) => `<circle cx="${52 + j * 58}" cy="${y}" r="21" class="${k}"/>` + (k === 'gone' ? '' : say(52 + j * 58, y + 8, s, 'big')), Y = 156;
+      const at = (x: number, s: Html | number, k = '', a = '') => say(x, Y, s, 'big2 ' + k, a), score = (s: Html | number, from: number, to: number) => say(362, 38, s, 'st big', on(from, to));
+      return les(186, v.p.map((off, j) => tapper(j, 'Lost point', c(j, 30, '−', off ? 'gone' : 'k2'))).join('') + [0, 1, 2, 3, 4, 5, 6].map(j => c(j, 88, '+', 'k1')).join('') + say(292, 37, 'Score:', 'st', on(0, 5)) + score(v.p.some(Boolean) ? '?' : 4, 0, 0) + score('?', 1, 2) + score(7, 3, 5)
+        + G(on(2), at(118, 4) + at(145, '−') + at(186, '(−3)', 't2') + at(230, '=')) + at(268, '?', '', on(2, 2)) + at(268, 7, '', on(3, 4)) + G(on(5), at(268, 4) + at(297, '+', 't1') + at(326, 3, 't1'))
+        + G(on(6), say(118, Y + 25, 'a', 'v') + say(192, Y + 25, 'b', 'v t2') + say(268, Y + 25, 'a', 'v') + say(326, Y + 25, 'b', 'v t1')), '3 lost points above 7 won points'); },
+    beats: [
+      { q: `You won ${c1('7')} points and lost ${c2('3')}, so your score is 4. Then the judge says the lost points were a mistake. Tap them to take them away.`,
+        tap: (v, t) => { v.p[+t] = 1; }, ok: v => v.p.every(Boolean), goal: { p: [1, 1, 1] },
+        yes: 'The lost points were holding your score down. Now they are gone.' },
+      { q: `Taking away 3 lost points is written 4 − ${c2('(−3)')}. What is your score now?`, pick: ['1', '4', '7'], a: 2,
+        no: { 0: 'That is 4 − 3. It takes away won points, but you took away lost ones.', 1: 'That was the score with the lost points. Count what is left.' },
+        yes: 'Only the 7 won points are left. You took something away, and your score went up.' },
+      { q: 'Which of these gives the same answer as 4 − (−3)?', pick: ['4 − 3', '4 + 3', '−4 + 3'], a: 1,
+        no: { 0: 'That is 1. Your score went up, not down.', 2: 'That is −1. The 4 you start from stays a 4.' },
+        yes: 'Taking away 3 lost points is as good as winning 3 points.' },
+    ],
+    rule: `${V('a')} − ${c2(`(−${V('b')})`)} = ${V('a')} ${c1(`+ ${V('b')}`)}`, end: 'Two minus signs next to each other turn into a plus. You can start from any number: −2 − (−5) = −2 + 5 = 3.',
+  }),
+  ezero: lesson({
+    v: {},
+    draw: () => { const C = [54, 172, 288, 396], B = 102;
+      const row = (y: number, b: string, k: string, vals: (Html | number)[], from: number[]) => vals.map((n, j) => { const m = j && (C[j - 1] + C[j]) / 2; return G(on(from[j]), say(C[j], y, `<tspan class="${k}">${b}</tspan>${'³²¹⁰'[j]}${n === '' ? '' : ' = ' + n}`, 'big2' + (j === 3 ? ' t1' : '')) + (j ? line(`M${m - 12} ${y - 25}h24m-6 -4.500l6 4.500l-6 4.500`, 'w2') + say(m, y - 34, `÷ <tspan class="${k}">${b}</tspan>`, 'sm t2') : '')); }).join('');
+      return les(190, G(on(0, 3), C.map((x, j) => G(on(j), [...Array(8 >> j)].map((_, n) => box(x - (13 << j) / 2, B - n * 10, 13 << j, 7, 'k1', 'rx="2"')).join(''))).join(''))
+        + G(mv({ 4: 'translateY(-122px)' }), row(174, '2', '', [8, 4, 2, 1], [0, 1, 2, 3]) + say(C[3], 174, '2⁰ = ?', 'big2', on(2, 2))) + row(113, '5', '', [125, 25, 5, 1], [4, 4, 4, 5]) + say(C[3], 113, '5⁰ = ?', 'big2', on(4, 4)) + G(on(6), row(174, 'x', 'v', ['', '', '', 1], [6, 6, 6, 6])), 'A sheet of paper, folded and then opened one fold at a time'); },
+    beats: [
+      { q: `Fold a sheet of paper in half 3 times. It gets 2 × 2 × 2 = ${X(2, 3)} = 8 layers. Now open one fold. How many layers are left?`, pick: ['7', '6', '4'], a: 2,
+        no: { 0: 'Opening a fold takes away more than one layer. The last fold doubled them all.', 1: 'The last fold doubled the layers. Undo that.' },
+        yes: `Opening a fold divides the layers by 2. With 2 folds there are ${X(2, 2)} = 4.` },
+      { q: `Open another fold, and there are ${X(2, 1)} = 2 layers. Open the last one. With 0 folds, how many layers are there?`, pick: ['0', '1', '2'], a: 1,
+        no: { 0: 'Is the paper gone when you unfold it?', 2: `That is with 1 fold. Open it too.` },
+        yes: `The flat sheet is still there, so there is 1 layer. That means ${X(2, 0)} = 1.` },
+      { q: `Try it with 5. Now each step divides by 5. What is ${X(5, 0)}?`, pick: ['0', '1', '5'], a: 1,
+        no: { 0: 'The last step is 5 ÷ 5. How much is that?', 2: `That is ${X(5, 1)}. Divide by 5 once more.` },
+        yes: '5 ÷ 5 = 1. A number divided by itself is always 1.' },
+    ],
+    rule: `${X(V('x'), 0)} = ${c1('1')}`, end: `Whatever number you start with, the last step is ${V('x')} ÷ ${V('x')}, and that is 1. Only 0 doesn’t work, because you can’t divide by 0.`,
+  }),
+  eneg: lesson({
+    v: {},
+    draw: () => { const Y = [16, 46, 76, 116, 160, 204], from = [0, 0, 0, 1, 3, 5], X0 = 128, u = 38;
+      const bar = (j: number) => { const w = 4 * u / 2 ** j, y = Y[j], x = X0 + w; return G(on(Math.max(0, from[j] - 1)), say(X0 - 12, y + 7, `2${['²', '¹', '⁰', '⁻¹', '⁻²', '⁻³'][j]} =`, 'end big2')) + (j > 2 ? say(X0 + 8, y + 7, '?', 'big2', on(from[j] - 1, from[j] - 1)) : '')
+        + G(on(from[j]), box(X0, y - 9, w, 18, j > 2 ? 'k2' : 'k1', 'rx="2"') + (j < 3 ? say(x + 12, y + 7, 4 >> j, 'st big2') : over(x + 24, y, 1, 2 ** (j - 2), 't2'))) + (j > 2 ? G(on(j === 5 ? 5 : 3 + 3 * +(j === 3)), say(216, y + 7, '=', 'big2') + over(246, y, 1, `2${'¹²³'[j - 3]}`, 't2')) : ''); };
+      const step = (j: number) => { const a = Y[j - 1] + 7, b = Y[j] - 7; return G(on(Math.max(0, from[j] - 1)), line(`M20 ${a}V${b}m-4.500 -6l4.500 6l4.500 -6`, 'w0') + say(30, (a + b) / 2 + 6, '÷ 2', 'st sm')); };
+      return les(226, [0, 1, 2, 3, 4, 5].map(bar).join('') + [1, 2, 3, 4, 5].map(step).join(''), 'Bars that get half as long at each step'); },
+    beats: [
+      { q: `Each step down divides by 2. After ${X(2, 0)} = 1, the next step is ${X(2, '−1')}. What is it?`, pick: ['−2', '0', F(1, 2)], a: 2,
+        no: { 0: 'The next step is 1 ÷ 2. Can half of 1 be less than 0?', 1: 'Half of the bar is short, but it is still there.' },
+        yes: 'The next step is 1 ÷ 2, and that is one half. The exponent is negative, but the answer isn’t.' },
+      { q: `One more step down. What is ${X(2, '−2')}?`, pick: [F(1, 4), '−4', '−' + F(1, 2)], a: 0,
+        no: { 1: 'Keep dividing by 2. What is half of a half?', 2: 'Keep dividing by 2. A half of a half is still above 0.' },
+        yes: `Half of a half is a quarter. That is 1 divided by 2 × 2, so it is ${F(1, X(2, 2))}.` },
+      { q: `What is ${X(2, '−3')}?`, pick: [F(1, 6), F(1, 8), '−8'], a: 1,
+        no: { 0: `That is 1 over 2 × 3. But ${X(2, 3)} is 2 × 2 × 2.`, 2: 'The minus tells you to divide. It doesn’t make the answer negative.' },
+        yes: `${X(2, 3)} is 8, so ${X(2, '−3')} is ${F(1, 8)}.` },
+    ],
+    rule: `${X(V('x'), `−${V('a')}`)} = ${c2(F(1, X(V('x'), V('a'))))}`, end: `The minus means “one over”. Work out ${X(V('x'), V('a'))} first, then put it under a 1.`,
+  }),
+  circ: lesson({
+    v: { x: 0, n: 0 },
+    draw: v => { const r = 50, C = 60, X0 = 66, L = 2 * Math.PI * r, E = X0 + L, B = C + r + 1, P = 122;
+      const wheel = `<circle cx="${X0}" cy="${C}" r="${r}" class="k2"/>` + line(`M${X0} ${C}V${C + r}`, 'w2', `${on(0, 1)} style="transform-origin:${X0}px ${C}px;transform:rotate(${px(360 * v.x)}deg)"`)
+        + line(`M${X0 - r} ${C}H${X0 + r}`, 'w1', on(2, 3)) + line(`M${X0 - r} ${C}H${X0 + r}`, 'w1', on(5)) + line(`M${X0} ${C}V${C - r}`, 'w0', on(4)) + say(X0, C + 23, 'd', 'v t1', on(2, 3)) + say(X0, C + 23, '10', 't1', on(5, 5)) + say(X0, C + 23, 'd', 'v t1', on(6)) + say(X0 + 13, C - 18, '5', '', on(4, 5)) + say(X0 + 13, C - 18, 'r', 'v', on(6));
+      return les(182, line(`M${X0} ${B}H${px(X0 + L * v.x)}`, 'w2', on(0, 0)) + line(`M${X0} ${B}H${px(E)}`, 'w2', on(1)) + tapper('wheel', 'Lay the diameter along the line', wheel, `${drag('x', L, 0)} style="transform:translateX(${px(L * v.x)}px)"`)
+        + [0, 1, 2].slice(0, v.n).map(j => box(X0 + j * 2 * r, P, 2 * r, 24, 'k1') + say(X0 + (2 * j + 1) * r, P + 18, 'd', 'v t1', on(0, 4)) + say(X0 + (2 * j + 1) * r, P + 18, '10', 't1', on(5, 5)) + say(X0 + (2 * j + 1) * r, P + 18, 'd', 'v t1', on(6))).join('') + box(X0 + 6 * r, P, L - 6 * r, 24, 'k1', on(3))
+        + say((X0 + E) / 2, 174, 'about 3.14 diameters', 'sm', on(3, 5)) + say((X0 + E) / 2, 174, '<tspan class="v">C</tspan> = π × <tspan class="v">d</tspan>', 't2', on(6)), 'A wheel on the ground'); },
+    beats: [
+      { q: 'Roll the wheel once all the way around. It leaves an orange line on the ground.', slide: [['x', 'Roll the wheel', 0, 1, .01]], ok: v => v.x > .97, goal: { x: 1 },
+        yes: 'The line is as long as the edge of the wheel. This length around a circle is called the circumference.' },
+      { q: `The straight line through the middle of the wheel is its diameter, ${c1(V('d'))}. How many diameters fit on the orange line? Tap the wheel to lay them down.`, start: { x: 0 }, tap: v => { v.n++; }, ok: v => v.n === 3, goal: { n: 3 },
+        yes: '3 fit, and a small piece is left over. So the line is about 3.14 diameters long. It is the same for every circle, big or small, and this number is called π. You say it like “pie”.' },
+      { q: `The radius, ${V('r')}, goes from the middle to the edge. Here it is 5. How long is the orange line?`, pick: ['5π', '10π', '25π'], a: 1,
+        no: { 0: 'π counts how many diameters fit. How wide is the whole wheel?', 2: 'That is 5 × 5. The line is π diameters long. How long is the diameter?' },
+        yes: `The diameter is 2 × 5 = 10. So the line is π × 10 = 10π, about 31.4.` },
+    ],
+    rule: `${c2(V('C'))} = 2π${V('r')}, or π${c1(V('d'))}`, end: `These are the same, because 2 radii make 1 diameter. Use 2π${V('r')} if you know the radius, and π${c1(V('d'))} if you know the diameter.`,
+  }),
+  atrap: lesson({
+    v: { x: 0 },
+    draw: v => { const u = 21, L = 14, T = 34, B = T + 4 * u, off = 78, H = L + u, mid = (a: number, b: number) => L + (a + b) / 2 * u;
+      const both = (x: number, y: number, n: number, b: Html, k: string) => say(x, y, n, k, on(0, 5)) + say(x, y, b, k, on(6)), b = (n: number) => `<tspan class="v">b</tspan><tspan dy="5" style="font-size:.7em">${n}</tspan>`;
+      return les(188, shape([[L, B], [L + 10 * u, B], [L + 7 * u, T], [H, T]], 'k1') + line(`M${H} ${T}V${B}`, 'w0 dash') + both(H + 14, (T + B) / 2 + 7, 4, '<tspan class="v">h</tspan>', '') + both(mid(1, 7), T - 10, 6, b(1), 't1') + both(mid(0, 10), B + 25, 10, b(2), 't2')
+        + G(`${drag('x', -off, 0)} style="transform:translateX(${px((1 - v.x) * off)}px)"`, shape([[L + 7 * u, T], [L + 17 * u, T], [L + 16 * u, B], [L + 10 * u, B]], 'k0') + both(mid(7, 17), T - 10, 10, b(2), 't2') + both(mid(10, 16), B + 25, 6, b(1), 't1'))
+        + G(on(3), line(`M${L} ${B}H${L + 10 * u}`, 'w2') + line(`M${L + 10 * u} ${B}H${L + 16 * u}`, 'w1')) + G(on(3, 5), line(`M${L} ${B + 34}v7H${L + 16 * u}v-7`, 'thin2') + say(mid(0, 16), B + 61, 16))
+        + G(on(6), line(`M${L} ${B + 34}v7H${L + 16 * u}v-7`, 'thin2') + say(mid(0, 16), B + 61, b(1) + '<tspan dy="-5"> + </tspan>' + b(2))), 'Two trapezoids of the same size, one of them upside down'); },
+    beats: [
+      { q: 'A trapezoid has two parallel sides. Here they are 6 and 10. The gray one is the same shape, upside down. Slide it until the two fit together.', slide: [['x', 'Move the gray one', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
+        yes: 'They fit exactly and make a parallelogram. You can find its area with base × height.' },
+      { q: 'How long is the bottom of the whole parallelogram?', pick: ['10', '16', '20'], a: 1,
+        no: { 0: 'That is only the blue one. The gray one has a side at the bottom too.', 2: 'The gray one is upside down. Which of its sides is at the bottom?' },
+        yes: `One long side and one short side: ${c2('10')} + ${c1('6')} = 16.` },
+      { q: 'The parallelogram is 16 long and 4 tall. What is the area of the blue trapezoid?', pick: ['64', '20', '32'], a: 2,
+        no: { 0: 'That is both of them together. You want only the blue one.', 1: 'That adds 16 and 4. Multiply them, then think about how much of it is blue.' },
+        yes: '16 × 4 = 64 is both together. The blue one is half of that, 32.' },
+    ],
+    rule: `${V('A')} = ${F(1, 2)} × (${c1(`${V('b')}<sub>1</sub>`)} + ${c2(`${V('b')}<sub>2</sub>`)}) × ${V('h')}`, end: 'Add the two parallel sides and multiply by the height. That is two trapezoids, so take half.',
   }),
 };

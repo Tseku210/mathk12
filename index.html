@@ -21,7 +21,7 @@ h1.sm{font-size:21px;color:var(--soft)}h1.sm+.rule{margin-top:10px}
 [hidden]{display:none!important}
 .yn{display:grid;grid-template-columns:auto auto auto;gap:4px 22px;align-items:baseline}.yn>:nth-child(3n){font-size:19px;color:var(--soft)}.yn b{font:600 16px/1.4 Figtree,system-ui,sans-serif}.yn u{text-decoration-color:var(--pen);text-decoration-thickness:3px;text-underline-offset:5px}
 .stage{margin-top:24px;min-height:128px;font:500 52px/1.15 "STIX Two Text",Georgia,serif}
-.stage *{transition:opacity .25s,transform .25s cubic-bezier(.25,1,.5,1),color .25s,background-color .25s}.stage :is(.spin,.l,.r,.cut2){transition-timing-function:cubic-bezier(.645,.045,.355,1)}
+.stage *{transition:opacity .25s,transform .25s cubic-bezier(.25,1,.5,1),color .25s,background-color .25s}.stage :is(.l,.r,.cut2){transition-timing-function:cubic-bezier(.645,.045,.355,1)}
 .stage[data-step="0"] :is(.in1,.in2,.in3),.stage[data-step="1"] :is(.in2,.in3),.stage[data-step="2"] .in3{opacity:0;transform:translateY(6px)}
 .stage[data-step="2"] .dim2,.stage[data-step="3"] .dim2:not(.head){opacity:.32}
 .stage .bad{color:var(--red)}
@@ -38,7 +38,6 @@ h1.sm{font-size:21px;color:var(--soft)}h1.sm+.rule{margin-top:10px}
 .stage:is([data-step="2"],[data-step="3"]) .cut2{opacity:.25;text-decoration:line-through;transform:scale(.86)}
 svg.dem{margin:0;max-width:100%;overflow:hidden}svg.dem text{font-size:18px}svg.dem .gr{stroke:currentColor;stroke-width:1;opacity:.16}svg.dem .ax{stroke-width:1.4;opacity:.6}svg.dem .ln{stroke-width:3}svg.dem .go{stroke:var(--pen);stroke-width:5}
 svg.dem .s1{fill:color-mix(in srgb,var(--pen) 20%,transparent)}svg.dem .s2{fill:color-mix(in srgb,var(--red) 16%,transparent)}
-.spin{transform:rotate(0);opacity:0}.stage:not([data-step="0"]) .spin{transform:rotate(180deg);opacity:1}.stage[data-step="3"] .half{opacity:.3}svg.dem .par{stroke:var(--pen);stroke-width:4;opacity:0}.stage[data-step="2"] .par{opacity:1}
 .cap{font-size:20px;line-height:1.45;margin-top:16px;min-height:58px;max-width:34em}
 .play{margin-top:22px}.play p{margin:0;color:var(--pen);font-weight:500}.play label{display:flex;align-items:center;gap:12px;margin-top:6px;max-width:430px}.play input{flex:1;width:auto;accent-color:var(--pen);padding:0;border:0;height:28px;box-shadow:none}.play output{width:32px;text-align:right;font-weight:600}.play label{display:grid;grid-template-columns:138px 1fr 32px}
 #demo:has(svg.dem){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:36px;margin-top:22px}#demo:has(svg.dem) .stage{grid-row:1/3;margin:0}#demo .play{margin-top:4px}#demo .play label{grid-template-columns:66px 1fr 32px}#demo:has(svg.dem) .cap{margin:0;min-height:88px}
@@ -107,8 +106,9 @@ svg.les .thin{stroke-width:1;opacity:.35}svg.les .thin2{stroke-width:1.4;opacity
 .live [data-drag]{cursor:grab;touch-action:none}.live [data-tap]{cursor:pointer}[data-tap]{outline:0}[data-tap]:focus-visible>:first-child{stroke:var(--ink);stroke-width:3}.live [data-tap]:hover>:first-child{stroke:var(--ink);stroke-width:2.5}
 #reply{margin-top:16px}#reply .play{margin:0}#reply .play label{grid-template-columns:160px 1fr 32px;max-width:460px}.picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;max-width:640px}.picks button{font:500 20px/1.25 "STIX Two Text",Georgia,serif;min-height:52px;padding:6px 12px;justify-content:center;display:block;text-align:center}.picks .yes{border:2px solid var(--pen);color:var(--pen)}.picks .no{border-color:var(--red);color:var(--red);opacity:.75}
 main:has(#pic) #fb{min-height:54px;margin-top:16px;font-size:18px;max-width:37em}main:has(#pic) .acts{margin-top:16px}
+svg.les .mid{fill:color-mix(in srgb,var(--ink) 14%,var(--bg));stroke-width:1.5}svg.les .pour{animation:pour .9s}svg.les .fill{animation:fill .5s .3s backwards}@keyframes pour{45%{transform:scale(0)}}@keyframes fill{from{opacity:0}}
 @media(max-width:560px){.picks{grid-auto-flow:row}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <div id="bar" role="progressbar" aria-label="Today’s practice" aria-valuemin="0" aria-valuemax="100"><i></i></div>
 <main id="m"><h1>Loading…</h1></main>

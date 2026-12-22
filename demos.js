@@ -39,7 +39,6 @@ const adds = (n, num) => ({
 const tiles = (k, cls = () => '') => [...Array(k)].map((_, j) => `<span class="tl ${cls(j)}"><i>x</i></span>`).join('');
 const pw = (e, k = '') => `<span class="${k}"><i>x</i><sup>${e}</sup></span>`;
 const svg = (w, h, s) => `<svg class="dem" viewBox="0 0 ${w} ${h}" style="width:${w}px" aria-hidden="true">${s}</svg>`;
-const poly = (ps, a = '') => `<polygon points="${ps.map(p => p.map(z => +z.toFixed(2)).join()).join(' ')}" ${a}/>`;
 const grid = (() => { let s = ''; for (let k = 0; k <= 12; k++) s += `M${k * 19} 0V228M0 ${k * 19}H228`; return `<path class="gr" d="${s}"/><path class="ax" d="M114 0V228M0 114H228"/>`; })();
 const gx = x => 114 + 19 * x, gy = y => 114 - 19 * y;
 const minus = n => n < 0 ? '−' + -n : '' + n;
@@ -74,14 +73,6 @@ const DEMOS = {
     steps: v => [`In (<i>x</i><sup>${v.a}</sup>)<sup>${v.b}</sup>, the outside ${v.b} means ${v.b} copies of <i>x</i><sup>${v.a}</sup>.`, `Each copy has ${v.a} <i>x</i>${v.a > 1 ? '’s' : ''} in it.`, `${v.b} groups of ${v.a} is ${v.a * v.b}. That is why you multiply.`],
     draw: v => `<div class="pows join">${[...Array(v.b)].map(() => `<span class="grp in1"><span>${pw(v.a)}</span><span class="in2">${tiles(v.a)}</span></span>`).join('<span class="dot in1">·</span>')}</div><div class="line in3">= ${pw(v.a * v.b, 'ok')}</div>`,
     tip: 'Change the exponents and count the tiles.',
-  },
-  atri: {
-    tall: 159,
-    start: { b: 8, h: 5, t: 2 }, sliders: [['t', 'Tip', 0, 8], ['b', 'Base', 3, 9], ['h', 'Height', 2, 7]], fix: v => { v.t = Math.min(v.t, v.b); },
-    steps: v => ['Make a copy and spin it around.', `Together they make a parallelogram with area ${v.b} × ${v.h} = ${v.b * v.h}.`, `The triangle is half of that: ${v.b * v.h / 2}.`],
-    draw: v => { const u = 17, A = [20, 12 + v.h * u], B = [20 + v.b * u, A[1]], K = [20 + v.t * u, 12], C = [K[0] + B[0] - A[0], K[1]], m = [(B[0] + K[0]) / 2, (B[1] + K[1]) / 2];
-      return svg(330, 40 + v.h * u, `<g class="spin half" style="transform-origin:${m[0]}px ${m[1]}px">${poly([A, B, K], 'class="s2"')}</g>${poly([A, B, K], 'class="s1"')}${poly([A, B, C, K], 'class="par"')}<path class="p" d="M${K[0]} ${K[1]}V${A[1]}"/><text x="${(A[0] + B[0]) / 2}" y="${A[1] + 20}">${v.b}</text><text x="${K[0] + (v.t > v.b / 2 ? -12 : 12)}" y="${(A[1] + K[1]) / 2 + 12}">${v.h}</text>`); },
-    tip: 'Slide the tip. The triangle leans, but does its area change?',
   },
   slope: {
     side: 1,

@@ -219,4 +219,103 @@ const LESSONS = {
     ],
     end: `3 ÷ ${F(3, 4)} = 3 × ${F(4, 3)} = ${F(12, 3)} = 4`,
   },
+  trisum: {
+    v: { x: 0, w: 0 },
+    draw: v => { const [a, b, h] = v.w ? [30, 40, 112] : [50, 60, 132], R = Math.PI / 180, C = [v.w ? 262 : 247, 36], y = C[1] + h, A = [C[0] - h / Math.tan(a * R), y], B = [C[0] + h / Math.tan(b * R), y], r = 36;
+      const wedge = ([x, y], p, q, k) => line(`M${px(x)} ${px(y)}L${px(x + r * Math.cos(p * R))} ${px(y - r * Math.sin(p * R))}A${r} ${r} 0 0 0 ${px(x + r * Math.cos(q * R))} ${px(y - r * Math.sin(q * R))}Z`, k);
+      const torn = (P, p, q, k) => { const dx = C[0] - P[0], dy = C[1] - P[1]; return wedge(P, p, q, 'gone') + G(`${drag('x', dx, dy)} style="transform:translate(${px(P[0] + v.x * dx)}px,${px(P[1] + v.x * dy)}px) rotate(${px(180 * v.x)}deg)"`, wedge([0, 0], p, q, k)); };
+      const at = ([x, y], t, n, k) => say(x + 58 * Math.cos(t * R), y - 58 * Math.sin(t * R) + 6, n + '°', k), top = v.x > .5;
+      return les(212, shape([A, B, C], 'k0') + wedge(C, 180 + a, 360 - b, 'mid') + torn(A, 0, a, 'k1') + torn(B, 180 - b, 180, 'k2') + line(`M${C[0] - 120} ${C[1]}h240`, 'w0', on(2))
+        + G(on(3), (top ? at(C, 180 + a / 2, a, 't1') + at(C, 360 - b / 2, b, 't2') : at(A, a / 2, a, 't1') + at(B, 180 - b / 2, b, 't2')) + at(C, 270 + (a - b) / 2, 180 - a - b))
+        + say(230, 202, `<tspan class="t1">${a}</tspan> + <tspan class="t2">${b}</tspan> + ${180 - a - b} = 180`, 'big2', on(4)), 'A triangle with its three corners colored'); },
+    beats: [
+      { q: 'Tear off the two bottom corners. Drag them up next to the top corner.', slide: [['x', 'Move the corners', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
+        yes: 'The three corners fit together, and their top edge is a straight line.' },
+      { q: 'How many degrees are there along a straight line?', pick: ['90°', '180°', '360°'], a: 1,
+        no: { 0: 'That is a square corner. A straight line is two of those, side by side.', 2: 'That is a full turn, all the way around. A straight line is half of that.' },
+        yes: `So ${c1('50')} + ${c2('60')} + 70 has to be 180.` },
+      { q: 'What happens to the total if the top corner moves down and to the side?', pick: ['It goes up', 'It stays 180°', 'It goes down'], a: 1, start: { x: 0 }, goal: { x: 1, w: 1 },
+        no: { 0: 'The top angle gets wider. But what happens to the two at the bottom?', 2: 'The bottom angles get narrower. But what happens to the one at the top?' },
+        yes: 'The top angle gained 40°, and the other two lost 20° each. The corners still make a straight line.' },
+    ],
+    end: 'If you know two of the angles, take them away from 180° to find the third.',
+  },
+  atri: {
+    v: { x: 0, a: 3 },
+    draw: v => { const u = 25, X = 130, T = 40, B = T + 5 * u, R = X + 8 * u, P = X + v.a * u, m = (T + B) / 2;
+      let grid = ''; for (let k = 1; k < 8; k++) grid += `M${X + k * u} ${T}V${B}`; for (let k = 1; k < 5; k++) grid += `M${X} ${T + k * u}H${R}`;
+      const corner = (S, n) => { const o = `transform-origin:${px((S + P) / 2)}px ${m}px`; return shape([[S, T], [P, T], [S, B]], 'gone') + G(`${drag('x', (P - S) / 3, 5 * u / 3)} style="${o};transform:rotate(${px(n * 180 * v.x)}deg)"`, G(`${mv({ 6: `rotate(${-180 * n}deg)` })} style="${o}"`, shape([[S, T], [P, T], [S, B]], 'k2'))); };
+      return les(212, shape([[X, B], [R, B], [P, T]], 'k1') + corner(X, -1) + corner(R, 1) + line(grid, 'thin', on(2)) + line(`M${X} ${B}H${R}L${P} ${T}Z`, 'w1')
+        + line(`M${P} ${T}V${B}`, 'w0 dash', on(4)) + say((X + R) / 2, B + 27, '8', 't1', on(2, 5)) + say(X - 18, m + 6, '5', '', on(2, 5)) + say((X + R) / 2, B + 27, 'b', 'v t1', on(6)) + say(X - 18, m + 6, 'h', 'v', on(6)), 'A triangle in a box that is 8 wide and 5 tall'); },
+    beats: [
+      { q: 'This triangle sits in a box. Turn the two empty corners inward. Do they cover it?', slide: [['x', 'Turn the corners', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
+        yes: 'They cover it exactly. So the triangle is as big as the two empty corners together.' },
+      { q: 'The box is 8 wide and 5 tall. What is the area of the triangle?', pick: ['20', '40', '13'], a: 0,
+        no: { 1: 'That is the whole box. How much of it is the triangle?', 2: 'That adds the sides. Multiply them to get the area of the box first.' },
+        yes: 'The box is 8 × 5 = 40. The triangle is half of it, and that is 20.' },
+      { q: 'What happens to the area if the top corner slides along the top edge?', pick: ['It grows', 'It stays 20', 'It shrinks'], a: 1, start: { x: 0 }, goal: { x: 1, a: 7 },
+        no: { 0: 'One side gets longer. But is the triangle any wider or taller?', 2: 'It looks thinner. But is the base or the height any smaller?' },
+        yes: 'The two corners still cover it exactly. It is still half of the box.' },
+    ],
+    rule: `${V('A')} = ${F(1, 2)} × ${c1(V('b'))} × ${V('h')}`, end: 'Base times height is the whole box. The triangle is half of it.',
+  },
+  dist: {
+    v: {},
+    draw: () => { const X = 104, h = 30, n = [0, 1, 2, 3], y = k => 34 + k * 36, x = '<tspan class="v">x</tspan>', foot = (x, s, k, a = '') => say(x, 206, s, 'big2 ' + k, a);
+      const meals = (a, t) => G(a, say(X + 72, 22, 'pizza', 'sm') + n.map(k => box(X, y(k), 144, h, 'k1') + say(X + 72, y(k) + 21, x)).join('') + foot(X + 72, '4' + x, 't1', on(2))
+        + G(mv({ [t]: 'translateX(38px)' }), say(X + 178, 22, 'drink', 'sm') + n.map(k => box(X + 144, y(k), 68, h, 'k2') + say(X + 178, y(k) + 21, '3')).join('') + foot(X + 178, '?', 't2', on(2, 2)) + foot(X + 178, '12', 't2', on(3))) + say(X + 163, 206, '+', 'big2', on(2)));
+      return les(216, meals(on(0, 3), 2) + meals(on(6), 0)
+        + G(on(4, 5), say(X + 50, 22, 'pizza', 'sm') + say(X + 122, 22, 'off', 'sm') + n.map(k => box(X, y(k), 100, h, 'k1') + box(X + 100, y(k), 44, h, 'gone') + say(X + 50, y(k) + 21, x + ' − 2') + say(X + 122, y(k) + 21, '2', 't2')).join('') + G(on(5), foot(X + 50, '4' + x, 't1') + foot(X + 86, '−', '') + foot(X + 122, '8', 't2'))), 'Four rows, one for each lunch'); },
+    beats: [
+      { q: `One lunch is a pizza for ${c1('<i>x</i>')} dollars and a drink for ${c2('$3')}. You buy 4 lunches. What do you pay for?`, pick: ['4 pizzas and 1 drink', '4 pizzas and 4 drinks', '1 pizza and 4 drinks'], a: 1,
+        no: { 0: 'Every lunch comes with its own drink.', 2: 'Every lunch comes with its own pizza.' },
+        yes: `4(${V('x')} + 3) means 4 of everything inside the parentheses.` },
+      { q: `The pizzas cost ${c1('4<i>x</i>')} together. How much do the drinks cost?`, pick: ['$3', '$7', '$12'], a: 2,
+        no: { 0: 'That is one drink. You bought 4.', 1: 'That adds 4 and 3. You pay $3, four times.' },
+        yes: `4 × 3 = 12. So 4(${V('x')} + 3) = ${c1('4<i>x</i>')} + ${c2('12')}.` },
+      { q: `Next time you buy only 4 pizzas, and each one is ${c2('$2')} off. That is 4(${V('x')} − 2). What do you pay?`, pick: ['4<i>x</i> − 2', '<i>x</i> − 8', '4<i>x</i> − 8'], a: 2,
+        no: { 0: 'That takes off $2 only once. Every pizza is $2 off.', 1: 'You still buy 4 pizzas, not one.' },
+        yes: `$2 off, four times, is $8 off. So 4(${V('x')} − 2) = ${c1('4<i>x</i>')} − ${c2('8')}.` },
+    ],
+    rule: `${V('a')}(${c1(V('b'))} + ${c2(V('c'))}) = ${V('a')}${c1(V('b'))} + ${V('a')}${c2(V('c'))}`, end: `Multiply everything inside the parentheses by ${V('a')}, not only the first part.`,
+  },
+  addneg: {
+    v: { p: [0, 0, 0] },
+    draw: v => { const c = (j, y, s, k) => { const x = 114 + j * 58, off = v.p[j]; return tapper(s + j, s === '−' ? 'Lost point' : 'Won point', `<circle cx="${x}" cy="${y}" r="21" class="${off ? 'gone' : k}"/>` + (off ? '' : say(x, y + 8, s, 'big'))); };
+      const u = 9, X = 82, H = 40, bar = (y, a, n, s, k, t) => box(X + a * u, y, n * u, H, k, t) + say(X + (a + n / 2) * u, y + 27, s, '', t);
+      return les(152, G(on(0, 3), [0, 1, 2, 3, 4].map(j => c(j, 40, '−', 'k2')).join('') + [0, 1, 2].map(j => c(j, 102, '+', 'k1')).join('') + say(28, 46, '−5', 'big2 t2') + say(28, 108, '+3', 'big2 t1'))
+        + G(on(4), say(34, 47, '−20', 'big2 t2') + say(34, 107, '+35', 'big2 t1') + bar(20, 0, 20, '20', 'k2', on(4, 4)) + bar(80, 0, 35, '35', 'k1', on(4, 4)) + bar(20, 0, 20, '20', 'gone', on(5)) + bar(80, 0, 20, '20', 'gone', on(5)) + bar(80, 20, 15, '15', 'k1', on(5))), 'Lost points on top and won points below'); },
+    beats: [
+      { q: `You lose ${c2('5')} points in a game, then win ${c1('3')}. A lost point and a won point cancel out. Tap the pairs that cancel.`,
+        tap: (v, t) => { const j = +t[1]; if (j > 2) return 'There is no won point below that one to cancel it.'; v.p[j] = 1; }, ok: v => v.p.every(Boolean), goal: { p: [1, 1, 1] },
+        yes: 'All the won points are used up, and 2 lost points are left.' },
+      { q: 'So what is −5 + 3?', pick: ['−8', '−2', '2'], a: 1,
+        no: { 0: 'That is losing 3 more. You won 3, so you are better off than −5.', 2: 'There are 2 left. But are they won points or lost points?' },
+        yes: `5 − 3 = 2 are left over, and they are lost points. So the answer is ${c2('−2')}.` },
+      { q: `Now you lose ${c2('20')} points, then win ${c1('35')}. What is −20 + 35?`, pick: ['15', '55', '−15'], a: 0,
+        no: { 1: 'The 20 lost points cancel 20 of the won ones. They don’t add to them.', 2: 'This time you won more than you lost. Which kind is left over?' },
+        yes: `35 − 20 = 15 are left over, and they are won points. So the answer is ${c1('15')}.` },
+    ],
+    end: 'The number farther from 0 has more points, so some of them are left over.',
+  },
+  vcone: {
+    v: { n: 0, f: 0 },
+    draw: v => { const T = 40, B = 176, r = 50, e = 11, C = 84, D = 226, h = B - T, M = (T + B) / 2, Q = 384, ring = (x, y, w, k) => `<ellipse cx="${x}" cy="${px(y)}" rx="${w}" ry="${px(e * w / r)}" class="${k}"/>`, lv = n => B - n * h / 3;
+      const water = n => line(`M${D - r} ${px(lv(n))}V${px(lv(n - 1))}A${r} ${e} 0 0 0 ${D + r} ${px(lv(n - 1))}V${px(lv(n))}Z`, 'k1') + ring(D, lv(n), r, 'k1');
+      return les(208, tapper('cone', 'Pour a cone of water into the can', line(`M${C - r} ${T}L${C} ${B}L${C + r} ${T}A${r} ${e} 0 0 0 ${C - r} ${T}Z`, 'k0') + G(`class="${v.f ? 'pour' : ''}" style="transform-origin:${C}px ${B}px"`, line(`M${C - r} ${T}L${C} ${B}L${C + r} ${T}Z`, 'k1') + ring(C, T, r, 'k1')))
+        + line(`M${D - r} ${T}V${B}A${r} ${e} 0 0 0 ${D + r} ${B}V${T}`, 'w0') + [1, 2, 3].slice(0, v.n).map(n => G(v.f && n === v.n ? 'class="fill"' : '', water(n) + [on(0, 1), on(4)].map(t => say(D, lv(n) + h / 6 + 11, n, '', t)).join(''))).join('') + ring(D, T, r, 'rim')
+        + G(on(2, 3), line(`M${C - r - 16} ${M}H${D + r + 16}`, 'w2 dash') + box(Q - r, M - r, 2 * r, 2 * r, 'none cut', on(3)) + `<circle cx="${Q}" cy="${M}" r="${r}" class="k0"/>` + line(`M${Q} ${M - r}V${M + r}M${Q - r} ${M}H${Q + r}`, 'thin2', on(3)) + G(mv({ 3: `translate(${-r / 2}px,${-r / 2}px)` }), `<circle cx="${Q}" cy="${M}" r="${r / 2}" class="k1"/>`) + say(Q, M + r + 26, 'from above', 'sm'))
+        + G(on(4), line(`M${D} ${T}H${D + r}`, 'w2') + line(`M${D + r + 18} ${T}V${B}`, 'w2')) + say(D + r / 2, T - 16, '3', 't2', on(4, 5)) + say(D + r + 38, M + 6, '10', 't2', on(4, 5)) + say(D + r / 2, T - 16, 'r', 'v t2', on(6)) + say(D + r + 36, M + 6, 'h', 'v t2', on(6)), 'A cone of water next to an empty can, just as wide and just as tall'); },
+    beats: [
+      { q: 'The cone is as wide and as tall as the can. Guess how many cones of water fill the can. Then tap the cone to find out.', tap: v => { v.n++; v.f = 1; }, ok: v => v.n === 3, goal: { n: 3 },
+        yes: 'It takes 3. So the cone holds a third of what the can holds.' },
+      { q: 'Why so little? Halfway down, the cone is half as wide as the can. How much of the can’s circle does it cover there?', pick: [F(1, 2), F(1, 3), F(1, 4)], a: 2, start: { f: 0 },
+        no: { 0: 'It is half as wide from left to right, and also from front to back. Look at it from above.', 1: 'A third is for the whole cone. Here, compare just the two circles.' },
+        yes: 'It fits in one of the four squares, so it covers a quarter. The cone gets narrow in two directions, and that is why it holds so little.' },
+      { q: `The can has radius ${c2('3')} and height ${c2('10')}. It holds π × 3² × 10 = 90π. How much does the cone hold?`, pick: ['30π', '45π', '270π'], a: 0,
+        no: { 1: 'That is half of the can. How many cones did it take to fill it?', 2: 'That is 3 cans. The cone holds less than one.' },
+        yes: '3 cones fill the can, so one cone is 90π ÷ 3 = 30π.' },
+    ],
+    rule: `${V('V')} = ${F(1, 3)} × ${c2(`π${V('r')}²${V('h')}`)}`, end: `${c2(`π${V('r')}²${V('h')}`)} is a can with the same width and height. The cone is a third of it.`,
+  },
 };

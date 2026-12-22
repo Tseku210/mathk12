@@ -55,7 +55,7 @@ function grade(id, g) {
 
 // ---- Screens. keys maps a key to what it does on this screen.
 let keys = {}, timer = 0;
-const btn = (id, label, key, main) => `<button id="${id}" class="${main ? 'main' : ''}">${label}<kbd>${key}</kbd></button>`;
+const btn = (id, label, main) => `<button id="${id}" class="${main ? 'main' : ''}">${label}</button>`;
 function show(html, on = {}, foot = true) {
   clearTimeout(timer);
   m.innerHTML = html; keys = {};
@@ -94,22 +94,22 @@ function learn(it, r) {
     st.cards[r.id] = st.cards[r.id] || {}; st.newN++; save();
     explain(r, () => problem(it, r, { guided: true }));
   };
-  show(`<h1>${r.ask}</h1><div class="acts">${btn('teach', 'New to me', 'Space', 1)}${btn('know', 'I know this', 'K')}</div>`,
+  show(`<h1>${r.ask}</h1><div class="acts">${btn('teach', 'New to me', 1)}${btn('know', 'I know this')}</div>`,
     { teach: [GO, teach], know: [['k'], () => { st.newN++; it.knew = true; reveal(it, r); }] });
 }
 // The answer, explained. Cards with a demo walk through it one step at a time.
 function explain(r, then, done = 'Try one') {
-  if (!DEMOS[r.id]) return show(`<h1 class="sm">${r.ask}</h1>${body(r)}<div class="acts">${btn('go', 'Try one', 'Space', 1)}</div>`, { go: [GO, then] });
+  if (!DEMOS[r.id]) return show(`<h1 class="sm">${r.ask}</h1>${body(r)}<div class="acts">${btn('go', 'Try one', 1)}</div>`, { go: [GO, then] });
   let last = false, d;
   const step = () => last ? then() : d.next();
-  show(`<h1 class="sm">${r.ask}</h1><div class="rule">${r.rule}</div><div id="demo"></div><div class="acts">${btn('go', 'Next step', 'Space', 1)}<button id="skip">Skip</button></div>`, { go: [GO, step], skip: [[], then] });
-  d = runDemo($('#demo'), r.id, end => { last = end; $('#go').firstChild.textContent = end ? done : 'Next step'; $('#skip').hidden = end; });
+  show(`<h1 class="sm">${r.ask}</h1><div class="rule">${r.rule}</div><div id="demo"></div><div class="acts">${btn('go', 'Next step', 1)}<button id="skip">Skip</button></div>`, { go: [GO, step], skip: [[], then] });
+  d = runDemo($('#demo'), r.id, end => { last = end; $('#go').textContent = end ? done : 'Next step'; $('#skip').hidden = end; });
 }
 function ask(it, r) {
-  show(`<h1>${r.ask}</h1><div class="acts">${btn('rev', 'Show the answer', 'Space', 1)}</div>`, { rev: [GO, () => reveal(it, r)] });
+  show(`<h1>${r.ask}</h1><div class="acts">${btn('rev', 'Show the answer', 1)}</div>`, { rev: [GO, () => reveal(it, r)] });
 }
 function reveal(it, r) {
-  show(`<h1 class="sm">${r.ask}</h1>${DEMOS[r.id] ? brief(r) : body(r)}<div class="acts">${btn('miss', 'I missed it', '←')}${btn('had', 'I got it', '→')}${DEMOS[r.id] ? '<button class="link" id="why">Show me why it works</button>' : ''}</div>`,
+  show(`<h1 class="sm">${r.ask}</h1>${DEMOS[r.id] ? brief(r) : body(r)}<div class="acts">${btn('miss', 'I missed it')}${btn('had', 'I got it')}${DEMOS[r.id] ? '<button class="link" id="why">Show me why it works</button>' : ''}</div>`,
     { why: [[], () => explain(r, () => reveal(it, r), 'Back to the card')], miss: [['ArrowLeft'], () => { const go = () => problem(it, r, { had: false, guided: true }); DEMOS[r.id] ? explain(r, go) : go(); }], had: [['ArrowRight'], () => problem(it, r, { had: true })] });
 }
 
@@ -127,7 +127,7 @@ function problem(it, r, o) {
   const p = r.gen(); let tries = 0, over = false;
   const top = o.guided ? `<div class="guide"><div class="rule">${r.rule}</div></div>` : '';
   const ans = p.choices
-    ? `<div class="choices">${p.choices.map((x, k) => `<button data-k="${k}">${x.includes('/') ? F(...x.split('/')) : x}<kbd>${k + 1}</kbd></button>`).join('')}</div>`
+    ? `<div class="choices">${p.choices.map((x, k) => `<button data-k="${k}">${x.includes('/') ? F(...x.split('/')) : x}</button>`).join('')}</div>`
     : `<form id="form">${p.pre ? `<span>${p.pre}</span>` : ''}<input id="ans" aria-label="Your answer" autocomplete="off" spellcheck="false" inputmode="text">${p.unit ? `<span>${p.unit}</span>` : ''}</form>`;
   show(`${top}<h1>${p.q}</h1>${ans}<div id="fb" role="status"></div><div class="acts" id="end"></div>`);
   const fb = $('#fb'), inp = $('#ans');
@@ -147,7 +147,7 @@ function problem(it, r, o) {
       keys = { ' ': advance, Enter: advance }; timer = setTimeout(advance, 650);
     } else {
       fb.innerHTML = `<b class="ok">The answer is ${shown(p)}.</b> ${p.how}${o.cold ? `<div class="rule">${r.rule}</div>` : ''}`;
-      $('#end').innerHTML = btn('nx', 'Next', 'Space', 1); $('#nx').onclick = advance;
+      $('#end').innerHTML = btn('nx', 'Next', 1); $('#nx').onclick = advance;
       keys = { ' ': advance, Enter: advance };
       if (inp) inp.blur();
     }
@@ -203,6 +203,7 @@ function list() {
     <div id="grades">${GRADES.map((n, k) => `<button data-g="${k}" aria-label="${n}" aria-pressed="${st.grades.includes(k)}">${k || 'K'}</button>`).join('')}<button data-g="all" aria-pressed="${all}">All</button></div>
     <div id="kinds" aria-label="Show one type">${Object.entries(KINDS).map(([k, [n, d]]) => `<button class="${k}" data-k="${k}" aria-pressed="${kind === k}"><b>${n} <span>${P.filter(r => r.kind === k).length}</span></b><small>${d}</small></button>`).join('')}</div>
     <div id="list">${st.grades.map(g => [g, V.filter(r => r.g === g)]).filter(([, x]) => x.length).map(([g, x]) => `<h2>${GRADES[g]} <span>${x.length}</span></h2><div class="tiles">${Object.keys(KINDS).flatMap(k => x.filter(r => r.kind === k)).map(tile).join('')}</div>`).join('') || '<p>None of this type in the grades you picked.</p>'}</div>
+    <p class="keys">Keyboard shortcuts: Space or Enter for the main button, K for I know this, ← for I missed it, → for I got it, 1 to 4 to pick an answer, Esc to go back.</p>
     <div class="acts"><button id="wipe">Erase progress</button></div>`, {}, false);
   document.body.classList.add('list');
   const back = () => { if (dirty) { dirty = false; st.newN = 0; extra = 0; save(); build(); } next(); };
@@ -214,15 +215,15 @@ function list() {
     else if (st.grades.length > 1) st.grades = st.grades.filter(k => k !== +g);
     dirty = true; save(); list(); m.querySelector(`#grades [data-g="${g}"]`).focus();
   });
-  $('#f').innerHTML = '<button class="link" id="back">Back to practice <kbd>Esc</kbd></button>'; $('#back').onclick = back; keys.Escape = back;
+  $('#f').innerHTML = '<button class="link" id="back">Back to practice</button>'; $('#back').onclick = back; keys.Escape = back;
   m.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { const k = b.dataset.k; kind = kind === k ? '' : k; const y = scrollY; list(); scrollTo(0, y); m.querySelector(`#kinds [data-k="${k}"]`).focus({ preventScroll: true }); });
   if (spot) { scrollTo(0, spot); spot = 0; }
   m.querySelectorAll('#list button').forEach(b => b.onclick = () => {
     const r = byId[b.dataset.id], y = scrollY;
-    show(`<p class="tag ${r.kind}"><span class="k">${KINDS[r.kind][0]}</span> ${GRADES[r.g]}</p><h1>${r.name}</h1><p>${r.ask}</p>${DEMOS[r.id] ? `${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div>` : body(r)}<div class="acts">${DEMOS[r.id] ? btn('go', 'Next step', 'Space', 1) : ''}${btn('bk', 'Back', 'Esc')}</div>`, { bk: [['Escape'], () => { spot = y; list(); }] }, false);
+    show(`<p class="tag ${r.kind}"><span class="k">${KINDS[r.kind][0]}</span> ${GRADES[r.g]}</p><h1>${r.name}</h1><p>${r.ask}</p>${DEMOS[r.id] ? `${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div>` : body(r)}<div class="acts">${DEMOS[r.id] ? btn('go', 'Next step', 1) : ''}${btn('bk', 'Back')}</div>`, { bk: [['Escape'], () => { spot = y; list(); }] }, false);
     if (DEMOS[r.id]) {
       let last = false;
-      const d = runDemo($('#demo'), r.id, end => { last = end; $('#go').firstChild.textContent = end ? 'Watch again' : 'Next step'; });
+      const d = runDemo($('#demo'), r.id, end => { last = end; $('#go').textContent = end ? 'Watch again' : 'Next step'; });
       $('#go').onclick = keys[' '] = keys.Enter = () => last ? d.again() : d.next();
     }
   });

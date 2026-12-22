@@ -19,7 +19,7 @@ const bar = (parts, y = 60) => { let x = 15, s = ''; for (const [w, on, t, u] of
 
 const CLEAR = {
   gcflcm: { ask: 'What do you get when you multiply the greatest common factor (GCF) and the least common multiple (LCM) of two numbers?',
-    rule: 'The same as multiplying the two numbers.', words: [GCF, LCM], html: gl(4, 6),
+    rule: 'GCF × LCM = the two numbers multiplied.', words: [GCF, LCM], html: gl(4, 6),
     ex: st3('For 4 and 6: GCF = 2 and LCM = 12', 'GCF × LCM: 2 × 12 = <b>24</b>', 'The numbers: 4 × 6 = <b>24</b>'),
     why: '4 is 2 × 2, and 6 is 2 × 3. The GCF takes the 2 they share. The LCM takes the rest: 2 × 2 × 3.' },
   ladder: { ask: 'You divide two numbers by the factors they share, step by step. Where do you find the GCF and the LCM?', words: [GCF, LCM],

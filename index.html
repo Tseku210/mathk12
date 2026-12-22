@@ -23,7 +23,7 @@ h1.sm{font-size:21px;color:var(--soft)}h1.sm+.rule{margin-top:10px}
 .stage{margin-top:24px;min-height:128px;font:500 52px/1.15 "STIX Two Text",Georgia,serif}
 .stage *{transition:opacity .25s,transform .25s cubic-bezier(.25,1,.5,1),color .25s,background-color .25s}.stage :is(.spin,.l,.r,.cut2){transition-timing-function:cubic-bezier(.645,.045,.355,1)}
 .stage[data-step="0"] :is(.in1,.in2,.in3),.stage[data-step="1"] :is(.in2,.in3),.stage[data-step="2"] .in3{opacity:0;transform:translateY(6px)}
-.stage:not([data-step="0"],[data-step="1"]) .dim2{opacity:.32}
+.stage[data-step="2"] .dim2,.stage[data-step="3"] .dim2:not(.head){opacity:.32}
 .stage .bad{color:var(--red)}
 .num{display:flex;gap:0}.grp{display:inline-flex;flex-direction:column;align-items:center}.head{margin-right:44px}.hot1{color:var(--pen)}
 .under{font:500 18px/1.4 Figtree,system-ui,sans-serif;white-space:nowrap;margin-top:6px;height:26px}

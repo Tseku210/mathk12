@@ -175,14 +175,16 @@ function problem(it, r, o) {
   }
 }
 
+// ?test in the address adds a button that jumps a day ahead.
+const TEST = new URLSearchParams(location.search).has('test');
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 function finish() {
   const d = today(), cs = Object.values(st.cards).filter(c => c.s), left = unseen().length;
   const when = cs.length ? Math.min(...cs.map(c => c.due)) : 0, n = cs.filter(c => c.due <= Math.max(when, d + 1)).length;
   const mins = Math.max(1, Math.round((Date.now() - startT) / 6e4));
   const next1 = left ? `Tomorrow: ${plural(cs.filter(c => c.due <= d + 1).length, 'review')} and ${plural(Math.min(NEW_PER_DAY, left), 'new card')}.` : `Next: ${plural(n, 'review')} ${when - d === 1 ? 'tomorrow' : `in ${when - d} days`}.`;
-  show(`<h1>Done for today.</h1>${tally.asked ? `<p>${plural(tally.rules.size, 'card')} in ${plural(mins, 'minute')}, ${tally.right} of ${tally.asked} problems right.</p>` : ''}<p>${next1}</p>${left ? '' : '<p>You have started every card in the grades you picked.</p>'}
-    <div class="acts">${left ? '<button id="more">Learn 3 more</button>' : ''}<button id="skip">Jump to tomorrow (for testing)</button></div>`,
+  const acts = (left ? '<button id="more">Learn 3 more</button>' : '') + (TEST ? '<button id="skip">Jump to tomorrow (for testing)</button>' : '');
+  show(`<h1>Done for today.</h1>${tally.asked ? `<p>${plural(tally.rules.size, 'card')} in ${plural(mins, 'minute')}, ${tally.right} of ${tally.asked} problems right.</p>` : ''}<p>${next1}</p>${left ? '' : '<p>You have started every card in the grades you picked.</p>'}${acts && `<div class="acts">${acts}</div>`}`,
     { more: [[], () => { extra = st.newN - NEW_PER_DAY + 3; build(); next(); }], skip: [[], () => { st.shift++; extra = 0; save(); build(); next(); }] });
 }
 

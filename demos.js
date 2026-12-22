@@ -84,7 +84,7 @@ const DEMOS = {
   },
   pyth: {
     start: { a: 3, b: 4 }, sliders: [['a', 'Side <i>a</i>', 1, 5], ['b', 'Side <i>b</i>', 1, 5]],
-    steps: v => ['How are the three sides of a right triangle connected?', `Build a square on each short side. They hold ${v.a * v.a} and ${v.b * v.b} small squares.`, `Build one on the long side. It holds exactly ${v.a * v.a} + ${v.b * v.b} = ${v.a * v.a + v.b * v.b}.`, `So the long side is √${v.a * v.a + v.b * v.b}${Number.isInteger(Math.hypot(v.a, v.b)) ? ' = ' + Math.hypot(v.a, v.b) : ', about ' + Math.hypot(v.a, v.b).toFixed(1)}.`],
+    steps: v => ['How are the three sides of a right triangle connected?', `Build a square on each leg, the two short sides. They hold ${v.a * v.a} and ${v.b * v.b} small squares.`, `Build one on the hypotenuse, the long side. It holds exactly ${v.a * v.a} + ${v.b * v.b} = ${v.a * v.a + v.b * v.b}.`, `So the hypotenuse is √${v.a * v.a + v.b * v.b}${Number.isInteger(Math.hypot(v.a, v.b)) ? ' = ' + Math.hypot(v.a, v.b) : ', about ' + Math.hypot(v.a, v.b).toFixed(1)}.`],
     draw: v => { const { a, b } = v, u = Math.min(22, 238 / (a + 2 * b), 238 / (2 * a + b)), ox = 6 + a * u, oy = 6 + (a + b) * u, P = (x, y) => [ox + x * u, oy - y * u];
       const cells = (x0, y0, k) => { let s = ''; for (let j = 0; j <= k; j++) { const p = P(x0 + j, y0), q = P(x0 + j, y0 + k), r = P(x0, y0 + j), t = P(x0 + k, y0 + j); s += `M${p}L${q}M${r}L${t}`; } return `<path class="gr" d="${s}"/>`; };
       const lab = (x, y, s) => { const [p, q] = P(x, y); return `<text x="${p}" y="${q + 6}">${s}</text>`; };

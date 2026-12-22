@@ -15,6 +15,7 @@ const G = (a, s) => `<g ${a}>${s}</g>`;
 const box = (x, y, w, h, k, a = '') => `<rect x="${px(x)}" y="${px(y)}" width="${px(w)}" height="${px(h)}" class="${k}" ${a}/>`;
 const shape = (ps, k, a = '') => `<path d="M${ps.map(p => p.map(px).join(' ')).join('L')}Z" class="${k}" ${a}/>`;
 const line = (d, k, a = '') => `<path d="${d}" class="${k}" ${a}/>`;
+const arrow = (x, y, w, a) => line(`M${px(x)} ${y}h${w}m-7 -5l7 5l-7 5`, 'w0', a);
 const say = (x, y, s, k = '', a = '') => `<text x="${px(x)}" y="${px(y)}" class="${k}" ${a}>${s}</text>`;
 const tapper = (what, label, s, a = '') => `<g data-tap="${what}" role="button" tabindex="0" aria-label="${label}" ${a}>${s}</g>`;
 // A number in a box. Tappable when it is given a label.
@@ -28,14 +29,14 @@ const LESSONS = {
       return les(172, G(on(0, 3), shape([[H, B], [R, B], [R + 3 * u, T], [H, T]], 'k1') + G(`${drag('x', 9 * u, 0)} style="transform:translateX(${px(v.x * 9 * u)}px)"`, shape([[L, B], [H, B], [H, T]], 'k1 hi') + say(L + 30, T + 50, '5')) + line(grid, 'thin', on(3, 3)))
         + G(`${on(4)} ${mv({ 5: 'skewX(-32deg)' })} style="transform-origin:0 ${B}px"`, shape([[L, B], [R, B], [R + 3 * u, T], [H, T]], 'k1'))
         + G(mv({ 4: `translateX(${3 * u}px)` }), line(`M${H} ${T}V${B}`, 'w2 dash') + say(H + 15, T + 62, '4', 't2'))
-        + G(mv({ 1: `translateX(${3 * u}px)`, 4: 'translateX(0)' }), line(`M${L} ${B}H${R}`, 'w1') + say((L + R) / 2, B + 25, '9', 't1')), 'A parallelogram with base 9, slanted side 5 and height 4'); },
+        + G(mv({ 1: `translateX(${3 * u}px)`, 4: 'translateX(0)' }), line(`M${L} ${B}H${R}`, 'w1') + say((L + R) / 2, B + 25, '9', 't1')) + arrow(214, 9, 60, on(4, 4)), 'A parallelogram with base 9, slanted side 5 and height 4'); },
     beats: [
       { q: 'This shape leans. Drag the dark triangle over to the other end.', slide: [['x', 'Move the triangle', 0, 1, .01]], ok: v => v.x > .93, goal: { x: 1 },
         yes: 'It fits exactly. Now it is a rectangle, and it has the same area as before.' },
-      { q: 'How many squares fit inside it?', pick: ['9 × 4 = 36', '9 × 5 = 45', '9 + 4 = 13'], a: 0,
+      { q: 'What is the area of the rectangle?', pick: ['9 × 4 = 36', '9 × 5 = 45', '9 + 4 = 13'], a: 0,
         no: { 1: '5 is the slanted side. Look how tall the rectangle is.', 2: 'That adds two sides. Think of 4 rows with 9 squares in each.' },
-        yes: `4 rows of 9 is 36. So the leaning shape is 36 too.` },
-      { q: 'Now push the top further over. What happens to the area?', pick: ['It grows', 'It stays 36', 'It shrinks'], a: 1,
+        yes: '4 rows of 9 squares is 36. So the area of the leaning shape is 36 too.' },
+      { q: 'Now slide the top edge to the right, so that the shape leans more. What happens to the area?', pick: ['It grows', 'It stays 36', 'It shrinks'], a: 1,
         no: { 0: 'The slanted side gets longer. But is the shape any wider or taller?', 2: 'It looks thinner. But is the base or the height any smaller?' },
         yes: `It is still ${c1('9')} along the bottom and ${c2('4')} tall. Only the slanted side changed.` },
     ],
@@ -57,7 +58,7 @@ const LESSONS = {
         yes: `Side times side, so the hole is ${c2('<i>c</i>²')}. The next step shows how big that is.` },
       { q: 'Slide the two bottom triangles up until they fit against the others.', slide: [['x', 'Move the triangles', 0, 1, .01]], ok: v => v.x > .93, goal: { x: 1 },
         yes: 'Now the hole is two smaller squares. The frame and the triangles didn’t change, so the hole is still the same size.' },
-      { q: 'One small square has sides of 3. The other has sides of 4. How big are they together?', pick: ['3 + 4 = 7', '9 + 16 = 25', '7 × 7 = 49'], a: 1,
+      { q: 'One small square has sides of 3. The other has sides of 4. What is their total area?', pick: ['3 + 4 = 7', '9 + 16 = 25', '7 × 7 = 49'], a: 1,
         no: { 0: 'Those are the sides. Work out the area of each square first.', 2: 'That is the whole frame, with the triangles.' },
         yes: `So ${c2('<i>c</i>²')} is 25 too, and ${c2('<i>c</i>')} is 5, because 5 × 5 = 25.` },
     ],
@@ -234,7 +235,7 @@ const LESSONS = {
       { q: 'How many degrees are there along a straight line?', pick: ['90°', '180°', '360°'], a: 1,
         no: { 0: 'That is a square corner. A straight line is two of those, side by side.', 2: 'That is a full turn, all the way around. A straight line is half of that.' },
         yes: `So ${c1('50')} + ${c2('60')} + 70 has to be 180.` },
-      { q: 'What happens to the total if the top corner moves down and to the side?', pick: ['It goes up', 'It stays 180°', 'It goes down'], a: 1, start: { x: 0 }, goal: { x: 1, w: 1 },
+      { q: 'What do the three angles add up to if the triangle gets wider and flatter?', pick: ['More than 180°', 'Still 180°', 'Less than 180°'], a: 1, start: { x: 0 }, goal: { x: 1, w: 1 },
         no: { 0: 'The top angle gets wider. But what happens to the two at the bottom?', 2: 'The bottom angles get narrower. But what happens to the one at the top?' },
         yes: 'The top angle gained 40°, and the other two lost 20° each. The corners still make a straight line.' },
     ],
@@ -246,14 +247,14 @@ const LESSONS = {
       let grid = ''; for (let k = 1; k < 8; k++) grid += `M${X + k * u} ${T}V${B}`; for (let k = 1; k < 5; k++) grid += `M${X} ${T + k * u}H${R}`;
       const corner = (S, n) => { const o = `transform-origin:${px((S + P) / 2)}px ${m}px`; return shape([[S, T], [P, T], [S, B]], 'gone') + G(`${drag('x', (P - S) / 3, 5 * u / 3)} style="${o};transform:rotate(${px(n * 180 * v.x)}deg)"`, G(`${mv({ 6: `rotate(${-180 * n}deg)` })} style="${o}"`, shape([[S, T], [P, T], [S, B]], 'k2'))); };
       return les(212, shape([[X, B], [R, B], [P, T]], 'k1') + corner(X, -1) + corner(R, 1) + line(grid, 'thin', on(2)) + line(`M${X} ${B}H${R}L${P} ${T}Z`, 'w1')
-        + line(`M${P} ${T}V${B}`, 'w0 dash', on(4)) + say((X + R) / 2, B + 27, '8', 't1', on(2, 5)) + say(X - 18, m + 6, '5', '', on(2, 5)) + say((X + R) / 2, B + 27, 'b', 'v t1', on(6)) + say(X - 18, m + 6, 'h', 'v', on(6)), 'A triangle in a box that is 8 wide and 5 tall'); },
+        + line(`M${P} ${T}V${B}`, 'w0 dash', on(4)) + arrow(P, 26, 60, on(4, 4)) + say((X + R) / 2, B + 27, '8', 't1', on(2, 5)) + say(X - 18, m + 6, '5', '', on(2, 5)) + say((X + R) / 2, B + 27, 'b', 'v t1', on(6)) + say(X - 18, m + 6, 'h', 'v', on(6)), 'A triangle in a box that is 8 wide and 5 tall'); },
     beats: [
       { q: 'This triangle sits in a box. Turn the two empty corners inward. Do they cover it?', slide: [['x', 'Turn the corners', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
         yes: 'They cover it exactly. So the triangle is as big as the two empty corners together.' },
       { q: 'The box is 8 wide and 5 tall. What is the area of the triangle?', pick: ['20', '40', '13'], a: 0,
         no: { 1: 'That is the whole box. How much of it is the triangle?', 2: 'That adds the sides. Multiply them to get the area of the box first.' },
         yes: 'The box is 8 × 5 = 40. The triangle is half of it, and that is 20.' },
-      { q: 'What happens to the area if the top corner slides along the top edge?', pick: ['It grows', 'It stays 20', 'It shrinks'], a: 1, start: { x: 0 }, goal: { x: 1, a: 7 },
+      { q: 'What happens to the area if the top corner slides to the right?', pick: ['It grows', 'It stays 20', 'It shrinks'], a: 1, start: { x: 0 }, goal: { x: 1, a: 7 },
         no: { 0: 'One side gets longer. But is the triangle any wider or taller?', 2: 'It looks thinner. But is the base or the height any smaller?' },
         yes: 'The two corners still cover it exactly. It is still half of the box.' },
     ],

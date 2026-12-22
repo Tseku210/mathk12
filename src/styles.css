@@ -83,6 +83,19 @@ p{margin:14px 0 0}.keys{margin-top:44px;font-size:15px;color:var(--soft)}
 .gl{display:grid;gap:16px;margin-top:20px;font:500 22px/1.5 "STIX Two Text",Georgia,serif}.gl>div{display:grid;grid-template-columns:130px 1fr;align-items:baseline}.gl .lab{font:500 16px/1.5 Figtree,system-ui,sans-serif;color:var(--soft)}.gl b{display:inline-block;min-width:34px;padding:0 5px;text-align:center;font-weight:500;border-radius:6px;border:2px solid transparent}.gl .sh{background:light-dark(#e9eefe,#26304f)}.gl .hit{border-color:var(--pen);color:var(--pen);font-weight:600}.gl .ok{font-weight:600}
 .tiles2 .tl.gone{opacity:.4;text-decoration:line-through}@media(min-width:641px){.gl{grid-template-columns:auto auto;justify-content:start;gap:0 40px}.gl>div{grid-template-columns:118px 1fr}}.duo .gl,.duo .tiles2{margin-top:0}.duo .tiles2.low{margin-top:6px}.duo{row-gap:18px}main:has(.words){padding-top:clamp(24px,5vh,80px)}
 .tiles2{display:flex;flex-wrap:wrap;align-items:center;margin-top:20px;font:500 24px/1 "STIX Two Text",Georgia,serif}.tiles2.low{margin-top:6px}.tiles2 .tl{width:52px;height:44px;font-size:24px;margin:0 5px 0 0;background:light-dark(#f3f5fa,#20232b);color:var(--ink)}.tiles2 .tl.op{background:light-dark(#e9eefe,#26304f);color:var(--pen)}.tiles2 .wide{width:86px}.tiles2 .mid{margin:0 10px 0 4px}
+/* Recall */
+#build{color:var(--ink);line-height:1.75;margin-top:30px}
+.blank{display:inline-grid;grid-template-columns:auto;place-items:center;vertical-align:middle;gap:0;max-width:100%;min-height:0;min-width:1.9em;margin:0 .1em;padding:.1em .4em;font:inherit;line-height:1.25;color:inherit;background:light-dark(#f3f5fa,#20232b);border:2px dashed light-dark(#aeb3bf,#5b606d);border-radius:8px}
+.blank>*{grid-area:1/1;visibility:hidden}.blank>b{visibility:visible;font-weight:inherit}
+.blank:disabled{cursor:default}.blank:hover:disabled{border-color:light-dark(#aeb3bf,#5b606d)}
+.blank.full{border:2px solid var(--ink);background:none}.blank.yes,.blank.yes:hover:disabled{border:2px solid var(--pen);color:var(--pen);background:none}.blank.no{border:2px solid var(--red);color:var(--red);background:none}
+#build :is(sup,sub){line-height:1.25}#build sup{vertical-align:.4em}#build .fr{gap:.2em}#build .fr>span+span{padding-top:.2em}
+#bank{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+#bank button{font:500 22px/1.25 "STIX Two Text",Georgia,serif;min-height:52px;min-width:56px;padding:6px 16px;justify-content:center;display:block;text-align:center}
+#bank .used{visibility:hidden}#bank .no{border-color:var(--red);color:var(--red);text-decoration:line-through;opacity:.7;cursor:default}
+button.main:disabled{opacity:.35;cursor:default}
+@media(max-width:560px){main:has(#build){padding-top:32px}#build,#bank{margin-top:22px}main:has(#build) .acts{margin-top:16px}}
+#fb p{margin:0 0 8px}#fb .rule{font-size:22px;margin:6px 0 0}
 /* Lessons */
 :root{--two:light-dark(#a34700,#ffb066)}
 #say{outline:0;font:500 25px/1.38 "STIX Two Text",Georgia,serif;margin-top:8px;min-height:69px;max-width:29em;text-wrap:pretty}#say .rule{margin:0;font-size:31px;color:var(--ink)}
@@ -100,5 +113,5 @@ svg.les .thin{stroke-width:1;opacity:.35}svg.les .thin2{stroke-width:1.4;opacity
 main:has(#pic) #fb{min-height:54px;margin-top:16px;font-size:18px;max-width:37em}main:has(#pic) .acts{margin-top:16px}
 svg.les .mid{fill:color-mix(in srgb,var(--ink) 14%,var(--bg));stroke-width:1.5}svg.les .pour{animation:pour .9s}svg.les .fill{animation:fill .5s .3s backwards}@keyframes pour{45%{transform:scale(0)}}@keyframes fill{from{opacity:0}}
 #go,#fb{scroll-margin-bottom:20px}@media(prefers-reduced-motion:no-preference){html:has(#pic){scroll-behavior:smooth}}
-@media(max-width:560px){main:has(#pic){padding-top:20px}#say{font-size:22px;min-height:61px}#say .rule{font-size:27px}.picks:not(.short){grid-auto-flow:row}.picks.short button{font-size:18px;padding:6px}svg.les text{font-size:23px}svg.les :is(.sm,.big2){font-size:20px}svg.les .big2{font-size:23px}svg.les .lab{font-size:18px}}@media(max-width:350px){.picks.short{grid-auto-flow:row}}
+@media(max-width:560px){main:has(#pic){padding-top:20px}#reply .play label{grid-template-columns:max-content 1fr 32px}#say{font-size:22px;min-height:61px}#say .rule{font-size:27px}.picks:not(.short){grid-auto-flow:row}.picks.short button{font-size:18px;padding:6px}svg.les text{font-size:23px}svg.les :is(.sm,.big2){font-size:20px}svg.les .big2{font-size:23px}svg.les .lab{font-size:18px}}@media(max-width:350px){.picks.short{grid-auto-flow:row}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

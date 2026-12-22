@@ -9,11 +9,11 @@ export function parse(text: string) {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN;
 }
 
-// A decimal for a fraction answer may be rounded, such as 0.33 for 1/3.
-export const same = (x: number, p: NumberProblem) => Math.abs(x - p.a) <= (p.frac ? Math.abs(p.a) * .0101 : 1e-6);
+/** Is x this answer? A decimal for a fraction may be rounded, such as 0.33 for 1/3. */
+export const same = (x: number, answer: number, { frac }: NumberProblem) => Math.abs(x - answer) <= (frac ? Math.abs(answer) * .0101 : 1e-6);
 
 export function shown(p: Problem): Html {
   if (p.choices) return p.a;
-  const unit = p.unit ? (/^[a-z]/.test(p.unit) ? ' ' : '') + p.unit : '';
+  const unit = p.unit ? (/^[a-z]/i.test(p.unit) ? ' ' : '') + p.unit : '';
   return p.show || (p.pre || '') + (p.a < 0 ? '−' : '') + Math.abs(p.a).toLocaleString('en-US', { maximumFractionDigits: 4 }) + unit;
 }

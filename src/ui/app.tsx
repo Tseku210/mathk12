@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import { answered, closeList, next, openList, start } from '../practice/practice';
 import type { State } from '../practice/practice';
 import { CardView, Library } from './library';
-import { Ask, Done, Explain, Learn, Reveal } from './practice';
+import { Done, Explain, Learn } from './practice';
 import { ProblemView } from './problem';
+import { Ask } from './recall';
 
 /** Does one thing from practice.ts. Call it from an event handler. */
 export type Act = (step: (s: State) => State) => void;
@@ -24,10 +25,9 @@ function View({ s, act }: { s: State; act: Act }) {
   const { screen } = s;
   switch (screen.at) {
     case 'learn': return <Learn card={screen.card} act={act} />;
-    case 'ask': return <Ask card={screen.card} act={act} />;
-    case 'reveal': return <Reveal screen={screen} act={act} />;
+    case 'ask': return <Ask card={screen.card} bank={screen.bank} act={act} />;
     case 'explain': return <Explain screen={screen} act={act} />;
-    case 'problem': return <ProblemView screen={screen} onAnswer={(right, secondTry) => act(s => answered(s, screen, right, secondTry))} onNext={() => act(next)} />;
+    case 'problem': return <ProblemView screen={screen} onAnswer={result => act(s => answered(s, screen, result))} onNext={() => act(next)} />;
     case 'done': return <Done s={s} minutes={screen.minutes} act={act} />;
     case 'list': return <Library s={s} y={screen.y} act={act} />;
     case 'card': return <CardView screen={screen} act={act} onBack={() => act(s => openList(s, screen.y))} />;

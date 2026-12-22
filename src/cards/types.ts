@@ -20,6 +20,8 @@ export interface NumberProblem {
   frac?: 1;
   pre?: string;
   unit?: string;
+  /** Answers that common mistakes lead to, and what to say about each. The first match is used. */
+  miss?: [answer: number, why: Html][];
   choices?: undefined;
 }
 /** A question answered by picking one of `choices`. `a` is the text of the right one. */
@@ -28,6 +30,8 @@ export interface ChoiceProblem {
   how: Html;
   a: string;
   choices: string[];
+  /** What to say about a wrong choice. */
+  no?: Record<string, Html>;
 }
 export type Problem = NumberProblem | ChoiceProblem;
 
@@ -60,8 +64,21 @@ export interface Clearer extends Partial<Pick<Rule, 'ask' | 'rule' | 'why' | 'ex
   html?: Html;
 }
 
+/** The rule with blanks in it, and the pieces a student fills them with. */
+export interface Recall {
+  /** The HTML around the blanks. It has one more part than there are blanks. */
+  around: Html[];
+  /** What goes in each blank. The pieces marked `any` may trade places. */
+  blanks: { piece: Html; any: boolean }[];
+  /** Pieces that go in no blank. */
+  extra: Html[];
+  /** What to say about a piece in the wrong place. */
+  no: Record<Html, Html>;
+}
+
 export interface Card extends Rule, Omit<Clearer, keyof Rule> {
   kind: Kind;
+  recall: Recall;
   /** The short label on the list tile. */
   sym?: Html;
   /** What walks the student through the card: a lesson, a demo or neither. */

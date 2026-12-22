@@ -11,8 +11,8 @@ export const NEW_PER_DAY = 3;
 export interface Item {
   id: string;
   mode: 'learn' | 'test' | 'again';
-  /** What the student said about this new card. */
-  said?: 'new' | 'known';
+  /** How far the student got with this card. teach and test: what they picked for a new card. missed: they could not recall the rule. */
+  stage?: 'teach' | 'test' | 'missed';
 }
 
 const topic = (id: string) => byId[id]?.t;

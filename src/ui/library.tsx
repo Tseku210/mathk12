@@ -52,7 +52,7 @@ export function Library({ s, y, act }: { s: State; y: number; act: Act }) {
       <div id="list">
         {shown.length ? grades.map(g => <Grade key={g} name={GRADES[g]} cards={shown.filter(c => c.g === g)} s={s} act={act} />) : <p>None of this type in the grades you picked.</p>}
       </div>
-      <p className="keys">Keyboard shortcuts: Space or Enter for the main button, K for I know this, ← for I missed it, → for I got it, 1 to 4 to pick an answer, Esc to go back.</p>
+      <p className="keys">Keyboard shortcuts: Space or Enter for the main button, T for Test me, the number keys to pick an answer or a piece, Backspace to take a piece back, Esc to go back.</p>
       <div className="acts"><button id="wipe" onClick={() => sure ? act(erase) : setSure(true)}>{sure ? 'Erase everything? Click again' : 'Erase progress'}</button></div>
     </>
   );

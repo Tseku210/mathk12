@@ -1,15 +1,27 @@
 // Small pieces that several screens share.
-import { useRef } from 'react';
+import { useEffectEvent, useRef } from 'react';
 import type { Card, Html } from '../cards/types';
 import { FIG, KINDS } from '../cards/visuals';
 import { GRADES } from '../cards/rules';
-import { html, useMountEffect } from './hooks';
+import { html, mainKeys, useKeys, useMountEffect } from './hooks';
 
 /** The heading of a screen. When it appears, the page goes to the top and a screen reader starts here. */
 export function Title({ text, small }: { text: Html; small?: boolean }) {
   const h1 = useRef<HTMLHeadingElement>(null);
   useMountEffect(() => { h1.current?.focus({ preventScroll: true }); scrollTo(0, 0); });
   return <h1 ref={h1} tabIndex={-1} className={small ? 'sm' : undefined} {...html(text)} />;
+}
+
+/** Moves on with a key, or by itself after some milliseconds. */
+export function Onward({ onNext, after }: { onNext: () => void; after?: number }) {
+  const next = useEffectEvent(onNext);
+  useKeys(mainKeys(onNext));
+  useMountEffect(() => {
+    if (!after) return;
+    const timer = setTimeout(() => next(), after);
+    return () => clearTimeout(timer);
+  });
+  return null;
 }
 
 export const Picture = ({ inside }: { inside: Html }) => <svg viewBox="0 0 230 152" aria-hidden="true" {...html(inside)} />;

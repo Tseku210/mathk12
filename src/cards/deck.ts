@@ -1,21 +1,24 @@
 // Puts the card files together. rules.ts and rules-more.ts say what a card teaches. visuals.ts has its type, tile label
-// and picture, clear.ts the plainer answers, and lessons.ts and demos.ts what walks a student through it.
+// and picture, recall.ts how a student puts the rule back together, clear.ts the plainer answers, and lessons.ts and
+// demos.ts what walks a student through it.
 import { CLEAR } from './clear';
 import { DEMOS } from './demos';
 import { LESSONS } from './lessons';
+import { RECALL } from './recall';
 import { RULES } from './rules';
 import { MORE_RULES } from './rules-more';
-import type { Card, Kind, Picture, Rule } from './types';
+import type { Card, Kind, Picture, Recall, Rule } from './types';
 import { FIG, KIND, KINDS, SYM } from './visuals';
 
 const rules = [...RULES, ...MORE_RULES], ids = new Set(rules.map(r => r.id));
 const kindOf = new Map((Object.keys(KINDS) as Kind[]).flatMap(kind => KIND[kind].split(' ').map(id => [id, kind] as const)));
-for (const id of [...kindOf.keys(), ...Object.keys({ ...SYM, ...CLEAR, ...LESSONS, ...DEMOS })]) if (!ids.has(id)) throw Error(`There is no card called ${id}`);
+for (const id of [...kindOf.keys(), ...Object.keys({ ...SYM, ...RECALL, ...CLEAR, ...LESSONS, ...DEMOS })]) if (!ids.has(id)) throw Error(`There is no card called ${id}`);
 
 function card(rule: Rule): Card {
-  const { id } = rule, kind = kindOf.get(id);
+  const { id } = rule, kind = kindOf.get(id), recall = RECALL[id] as Recall | undefined;
   if (!kind) throw Error(`Give ${id} a type in visuals.ts`);
-  return { ...rule, kind, sym: SYM[id], fig: rule.fig ?? (id in FIG ? id as Picture : undefined), lesson: LESSONS[id], demo: DEMOS[id], ...CLEAR[id] };
+  if (!recall) throw Error(`Say how to recall ${id} in recall.ts`);
+  return { ...rule, kind, recall, sym: SYM[id], fig: rule.fig ?? (id in FIG ? id as Picture : undefined), lesson: LESSONS[id], demo: DEMOS[id], ...CLEAR[id] };
 }
 
 export const CARDS = rules.map(card);

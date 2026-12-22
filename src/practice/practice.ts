@@ -3,21 +3,23 @@
 // so call them from event handlers, never while rendering.
 import { byId } from '../cards/deck';
 import { GRADES } from '../cards/rules';
-import type { Card, Grade, Kind, Problem } from '../cards/types';
+import type { Card, Grade, Html, Kind, Problem } from '../cards/types';
 import { review } from './fsrs';
 import type { Score } from './fsrs';
 import { fresh, load, save, today } from './progress';
 import type { Progress } from './progress';
 import { NEW_PER_DAY, build, later } from './queue';
 import type { Item } from './queue';
+import { pieces } from './recall';
+import type { Result } from './recall';
 
 export type Screen =
-  /** A new card. Does the student know it already? */
+  /** A new card. The student can learn it, or be tested when they know it already. */
   | { at: 'learn'; card: Card }
-  | { at: 'ask'; card: Card }
-  | { at: 'reveal'; card: Card }
+  /** The rule with blanks in it. bank: the pieces to pick from. */
+  | { at: 'ask'; card: Card; bank: Html[] }
   /** The answer, explained. then: what comes after it. */
-  | { at: 'explain'; card: Card; then: 'problem' | Extract<Screen, { at: 'reveal' | 'card' }> }
+  | { at: 'explain'; card: Card; then: 'problem' | Extract<Screen, { at: 'card' }> }
   | ProblemScreen
   | { at: 'done'; minutes: number }
   /** The library. y: how far down it opens. */
@@ -29,8 +31,8 @@ export interface ProblemScreen {
   at: 'problem';
   card: Card;
   problem: Problem;
-  /** Did the student remember the rule? */
-  had: boolean;
+  /** How recalling the rule went. */
+  recalled: Result;
   /** Shows the rule above the problem. */
   guided?: true;
   /** Asked without the rule's question first, so the student has to pick the rule. */
@@ -79,12 +81,11 @@ export function next(s: State): State {
   const [item] = s.queue;
   if (!item) return show(s, { at: 'done', minutes: Math.max(1, Math.round((Date.now() - s.startedAt) / 6e4)) });
   const card = cardOf(item), n = s.progress.cards[item.id]?.n ?? 0;
-  if (item.said === 'new') return show(s, { at: 'explain', card, then: 'problem' });
-  if (item.said === 'known') return show(s, { at: 'reveal', card });
-  if (item.mode === 'learn') return show(s, { at: 'learn', card });
+  if (item.stage === 'teach' || item.stage === 'missed') return show(s, { at: 'explain', card, then: 'problem' });
+  if (item.mode === 'learn' && !item.stage) return show(s, { at: 'learn', card });
   // Every other review of a known rule shows only the problem, so the student has to pick the rule.
-  if (item.mode === 'test' && n >= 2 && n % 2 === 0) return show(s, { at: 'problem', card, problem: card.gen(), had: true, cold: true });
-  return show(s, { at: 'ask', card });
+  if (item.mode === 'test' && n >= 2 && n % 2 === 0) return show(s, { at: 'problem', card, problem: card.gen(), recalled: 'first', cold: true });
+  return show(s, { at: 'ask', card, bank: pieces(card.recall) });
 }
 
 export const start = () => begin({
@@ -92,51 +93,49 @@ export const start = () => begin({
   extra: 0, stale: false, kind: null, screen: { at: 'done', minutes: 0 }, visit: 0, bar: 0,
 });
 
-/** Remembers what the student said about the new card on the screen, in case they leave and come back. */
-function say(queue: Item[], said: Item['said']): Item[] {
+/** Remembers how far the student got with the card on the screen, in case they leave and come back. */
+function mark(queue: Item[], stage: Item['stage']): Item[] {
   const [item, ...rest] = queue;
-  return [{ ...item, said }, ...rest];
+  return [{ ...item, stage }, ...rest];
 }
 
 // ---- Practice
 
-/** "New to me": explains the card, then asks a problem about it. */
+/** "Teach me": explains the card, then asks a problem about it. */
 export function teach(s: State, card: Card): State {
   const { cards, newN } = s.progress, progress = { ...s.progress, cards: { ...cards, [card.id]: cards[card.id] ?? {} }, newN: newN + 1 };
   save(progress);
-  return next({ ...s, progress, queue: say(s.queue, 'new') });
+  return next({ ...s, progress, queue: mark(s.queue, 'teach') });
 }
 
-/** "I know this". It is saved together with the grade. */
-export const know = (s: State) => next({ ...s, progress: { ...s.progress, newN: s.progress.newN + 1 }, queue: say(s.queue, 'known') });
+/** "Test me", for a new card the student may know. It is saved together with the grade. */
+export const test = (s: State) => next({ ...s, progress: { ...s.progress, newN: s.progress.newN + 1 }, queue: mark(s.queue, 'test') });
 
-export const reveal = (s: State, card: Card) => show(s, { at: 'reveal', card });
+/** The student could not recall the rule, so it is explained next. The screen stays until they move on. */
+export const forgot = (s: State): State => ({ ...s, queue: mark(s.queue, 'missed') });
 
-export const had = (s: State, card: Card) => show(s, { at: 'problem', card, problem: card.gen(), had: true });
+/** Asks a problem about the rule the student just recalled. */
+export const use = (s: State, card: Card, recalled: Result) => show(s, { at: 'problem', card, problem: card.gen(), recalled });
 
-const guide = (s: State, card: Card) => show(s, { at: 'problem', card, problem: card.gen(), had: false, guided: true });
+/** "Show me why it works", from a card in the library. */
+export const why = (s: State, from: Extract<Screen, { at: 'card' }>) => show(s, { at: 'explain', card: from.card, then: from });
 
-/** "I missed it": goes through the lesson or the demo first, when there is one. */
-export const missed = (s: State, card: Card) => card.lesson || card.demo ? show(s, { at: 'explain', card, then: 'problem' }) : guide(s, card);
-
-/** "Show me why it works", from a card that shows its answer. */
-export const why = (s: State, from: Extract<Screen, { at: 'reveal' | 'card' }>) => show(s, { at: 'explain', card: from.card, then: from });
-
-export const explained = (s: State, { card, then }: Extract<Screen, { at: 'explain' }>) => then === 'problem' ? guide(s, card) : show(s, then);
+export const explained = (s: State, { card, then }: Extract<Screen, { at: 'explain' }>) => then !== 'problem' ? show(s, then)
+  : show(s, { at: 'problem', card, problem: card.gen(), recalled: 'missed', guided: true });
 
 /** The problem is over. The screen stays until the student moves on. */
-export function answered(s: State, { card, had }: ProblemScreen, right: boolean, secondTry: boolean): State {
-  const { id } = card, [item, ...rest] = s.queue, { tally } = s;
+export function answered(s: State, { card, recalled }: ProblemScreen, result: Result): State {
+  const { id } = card, [item, ...rest] = s.queue, { tally } = s, both = [recalled, result], missed = both.includes('missed');
   let queue = rest, { progress } = s;
-  if (item.said === 'new') queue = later(queue, { id, mode: 'test' });
-  else if (item.mode === 'again') { if (!had || !right) queue = later(queue, { id, mode: 'again' }); }
+  if (item.stage === 'teach') queue = later(queue, { id, mode: 'test' });
+  else if (item.mode === 'again') { if (missed) queue = later(queue, { id, mode: 'again' }); }
   else {
-    const g: Score = !had || !right ? 1 : secondTry ? 2 : item.said === 'known' ? 4 : 3, old = progress.cards[id];
+    const g: Score = missed ? 1 : both.includes('second') ? 2 : item.stage === 'test' ? 4 : 3, old = progress.cards[id];
     progress = { ...progress, cards: { ...progress.cards, [id]: { ...review(old?.s ? old : null, g, today(progress)), n: (old?.n ?? 0) + 1 } } };
     save(progress);
-    if (g === 1) queue = later(queue, { id, mode: 'again' });
+    if (missed) queue = later(queue, { id, mode: 'again' });
   }
-  return { ...s, queue, progress, done: s.done + 1, tally: { cards: tally.cards.includes(id) ? tally.cards : [...tally.cards, id], right: tally.right + (right ? 1 : 0), asked: tally.asked + 1 } };
+  return { ...s, queue, progress, done: s.done + 1, tally: { cards: tally.cards.includes(id) ? tally.cards : [...tally.cards, id], right: tally.right + (result === 'missed' ? 0 : 1), asked: tally.asked + 1 } };
 }
 
 export const learnMore = (s: State) => begin({ ...s, extra: s.progress.newN - NEW_PER_DAY + 3 });

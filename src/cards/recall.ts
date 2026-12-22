@@ -57,9 +57,9 @@ export const RECALL: Record<string, Recall> = {
   fcomp: r('[Cross-multiply] upward. The bigger fraction is under the bigger [product].', { Add: `Try ${F(1, 2)} and ${F(1, 3)}. 1 + 2 is 3 and 1 + 3 is 4, but ${F(1, 2)} is bigger.`, sum: 'Here you multiply, and a sum comes from adding.', bottom: 'A bigger bottom means smaller pieces.' }),
 
   // ---------- Exponents and roots
-  eprod: r(`${X(x, 'a')} · ${X(x, 'b')} = ${X(x, '[a + b]')}`, { 'a × b': '_x_² · _x_³ is _x_·_x_ and then _x_·_x_·_x_. That is 5 of them, not 6.', 'a − b': 'That is for dividing powers.' }),
+  eprod: r(`${X(x, 'a')} · ${X(x, 'b')} = ${X(x, '[a + b]')}`, { 'a × b': '_x_² · _x_³ is _x_·_x_ and then _x_·_x_·_x_. That is 5 _x_’s, not 6.', 'a − b': 'That is for dividing powers.' }),
   equot: r(`${F(X(x, 'a'), X(x, 'b'))} = ${X(x, '[a − b]')}`, { 'a ÷ b': 'Each _x_ on the bottom cancels one on top, so subtract.', 'a + b': 'That is for multiplying powers.' }),
-  epow: r(`(${X(x, 'a')})<sup>b</sup> = ${X(x, '[a × b]')}`, { 'a + b': '(_x_²)³ is three groups of _x_·_x_. That is 6 of them, not 5.', 'a − b': 'That is for dividing powers.' }),
+  epow: r(`(${X(x, 'a')})<sup>b</sup> = ${X(x, '[a × b]')}`, { 'a + b': '(_x_²)³ is three groups of _x_·_x_. That is 6 _x_’s, not 5.', 'a − b': 'That is for dividing powers.' }),
   ezero: r(`${X(x, 0)} = [1]`, { 0: '_x_³ ÷ _x_³ is _x_⁰, and a number divided by itself is 1.', _x_: '_x_ alone is _x_¹.' }),
   eneg: r(`${X(x, '−a')} = [${F(1, X(x, 'a'))}]`, { [`−${X(x, 'a')}`]: 'The minus is up in the exponent. It does not make the number negative.', [X(x, 'a')]: 'That leaves the minus out.' }),
   eprodpow: r(`(_xy_)<sup>a</sup> = [${X(x, 'a')}*] · [${X(y, 'a')}*]`, { _x_: 'The _x_ gets the exponent too.', _y_: 'The _y_ gets the exponent too.' }),
@@ -79,12 +79,12 @@ export const RECALL: Record<string, Recall> = {
   quad: r(`_x_ = ${F('[−_b_] ± √([_b_² − 4_ac_])', '[2_a_]')}`, { _b_: 'It starts with minus _b_.', '_b_² + 4_ac_': 'Under the root it is minus 4_ac_.', _a_: 'The bottom is 2_a_.' }),
 
   // ---------- Flat shapes
-  atri: r('Area = [½*] × [base*] × [height*]', { 2: 'Two triangles make one parallelogram, so one triangle is half.', 'slanted side': 'The height goes straight up, not along the slant.' }),
+  atri: r('Area = [½*] × [base*] × [height*]', { 2: 'The triangle is half of the box around it.', 'slanted side': 'The height goes straight up, not along the slant.' }),
   apar: r('Area = [base*] × [height*]', { 'slanted side': 'Cut it and slide it into a rectangle. That is as tall as the height.', '½': 'Halving is for triangles.' }),
   circ: r('Circumference = [2*] × π × [radius*]', { 'radius²': 'That is for the area.', diameter: 'The diameter is already 2 times the radius. With the 2 it would be doubled twice.' }),
   acirc: r('Area = π × [radius²]', { '2 × radius': 'That is for the distance around.', 'diameter²': 'Measure from the middle to the edge. That is the radius.' }),
-  pyth: r('In a right triangle, [_a_²*] + [_b_²*] = [_c_²], where _c_ is the [longest] side.', { '_c_²': 'The longest side stands alone.', _c_: 'All three sides are squared.', shortest: 'It is across from the square corner, so it is the longest.' }),
-  atrap: r('Area = [½*] × [(top + bottom)*] × [height*]', { '(top × bottom)': 'Add the two parallel sides. Half of that is their average.', 'slanted side': 'The height goes straight up, not along the slant.' }),
+  pyth: r('In a right triangle, [_a_²*] + [_b_²*] = [_c_²], where _c_ is the [longest] side.', { '_c_²': 'The longest side stands alone.', _c_: 'All three sides are squared.', shortest: '_c_ is across from the square corner. That side is always the longest.' }),
+  atrap: r('Area = [½*] × [(top + bottom)*] × [height*]', { '(top × bottom)': 'Add the top and the bottom. Do not multiply them.', 'slanted side': 'The height goes straight up, not along the slant.' }),
   triples: r('3-4-[5], 5-12-[13], 8-15-[17], 7-24-[25]', { 5: '5 goes with 3 and 4. 9 + 16 = 25, and 5² = 25.', 13: '13 goes with 5 and 12. 25 + 144 = 169, and 13² = 169.', 17: '17 goes with 8 and 15.', 25: '25 goes with 7 and 24.', 7: 'Adding 3 and 4 does not work. Square them first.' }),
   scale: r('The area is multiplied by [_k_²].', { _k_: 'Area has two directions, and both grow.', '2_k_': 'With sides 3 times as long, 9 copies fit, not 6.' }),
 
@@ -92,7 +92,7 @@ export const RECALL: Record<string, Recall> = {
   suppl: r('They add up to [180]°.', { 90: 'That is a square corner.', 360: 'That is a full turn. A straight line is half of it.' }),
   vert: r('Vertical angles [are equal].', { 'add up to 180°': 'That is for angles next to each other.', 'add up to 90°': 'That is for complementary angles.' }),
   trisum: r('They add up to [180]°.', { 360: 'That is for shapes with four sides.', 90: 'The three corners make a straight line, not a square corner.' }),
-  extang: r('It is the [sum] of the two inside angles that [don’t touch it].', { difference: 'It is wider than each of them, so add.', 'touch it': 'Only one inside angle touches it, and those two make 180°.' }),
+  extang: r('It is the [sum] of the two inside angles that [don’t touch it].', { difference: 'The outside angle is bigger than each of the two, so add.', 'touch it': 'Only one inside angle touches it, and those two make 180°.' }),
   parl: r('Equal angles: [corresponding*] and [alternate interior*]', { 'next to each other': 'Those add up to 180°.', 'same-side interior': 'Those add up to 180°.' }),
   polysum: r('[(_n_ − 2)*] × [180°*]', { _n_: 'A shape with _n_ sides splits into 2 fewer triangles.', '360°': 'It splits into triangles, and each one has 180°.' }),
   extpoly: r('They add up to [360]°. In a regular polygon, each one is that total ÷ [_n_].', { 180: 'Walking around the shape is one full turn.', '(_n_ − 2)': 'That is for the inside angles.' }),
@@ -101,15 +101,15 @@ export const RECALL: Record<string, Recall> = {
   vprism: r('Volume = [area of the base*] × [height*]', { 'distance around the base': 'That gives the area of the side walls, not the space inside.', '⅓': 'That is for pyramids.' }),
   sabox: r('2[_lw_*] + 2[_lh_*] + 2[_wh_*]', { _lwh_: 'That is the volume.', '_l_²': 'A face has two different sides, such as length and width.' }),
   vcyl: r('Volume = π × [radius²*] × [height*]', { '2 × radius': 'The base is a circle, so its area is π × radius².', '⅓': 'That is for a cone.' }),
-  vcone: r('Volume = [⅓*] × π × [radius²*] × [height*]', { '½': 'It takes 3 cones to fill the can, not 2.', '2 × radius': 'The base is a circle, so its area is π × radius².' }),
+  vcone: r('Volume = [⅓*] × π × [radius²*] × [height*]', { '½': 'It takes 3 cones to fill the cylinder, not 2.', '2 × radius': 'The base is a circle, so its area is π × radius².' }),
   vpyr: r('Volume = [⅓*] × [area of the base*] × [height*]', { '½': 'It takes 3 pyramids to fill the box, not 2.', 'slanted height': 'The height goes straight up, not along the slant.' }),
   vsph: r(`Volume = [${F(4, 3)}*] × π × [radius³*]`, { 'radius²': 'Volume has three directions, so the radius is cubed.', [F(1, 3)]: 'That is for a cone.' }),
 
   // ---------- Data and chance
-  mean: r('[Add] all the values, then [divide] by how many there are.', { Order: 'That is for the median.', multiply: 'You share the total equally, so divide.' }),
+  mean: r('[Add] all the numbers, then [divide] by how many there are.', { Order: 'That is for the median.', multiply: 'You share the total equally, so divide.' }),
   median: r('Put the values [in order], then take the [middle] one. If there are two, go halfway between them.', { 'in pairs': 'You can only find the middle when they are in order.', 'most common': 'That is the mode.' }),
   prob: r(F('[outcomes you want]', '[all outcomes]'), { 'outcomes you don’t want': 'The bottom counts everything that can happen.', 'outcomes you want': 'The ones you want go on top.', 'all outcomes': 'All of them together go on the bottom.' }),
-  comp: r('Chance it does not happen = [1 − _P_]', { '_P_ − 1': 'That would be less than 0.', '1 + _P_': 'That would be more than 1, and nothing is more than sure.' }),
+  comp: r('Chance it does not happen = [1 − _P_]', { '_P_ − 1': 'That would be less than 0.', '1 + _P_': 'That would be more than 1. A chance is never more than 1.' }),
   indep: r('[Multiply] their chances.', { Add: 'For two heads that would be ½ + ½ = 1, so it would always happen.', Subtract: 'For two heads that would be ½ − ½ = 0, so it would never happen.' }),
 
   // ---------- Kindergarten
@@ -166,7 +166,7 @@ export const RECALL: Record<string, Recall> = {
   unitrate: r('[Divide] the total by [how many there are].', { Multiply: 'One costs less than all of them together.', 'the total': 'A number divided by itself is just 1.' }),
   inverse: r('Do the [opposite] operation to [both sides].', { same: 'You want to undo what was done to _x_.', 'one side': 'Then the two sides are not equal any more.' }),
   subneg: r('_a_ − (−_b_) = _a_ [+] _b_', { '−': 'Taking away lost points leaves you with more, not less.', '×': 'Nothing is multiplied here.' }),
-  addneg: r('Ignore the signs and [subtract]. Keep the sign of the number [farther from 0].', { add: 'One is positive and one is negative, so they cancel in part.', 'closer to 0': 'The number farther from 0 has something left over, so it decides.' }),
+  addneg: r('Ignore the signs and [subtract]. Keep the sign of the number [farther from 0].', { add: 'One is positive and one is negative, so they cancel out.', 'closer to 0': 'The number farther from 0 has something left over, so it decides.' }),
   ykx: r(`_y_ = [_kx_], where _k_ = [${F(y, x)}]`, { '_k_ + _x_': '_y_ is always the same number of times _x_, so multiply.', [F(x, y)]: 'If _y_ is 12 and _x_ is 4, then _k_ is 12 ÷ 4.' }),
   ineq: r('Flip the sign when you [multiply or divide] by a [negative] number.', { 'add or subtract': '2 &lt; 3, and 2 − 5 &lt; 3 − 5. Nothing flips.', positive: '2 &lt; 3, and 2 × 5 &lt; 3 × 5. Nothing flips.' }),
   sci: r('A number that is at least [1] and less than [10], times a power of [10]', { 0: '0.45 is too small in front. Use 4.5.', 100: '45 is too big in front. Use 4.5.', 1: 'The powers here are 10, 100, 1,000 and so on.', 10: 'The number in front has to be less than 10, such as 4.5.' }),

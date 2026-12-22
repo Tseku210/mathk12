@@ -7,6 +7,8 @@ export const shuffle = <T,>(from: readonly T[]): T[] => { const xs = [...from]; 
 export const gcd = (a: number, b: number): number => b ? gcd(b, a % b) : Math.abs(a);
 export const F = (a: Html | number, b: Html | number): Html => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
 export const X = (b: Html | number, e: Html | number): Html => `${b}<sup>${e}</sup>`;
+/** A formula in words, with its letters below. */
+export const named = (words: Html, letters: Html): Html => `${words}<small>${letters}</small>`;
 export const c = (n: number) => n.toLocaleString('en-US');
 export const neg = (n: number) => n < 0 ? '−' + -n : '' + n;
 export const par = (n: number) => n < 0 ? `(${neg(n)})` : '' + n;

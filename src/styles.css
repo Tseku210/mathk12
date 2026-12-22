@@ -36,7 +36,7 @@ svg.dem .s1{fill:color-mix(in srgb,var(--pen) 20%,transparent)}svg.dem .s2{fill:
 main:has(#demo,.why){padding-top:clamp(36px,9vh,110px)}
 @media(max-width:640px){#demo:has(svg.dem){display:block}}
 #demo+.acts{margin-top:22px}
-.guide{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:30px}.guide .rule{margin:0;font-size:22px}
+.guide{border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:30px}.guide .rule{margin:0;font-size:22px}.rule small{display:block;font-size:.76em;color:var(--soft)}
 i{font-family:"STIX Two Text",Georgia,serif}
 sup,sub{font-size:.65em;line-height:0;vertical-align:.55em}sub{vertical-align:-.25em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.2;margin:0 .15em}.fr>span{padding:0 .2em}.fr>span+span{border-top:1.5px solid}
@@ -112,6 +112,7 @@ svg.les .thin{stroke-width:1;opacity:.35}svg.les .thin2{stroke-width:1.4;opacity
 #reply{margin-top:16px}#reply .play{margin:0}#reply .play label{grid-template-columns:160px 1fr 32px;max-width:460px}.picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;max-width:640px}.picks button{font:500 20px/1.25 "STIX Two Text",Georgia,serif;min-height:52px;padding:6px 12px;justify-content:center;display:block;text-align:center}.picks .yes{border:2px solid var(--pen);color:var(--pen)}.picks .no{border-color:var(--red);color:var(--red);opacity:.75}
 main:has(#pic) #fb{min-height:54px;margin-top:16px;font-size:18px;max-width:37em}main:has(#pic) .acts{margin-top:16px}
 svg.les .mid{fill:color-mix(in srgb,var(--ink) 14%,var(--bg));stroke-width:1.5}svg.les .pour{animation:pour .9s}svg.les .fill{animation:fill .5s .3s backwards}@keyframes pour{45%{transform:scale(0)}}@keyframes fill{from{opacity:0}}
+svg.les .huge text:not(.sm,.big2){font-size:32px}svg.les .large text{font-size:24px}svg.les .page{fill:light-dark(#fff,#2a2e39);stroke:var(--pen);stroke-width:1.2}svg.les .turnx{animation:turnx .6s}svg.les .turny{animation:turny .6s}@keyframes turnx{from{transform:scaleX(-1)}}@keyframes turny{from{transform:scaleY(-1)}}
 #go,#fb{scroll-margin-bottom:20px}@media(prefers-reduced-motion:no-preference){html:has(#pic){scroll-behavior:smooth}}
 @media(max-width:560px){main:has(#pic){padding-top:20px}#reply .play label{grid-template-columns:max-content 1fr 32px}#say{font-size:22px;min-height:61px}#say .rule{font-size:27px}.picks:not(.short){grid-auto-flow:row}.picks.short button{font-size:18px;padding:6px}svg.les text{font-size:23px}svg.les :is(.sm,.big2){font-size:20px}svg.les .big2{font-size:23px}svg.les .lab{font-size:18px}}@media(max-width:350px){.picks.short{grid-auto-flow:row}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

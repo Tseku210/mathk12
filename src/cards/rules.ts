@@ -1,40 +1,32 @@
+import { F, X, c, gcd, neg, par, pick, rnd, shuffle } from './helpers';
+import type { ChoiceProblem, Rule } from './types';
+
 // The deck. Each rule: ask (recall question), rule (answer), why, ex (worked example),
 // gen() makes a fresh problem: q, a (number, or the right choice's text), choices?, how, unit?
-const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
-const pick = xs => xs[rnd(0, xs.length - 1)];
-const shuffle = xs => { xs = [...xs]; for (let i = xs.length - 1; i > 0; i--) { const j = rnd(0, i); [xs[i], xs[j]] = [xs[j], xs[i]]; } return xs; };
-const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
-const F = (a, b) => `<span class="fr"><span>${a}</span><span>${b}</span></span>`;
-const X = (b, e) => `${b}<sup>${e}</sup>`;
-const c = n => n.toLocaleString('en-US');
-const neg = n => n < 0 ? '−' + -n : '' + n;
-const par = n => n < 0 ? `(${neg(n)})` : '' + n;
-const i = s => `<i>${s}</i>`;
-
 // g is the school grade, 0 for kindergarten. Grades follow the Common Core, with high school
 // split as Algebra 1, Geometry, Algebra 2, Precalculus and calculus. Tricks sit where they fit best.
-const GRADES = ['Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8',
+export const GRADES = ['Kindergarten', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8',
   'Grade 9: Algebra 1', 'Grade 10: Geometry', 'Grade 11: Algebra 2', 'Grade 12: Precalculus and calculus'];
 
-const TOPICS = {
+export const TOPICS = {
   count: 'Counting and adding', meas: 'Measuring', div: 'Divisibility', num: 'Number facts', trick: 'Mental tricks', frac: 'Fractions and percents',
   exp: 'Exponents and roots', alg: 'Algebra', geo: 'Flat shapes', ang: 'Angles', vol: 'Solids', data: 'Data and chance', func: 'Functions', trig: 'Trigonometry', calc: 'Calculus',
 };
 
 // "Which of these is divisible by n?" with exactly one right choice. near: also offer look-alikes.
-function divQ(n, how, near = () => true) {
-  let good; do good = rnd(110, 9900); while (good % n || !near(good));
-  const bad = new Set();
+function divQ(n: number, how: (good: number) => string, near: (b: number) => boolean = () => true): ChoiceProblem {
+  let good: number; do good = rnd(110, 9900); while (good % n || !near(good));
+  const bad = new Set<number>();
   let tries = 0;
   while (bad.size < 3) { const b = rnd(110, 9900); if (b % n && (tries++ > 400 || near(b))) bad.add(b); }
   return { q: `Which number is divisible by ${n}?`, a: c(good), choices: shuffle([good, ...bad].map(c)), how: how(good) };
 }
-const digits = n => [...'' + n].map(Number);
-const dsum = n => digits(n).reduce((a, b) => a + b, 0);
-const isPrime = n => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };
-const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
+const digits = (n: number) => [...'' + n].map(Number);
+const dsum = (n: number) => digits(n).reduce((a, b) => a + b, 0);
+const isPrime = (n: number) => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };
+export const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
 
-const RULES = [
+export const RULES: Rule[] = [
   // ---------- Divisibility
   { id: 'div10', g: 4, t: 'div', name: 'Divisible by 10', ask: 'How can you tell a number is divisible by 10?', rule: 'The last digit is 0.', why: 'Every place except the ones place is already worth a multiple of 10, so only the last digit can spoil it.', ex: '<span class="yn"><b class="ok">Yes</b><span>3,47<u>0</u></span><span>ends in 0</span><b class="bad">No</b><span>3,47<u>5</u></span><span>ends in 5</span></span>', gen: () => divQ(10, n => `${c(n)} ends in 0.`, n => n % 5 === 0 || n % 2 === 0) },
   { id: 'div5', g: 4, t: 'div', name: 'Divisible by 5', ask: 'How can you tell a number is divisible by 5?', rule: 'The last digit is 0 or 5.', why: 'Tens, hundreds and so on are all multiples of 5. Only the ones digit needs checking.', ex: '<span class="yn"><b class="ok">Yes</b><span>73<u>5</u></span><span>ends in 5</span><b class="bad">No</b><span>73<u>8</u></span><span>ends in 8</span></span>', gen: () => divQ(5, n => `${c(n)} ends in ${n % 10}.`) },
@@ -127,7 +119,7 @@ const RULES = [
 
   // ---------- Data and chance
   { id: 'mean', g: 6, t: 'data', name: 'Mean', ask: 'How do you find the mean?', rule: 'Add all the values, then divide by how many there are.', why: 'It is what everyone gets if the total is shared equally.', ex: '4, 7 and 10: 21 ÷ 3 = 7.', gen: () => { const m = rnd(5, 20), a = rnd(1, 4), b = rnd(1, 4), xs = shuffle([m - a, m + a + b, m - b, m]); return pick([{ q: `What is the mean of ${xs.join(', ')}?`, a: m, how: `${4 * m} ÷ 4 = ${m}.` }, { q: `Four numbers have mean ${m}. Three of them are ${xs.slice(0, 3).join(', ')}. What is the fourth?`, a: xs[3], how: `The total is 4 × ${m} = ${4 * m}. Take away ${xs[0] + xs[1] + xs[2]} to get ${xs[3]}.` }]); } },
-  { id: 'median', g: 6, t: 'data', name: 'Median', ask: 'How do you find the median?', rule: 'Put the values in order and take the middle one. With two in the middle, average them.', why: 'Half the values are on each side, so one huge value can’t drag it.', ex: '3, 9, 1, 7 in order is 1, 3, 7, 9. The median is 5.', gen: () => { const s = new Set(), n = pick([5, 6]); while (s.size < n) s.add(rnd(1, 30)); const o = [...s].sort((a, b) => a - b), m = n === 5 ? o[2] : (o[2] + o[3]) / 2; let sh; do sh = shuffle(o); while (sh.join() === o.join()); return { q: `What is the median of ${sh.join(', ')}?`, a: m, how: `In order: ${o.join(', ')}. ${n === 5 ? 'The middle is' : `Halfway between ${o[2]} and ${o[3]} is`} ${m}.` }; } },
+  { id: 'median', g: 6, t: 'data', name: 'Median', ask: 'How do you find the median?', rule: 'Put the values in order and take the middle one. With two in the middle, average them.', why: 'Half the values are on each side, so one huge value can’t drag it.', ex: '3, 9, 1, 7 in order is 1, 3, 7, 9. The median is 5.', gen: () => { const s = new Set<number>(), n = pick([5, 6]); while (s.size < n) s.add(rnd(1, 30)); const o = [...s].sort((a, b) => a - b), m = n === 5 ? o[2] : (o[2] + o[3]) / 2; let sh; do sh = shuffle(o); while (sh.join() === o.join()); return { q: `What is the median of ${sh.join(', ')}?`, a: m, how: `In order: ${o.join(', ')}. ${n === 5 ? 'The middle is' : `Halfway between ${o[2]} and ${o[3]} is`} ${m}.` }; } },
   { id: 'prob', g: 7, t: 'data', name: 'Probability', ask: 'What is the probability of an event when all outcomes are equally likely?', rule: `${F('outcomes you want', 'all possible outcomes')}`, why: 'It is the fraction of outcomes that count as a win.', ex: `Rolling more than 4 on a die: ${F(2, 6)} = ${F(1, 3)}`, gen: () => { const r = rnd(2, 8), b = rnd(2, 8), g = rnd(1, 5), n = r + b + g, k = gcd(r, n); return { q: `A bag has ${r} red, ${b} blue and ${g} green marbles. What is the chance of picking red?`, a: r / n, show: F(r / k, n / k), frac: 1, how: `${r} red out of ${n} in all.` }; } },
   { id: 'comp', g: 7, t: 'data', name: 'Chance of not happening', ask: 'If the chance of something is <i>P</i>, what is the chance it does not happen?', rule: 'Chance it does not happen = 1 − <i>P</i>, where <i>P</i> is the chance it does.', why: 'Something either happens or it doesn’t, so the two chances add to 1.', ex: 'A 30% chance of rain is a 70% chance of no rain.', gen: () => { const p = 5 * rnd(1, 19); return { q: `There is a ${p}% chance of rain. What is the chance of no rain?`, a: 100 - p, unit: '%', how: `100 − ${p} = ${100 - p}.` }; } },
   { id: 'indep', g: 7, t: 'data', name: 'Two independent events', ask: 'How do you find the chance that two independent events both happen?', rule: 'Multiply their probabilities.', why: 'You take a fraction of a fraction: the second event happens in only part of the cases where the first did.', ex: `Two heads in a row: ${F(1, 2)} × ${F(1, 2)} = ${F(1, 4)}`, gen: () => { const [s, n] = pick([['a coin lands heads and a die shows a 6', 12], ['a coin lands heads three times in a row', 8], ['two dice both show a 4', 36], ['a coin lands tails and a random digit from 0 to 9 is a 7', 20]]); return { q: `What is the chance that ${s}?`, a: 1 / n, show: F(1, n), frac: 1, how: `Multiply the chances to get ${F(1, n)}.` }; } },

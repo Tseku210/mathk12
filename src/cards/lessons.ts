@@ -1,28 +1,28 @@
-// A lesson asks before it tells: one small question at a time about one picture, and the rule comes last.
-// LESSONS[id]: { v: starting values, draw(v): the picture, beats, end: one sentence under the rule, rule: a colored version of the card's rule }
-// A beat is { q, yes } and one way to answer. start and goal are values set when it is asked and when it is answered.
-//   pick: the choices. a: the index of the right one. no: { index: what to say about that wrong one }
-//   slide: [key, label, min, max, step] for each slider. ok(v): is it solved?
-//   tap(v, what): changes v, returns a hint when the tap was wrong. ok(v): is it solved?
-// `at` is the time in the picture: 2k when beat k is asked, 2k + 1 once it is answered, 2n under the rule.
-const on = (from, to = 99) => `data-on="${from},${to}"`;            // visible from one time to another
-const mv = at => `data-mv='${JSON.stringify(at)}'`;                // { time: CSS transform }, kept until the next one
-const drag = (k, dx, dy) => `data-drag="${k},${dx},${dy}"`;         // dragging by (dx, dy) takes slider k from min to max
-const c1 = s => `<b class="c1">${s}</b>`, c2 = s => `<b class="c2">${s}</b>`, V = s => `<i>${s}</i>`;
-const px = n => +n.toFixed(2);
-const les = (h, s, alt) => `<svg class="les" viewBox="0 0 460 ${h}" role="group" aria-label="${alt}">${s}</svg>`;
-const G = (a, s) => `<g ${a}>${s}</g>`;
-const box = (x, y, w, h, k, a = '') => `<rect x="${px(x)}" y="${px(y)}" width="${px(w)}" height="${px(h)}" class="${k}" ${a}/>`;
-const shape = (ps, k, a = '') => `<path d="M${ps.map(p => p.map(px).join(' ')).join('L')}Z" class="${k}" ${a}/>`;
-const line = (d, k, a = '') => `<path d="${d}" class="${k}" ${a}/>`;
-const arrow = (x, y, w, a) => line(`M${px(x)} ${y}h${w}m-7 -5l7 5l-7 5`, 'w0', a);
-const say = (x, y, s, k = '', a = '') => `<text x="${px(x)}" y="${px(y)}" class="${k}" ${a}>${s}</text>`;
-const tapper = (what, label, s, a = '') => `<g data-tap="${what}" role="button" tabindex="0" aria-label="${label}" ${a}>${s}</g>`;
-// A number in a box. Tappable when it is given a label.
-const chip = (x, y, s, k, label) => { const g = box(x, y, 46, 42, k, 'rx="8"') + say(x + 23, y + 28, s); return label ? tapper(s, label, g) : g; };
+import { F } from './helpers';
+import { lesson } from './types';
+import type { Html, Lesson } from './types';
 
-const LESSONS = {
-  apar: {
+// A lesson asks before it tells: one small question at a time about one picture, and the rule comes last.
+// types.ts says what a lesson is made of.
+const on = (from: number, to = 99) => `data-on="${from},${to}"`;            // visible from one time to another
+const mv = (at: Record<number, string>) => `data-mv='${JSON.stringify(at)}'`;                // { time: CSS transform }, kept until the next one
+const drag = (k: string, dx: number, dy: number) => `data-drag="${k},${dx},${dy}"`;         // dragging by (dx, dy) takes slider k from min to max
+const c1 = (s: Html) => `<b class="c1">${s}</b>`, c2 = (s: Html) => `<b class="c2">${s}</b>`, V = (s: Html) => `<i>${s}</i>`;
+type Point = [x: number, y: number];
+const px = (n: number) => +n.toFixed(2);
+const les = (h: number, s: Html, alt: string) => `<svg class="les" viewBox="0 0 460 ${h}" role="group" aria-label="${alt}">${s}</svg>`;
+const G = (a: string, s: Html) => `<g ${a}>${s}</g>`;
+const box = (x: number, y: number, w: number, h: number, k: string, a = '') => `<rect x="${px(x)}" y="${px(y)}" width="${px(w)}" height="${px(h)}" class="${k}" ${a}/>`;
+const shape = (ps: Point[], k: string, a = '') => `<path d="M${ps.map(p => p.map(px).join(' ')).join('L')}Z" class="${k}" ${a}/>`;
+const line = (d: string, k: string, a = '') => `<path d="${d}" class="${k}" ${a}/>`;
+const arrow = (x: number, y: number, w: number, a: string) => line(`M${px(x)} ${y}h${w}m-7 -5l7 5l-7 5`, 'w0', a);
+const say = (x: number, y: number, s: Html | number, k = '', a = '') => `<text x="${px(x)}" y="${px(y)}" class="${k}" ${a}>${s}</text>`;
+const tapper = (what: string | number, label: string, s: Html, a = '') => `<g data-tap="${what}" role="button" tabindex="0" aria-label="${label}" ${a}>${s}</g>`;
+// A number in a box. Tappable when it is given a label.
+const chip = (x: number, y: number, s: number, k: string, label?: string) => { const g = box(x, y, 46, 42, k, 'rx="8"') + say(x + 23, y + 28, s); return label ? tapper(s, label, g) : g; };
+
+export const LESSONS: Record<string, Lesson> = {
+  apar: lesson({
     v: { x: 0 },
     draw: v => { const u = 28, L = 34, T = 22, B = T + 4 * u, H = L + 3 * u, R = L + 9 * u;
       let grid = ''; for (let k = 1; k < 9; k++) grid += `M${H + k * u} ${T}V${B}`; for (let k = 1; k < 4; k++) grid += `M${H} ${T + k * u}H${R + 3 * u}`;
@@ -41,15 +41,15 @@ const LESSONS = {
         yes: `It is still ${c1('9')} along the bottom and ${c2('4')} tall. Only the slanted side changed.` },
     ],
     rule: `${V('A')} = ${c1(V('b'))} × ${c2(V('h'))}`, end: 'Base times height. The height goes straight up, never along the slanted side.',
-  },
-  pyth: {
+  }),
+  pyth: lesson({
     v: { x: 0 },
-    draw: v => { const u = 27, X = 135, Y = 6, P = (a, b) => [X + a * u, Y + b * u], tri = (...p) => shape(p.map(q => P(...q)), 'ink');
-      const moved = (dx, dy, ...p) => G(`${drag('x', dx * u, dy * u)} style="transform:translate(${px(v.x * dx * u)}px,${px(v.x * dy * u)}px)"`, tri(...p));
-      const c = (a, b) => { const [x, y] = P(a, b); return say(x, y + 6, 'c', 'v t2'); };
+    draw: v => { const u = 27, X = 135, Y = 6, P = (a: number, b: number): Point => [X + a * u, Y + b * u], tri = (...p: Point[]) => shape(p.map(q => P(...q)), 'ink');
+      const moved = (dx: number, dy: number, ...p: Point[]) => G(`${drag('x', dx * u, dy * u)} style="transform:translate(${px(v.x * dx * u)}px,${px(v.x * dy * u)}px)"`, tri(...p));
+      const c = (a: number, b: number) => { const [x, y] = P(a, b); return say(x, y + 6, 'c', 'v t2'); };
       return les(204, box(X, Y, 7 * u, 7 * u, 'k2') + tri([0, 0], [3, 0], [0, 4]) + tri([7, 0], [7, 3], [3, 0]) + moved(-4, -3, [7, 7], [4, 7], [7, 3]) + moved(3, -4, [0, 7], [0, 4], [4, 7])
         + (v.x < .02 ? G(on(0, 2), c(4.65, 1.95) + c(5.05, 4.65) + c(2.35, 5.05) + c(1.95, 2.35)) + say(...P(3.5, 3.75), '<tspan class="v">c</tspan>²', 'big t2', on(1, 2)) : '')
-        + [[1.5 * u, 17, '3', 'a'], [5 * u, 17, '4', 'b'], [12, 2 * u + 6, '4', 'b']].map(([x, y, n, l]) => say(X + x, Y + y, n, 'inv', on(0, 5)) + say(X + x, Y + y, l, 'v inv', on(6))).join('')
+        + ([[1.5 * u, 17, '3', 'a'], [5 * u, 17, '4', 'b'], [12, 2 * u + 6, '4', 'b']] as [number, number, string, string][]).map(([x, y, n, l]) => say(X + x, Y + y, n, 'inv', on(0, 5)) + say(X + x, Y + y, l, 'v inv', on(6))).join('')
         + line(`M${X + 3 * u} ${Y + 4 * u}V${Y + 7 * u}`, 'w2 dash', on(3))
         + say(...P(1.5, 5.75), '9', 'big t2', on(5, 5)) + say(...P(5, 5.25), '16', 'big t2', on(5, 5)) + say(...P(1.5, 5.75), '<tspan class="v">a</tspan>²', 'big t2', on(6)) + say(...P(5, 5.25), '<tspan class="v">b</tspan>²', 'big t2', on(6)) + say(...P(1.5, 6.8), '3', 't2', on(3, 4)) + say(...P(5, 6.8), '4', 't2', on(3, 4)), 'Four copies of a right triangle inside a square frame'); },
     beats: [
@@ -63,10 +63,10 @@ const LESSONS = {
         yes: `So ${c2('<i>c</i>²')} is 25 too, and ${c2('<i>c</i>')} is 5, because 5 × 5 = 25.` },
     ],
     rule: `${V('a')}² + ${V('b')}² = ${V('c')}²`, end: `${V('a')} and ${V('b')} are the legs, the two short sides. ${V('c')} is the hypotenuse, the long side. The triangles slide like this in every right triangle, so it always works.`,
-  },
-  ymxb: {
+  }),
+  ymxb: lesson({
     v: { m: 2, b: 3 },
-    draw: v => { const X = 78, B = 194, w = 66, h = 9.6, col = k => { const x = X + k * w - 17; let s = box(x, B - v.b * h, 34, v.b * h, 'k2'); for (let j = 0; j < k; j++) s += box(x, B - (v.b + (j + 1) * v.m) * h, 34, v.m * h, 'k1'); return s + say(x + 17, B - (v.b + k * v.m) * h - 7, '$' + (v.b + k * v.m), 'sm', on(0, 2)); };
+    draw: v => { const X = 78, B = 194, w = 66, h = 9.6, col = (k: number) => { const x = X + k * w - 17; let s = box(x, B - v.b * h, 34, v.b * h, 'k2'); for (let j = 0; j < k; j++) s += box(x, B - (v.b + (j + 1) * v.m) * h, 34, v.m * h, 'k1'); return s + say(x + 17, B - (v.b + k * v.m) * h - 7, '$' + (v.b + k * v.m), 'sm', on(0, 2)); };
       return les(222, [0, 1, 2, 3, 4, 5].map(k => G(k < 4 ? '' : on(k === 4 ? 1 : 3), col(k)) + say(X + k * w, B + 20, k, 'sm')).join('') + say(X - 26, B + 20, 'week', 'sm end') + line(`M${X - 30} ${B}H440`, 'thin2')
         + line(`M${X} ${px(B - v.b * h)}L${X + 5 * w} ${px(B - (v.b + 5 * v.m) * h)}`, 'w0', on(3)) + `<circle cx="${X}" cy="${px(B - v.b * h)}" r="5.5" class="dot2" ${on(3)}/>`
         + `<text x="112" y="34" class="eq" ${on(3)}><tspan class="v">y</tspan> = <tspan class="t1">${v.m}</tspan><tspan class="v">x</tspan> + <tspan class="t2">${v.b}</tspan></text>`, 'Money saved each week, as growing stacks'); },
@@ -81,14 +81,14 @@ const LESSONS = {
         yes: `${c1('<i>m</i>')} is how much it climbs each step. That is the slope. ${c2('<i>b</i>')} is where it starts, and that is the ${V('y')}-intercept.` },
     ],
     rule: `${V('y')} = ${c1(V('m'))}${V('x')} + ${c2(V('b'))}`, end: `${c1(V('m'))} is the slope. ${c2(V('b'))} is the ${V('y')}-intercept, where the line crosses the ${V('y')}-axis.`,
-  },
-  mean: {
+  }),
+  mean: lesson({
     v: { s: [2, 9, 4], n: -1 },
     draw: v => { const B = 184, h = 19, W = 74, X = 230 - v.s.length * W / 2;
       return les(214, v.s.map((n, k) => tapper(k, `Stack of ${n}`, box(X + k * W, 0, W, B + 28, 'none') + [...Array(n)].map((_, j) => box(X + k * W + 10, B - (j + 1) * h, W - 20, h - 3, 'k1' + (k === v.n && j === n - 1 ? ' new' : ''), 'rx="3"')).join('') + say(X + k * W + W / 2, B + 22, n))).join('') + line(`M${X} ${B + .5}H${X + v.s.length * W}`, 'thin2'), 'Stacks of blocks'); },
     beats: [
       { q: 'Three friends have 2, 9 and 4 sweets. Make it fair. Tap a stack to move one sweet to the smallest stack.',
-        tap: (v, t) => { const lo = v.s.indexOf(Math.min(...v.s)); if (v.s[t] - v.s[lo] < 2) return 'That stack has none to spare. Take from the tallest one.'; v.s[t]--; v.s[lo]++; v.n = lo; }, ok: v => new Set(v.s).size === 1, goal: { s: [5, 5, 5] },
+        tap: (v, t) => { const lo = v.s.indexOf(Math.min(...v.s)); if (v.s[+t] - v.s[lo] < 2) return 'That stack has none to spare. Take from the tallest one.'; v.s[+t]--; v.s[lo]++; v.n = lo; }, ok: v => new Set(v.s).size === 1, goal: { s: [5, 5, 5] },
         yes: 'Now everyone has 5. That fair share is the mean, also called the average.' },
       { q: 'How could you find the 5 without moving anything?', start: { s: [2, 9, 4], n: -1 }, goal: { s: [5, 5, 5] }, pick: ['2 + 9 + 4 = 15, then 15 ÷ 3', '9 − 4 = 5', '2 + 9 + 4 = 15, then 15 ÷ 2'], a: 0,
         no: { 1: 'That gives 5 by luck. It leaves out the friend with 2.', 2: 'The 15 sweets are shared by three friends, not two.' },
@@ -98,28 +98,28 @@ const LESSONS = {
         yes: '16 ÷ 4 = 4. A number below the mean pulls the mean down.' },
     ],
     end: 'It is the fair share: put everything together, then split it equally.',
-  },
-  gcflcm: {
+  }),
+  gcflcm: lesson({
     v: { t: 0 },
-    draw: v => { const X = 128, S = 54, up = 24, dn = 92, row = (y, xs, k) => xs.map((n, j) => { const hit = v.t === n; return chip(X + j * S, y, n, hit ? k : 'k0', `${n}`); }).join(''), lab = (y, s, a = '') => say(0, y + 28, s, 'lab', a);
-      const part = (c, r, n, k, m) => G(m ? mv({ 5: `translate(${m[0] * S}px,${m[1] * (dn - up)}px)` }) : '', chip(X + c * S, r ? dn : up, n, k));
+    draw: v => { const X = 128, S = 54, up = 24, dn = 92, row = (y: number, xs: number[], k: string) => xs.map((n, j) => { const hit = v.t === n; return chip(X + j * S, y, n, hit ? k : 'k0', `${n}`); }).join(''), lab = (y: number, s: Html, a = '') => say(0, y + 28, s, 'lab', a);
+      const part = (c: number, r: 0 | 1, n: number, k: string, m?: Point) => G(m ? mv({ 5: `translate(${m[0] * S}px,${m[1] * (dn - up)}px)` }) : '', chip(X + c * S, r ? dn : up, n, k));
       return les(150, G(on(0, 1), lab(up, 'Go into 4') + lab(dn, 'Go into 6') + row(up, [1, 2, 4], 'k1') + row(dn, [1, 2, 3, 6], 'k1'))
         + G(on(2, 3), lab(up, 'Count by 4s') + lab(dn, 'Count by 6s') + row(up, [4, 8, 12, 16, 20, 24], 'k2') + row(dn, [6, 12, 18, 24, 30, 36], 'k2'))
         + G(on(4), box(X - 6, up - 7, 58, dn - up + 56, 'gone', 'rx="12" ' + on(4, 4)) + lab(up, '4 is', on(4, 4)) + lab(dn, '6 is', on(4, 4)) + lab(up, 'GCF', on(5)) + lab(dn, 'LCM', on(5)) + part(0, 0, 2, 'k1') + part(1, 0, 2, 'k2', [0, 1]) + part(0, 1, 2, 'k2') + part(1, 1, 3, 'k2', [1, 0]) + say(X + S + 10, up + 28, '= 2', 'st', on(5)) + say(X + 3 * S + 10, dn + 28, '= 12', 'st', on(5))), 'Two rows of numbers, one for 4 and one for 6'); },
     beats: [
-      { q: 'These numbers go into 4 and 6 with nothing left over. Tap the biggest one that is in both rows.', tap: (v, t) => { v.t = +t; return t == 2 ? '' : t == 1 ? '1 is in both rows, but there is a bigger one.' : `${t} is only in one row.`; }, ok: v => v.t === 2, goal: { t: 2 },
+      { q: 'These numbers go into 4 and 6 with nothing left over. Tap the biggest one that is in both rows.', tap: (v, t) => { v.t = +t; return t === '2' ? '' : t === '1' ? '1 is in both rows, but there is a bigger one.' : `${t} is only in one row.`; }, ok: v => v.t === 2, goal: { t: 2 },
         yes: `${c1('2')} is the biggest number that goes into both. It is called the greatest common factor, or GCF.` },
-      { q: 'Now count up by 4s and by 6s. Tap the first number that is in both rows.', start: { t: 0 }, tap: (v, t) => { v.t = +t; return t == 12 ? '' : t == 24 ? '24 is in both rows, but there is an earlier one.' : `${t} is only in one row.`; }, ok: v => v.t === 12, goal: { t: 12 },
+      { q: 'Now count up by 4s and by 6s. Tap the first number that is in both rows.', start: { t: 0 }, tap: (v, t) => { v.t = +t; return t === '12' ? '' : t === '24' ? '24 is in both rows, but there is an earlier one.' : `${t} is only in one row.`; }, ok: v => v.t === 12, goal: { t: 12 },
         yes: `${c2('12')} is the first number they both reach. It is called the least common multiple, or LCM.` },
       { q: 'Break 4 and 6 into their smallest parts. The GCF is the 2 they share. Which parts make the LCM, 12?', pick: ['2 × 3', '2 × 2 × 3', '2 × 2 × 2 × 3'], a: 1,
         no: { 0: 'That is 6. You can’t reach it by counting in 4s, because 4 needs two 2s.', 2: 'That is 24. It works for both, but it isn’t the first one.' },
         yes: 'The GCF and the LCM use the same four parts as 4 and 6. So 2 × 12 has to equal 4 × 6. Both are 24.' },
     ],
     rule: `${c1('GCF')} × ${c2('LCM')} = the two numbers multiplied`, end: 'They are the same parts, grouped another way.',
-  },
-  inverse: {
+  }),
+  inverse: lesson({
     v: {},
-    draw: () => { const u = 22, X = 60, a = 52, b = 108, H = 42, bar = (x, y, n, s, k, at = '') => G(at, box(X + x * u, y, n * u, H, k) + say(X + (x + n / 2) * u, y + 28, s)), eq = (s, from, to) => `<text x="230" y="28" class="eq" ${on(from, to)}>${s}</text>`, x = '<tspan class="v">x</tspan>';
+    draw: () => { const u = 22, X = 60, a = 52, b = 108, H = 42, bar = (x: number, y: number, n: number, s: Html, k: string, at = '') => G(at, box(X + x * u, y, n * u, H, k) + say(X + (x + n / 2) * u, y + 28, s)), eq = (s: Html, from: number, to: number) => `<text x="230" y="28" class="eq" ${on(from, to)}>${s}</text>`, x = '<tspan class="v">x</tspan>';
       return les(158, eq(`${x} + 9 = 15`, 0, 0) + eq(`${x} = 6`, 1, 1) + eq(`3${x} = 12`, 2, 2) + eq(`${x} = 4`, 3, 3) + eq(`${x} − 5 = 8`, 4, 4) + eq(`${x} = 13`, 5, 5) + eq(`${x} + 9 = 15`, 6, 99)
         + G(on(0, 1), bar(0, a, 6, x, 'k1') + bar(6, a, 9, '9', 'k2', on(0, 0)) + bar(0, b, 15, '15', 'k0', on(0, 0)) + bar(0, b, 6, '6', 'k0', on(1)))
         + G(on(2, 3), [0, 1, 2].map(k => bar(k * 4, a, 4, x, 'k1', k ? on(0, 2) : '')).join('') + bar(0, b, 12, '12', 'k0', on(0, 2)) + bar(0, b, 4, '4', 'k0', on(3)))
@@ -137,13 +137,13 @@ const LESSONS = {
         yes: `Put the 5 back on both. So ${V('x')} is 13. You undid − 5 with + 5.` },
     ],
     end: 'Opposite means + and −, or × and ÷. Do it to both sides, so that they stay equal.',
-  },
-  negneg: {
+  }),
+  negneg: lesson({
     v: {},
-    draw: () => { const Z = 396, u = 25, Y = 106, R = 31, neg = n => n < 0 ? `(−${-n})` : n, m = n => n < 0 ? '−' + -n : n;
+    draw: () => { const Z = 396, u = 25, Y = 106, R = 31, neg = (n: number) => n < 0 ? `(−${-n})` : n, m = (n: number) => n < 0 ? '−' + -n : n;
       let ticks = `M24 ${Y}H440`; for (let n = -14; n <= 1; n++) ticks += `M${Z + n * u} ${Y - 5}v10`;
-      const jump = j => { const x = Z - 4 * u * j; return line(`M${x} ${Y - 8}Q${x - 2 * u} ${Y - 74} ${x - 4 * u + 5} ${Y - 12}m-1 -11v12l11 -4`, 'w1', on(1, 1)) + say(x - 2 * u, Y - 54, '−4', 't1', on(1, 1)); };
-      const row = (n, k, q, a) => { const y = 24 + k * R; return G(on(q), say(214, y, `${neg(n)} × (−4) =`, 'end big2') + say(222, y, '?', 'st big2', on(0, a - 1)) + say(222, y, m(-4 * n), 'st big2 ' + (n < 0 ? 't1' : ''), on(a))) + (k ? say(300, y - R / 2 + 4, '+ 4', 'st sm t2', on(Math.max(3, a))) : ''); };
+      const jump = (j: number) => { const x = Z - 4 * u * j; return line(`M${x} ${Y - 8}Q${x - 2 * u} ${Y - 74} ${x - 4 * u + 5} ${Y - 12}m-1 -11v12l11 -4`, 'w1', on(1, 1)) + say(x - 2 * u, Y - 54, '−4', 't1', on(1, 1)); };
+      const row = (n: number, k: number, q: number, a: number) => { const y = 24 + k * R; return G(on(q), say(214, y, `${neg(n)} × (−4) =`, 'end big2') + say(222, y, '?', 'st big2', on(0, a - 1)) + say(222, y, m(-4 * n), 'st big2 ' + (n < 0 ? 't1' : ''), on(a))) + (k ? say(300, y - R / 2 + 4, '+ 4', 'st sm t2', on(Math.max(3, a))) : ''); };
       return les(192, G(on(0, 1), line(ticks, 'thin2') + [-12, -8, -4, 0].map(n => say(Z + n * u, Y + 28, m(n), n === -12 ? 'end12' : '', n === -12 ? on(1) : '')).join('') + jump(0) + jump(1) + jump(2) + `<circle cx="${Z}" cy="${Y}" r="5.5" class="dot1"/>`)
         + row(3, 0, 2, 2) + row(2, 1, 2, 2) + row(1, 2, 2, 2) + row(0, 3, 2, 2) + row(-1, 4, 4, 5) + row(-2, 5, 5, 5), 'A number line, then a list of multiplications by negative 4'); },
     beats: [
@@ -158,8 +158,8 @@ const LESSONS = {
         yes: 'Up 4 again. So a negative times a negative is positive.' },
     ],
     end: 'It is the same when you divide.',
-  },
-  acirc: {
+  }),
+  acirc: lesson({
     v: { n: 4 },
     draw: v => { const r = 66, C = [78, 92], n = v.n, t = Math.PI / n, w = 2 * r * Math.sin(t), hh = r * Math.cos(t), X = 184, B = 92 + hh / 2, T = B - hh, f = px;
       let s = '', p = '';
@@ -181,13 +181,13 @@ const LESSONS = {
         yes: `Half of 2π${V('r')} is ${c2('π<i>r</i>')}. Now multiply: ${c2('π<i>r</i>')} wide times ${V('r')} tall.` },
     ],
     rule: `${V('A')} = ${c2('π' + V('r'))} × ${V('r')} = π${V('r')}²`, end: 'The circle has the same area as the rectangle.',
-  },
-  parl: {
+  }),
+  parl: lesson({
     v: { x: 0, t: '' },
-    draw: v => { const th = 55 * Math.PI / 180, A = [262, 54], D = [262 - 92 / Math.tan(th), 146], r = 31, dir = a => [Math.cos(a), -Math.sin(a)], O = { ur: [0, 55], ul: [55, 180], ll: [180, 235], lr: [235, 360] };
-      const wedge = ([x, y], k, cls) => { const [a, b] = O[k].map(z => z * Math.PI / 180), p = dir(a), q = dir(b); return line(`M${px(x)} ${y}L${px(x + r * p[0])} ${px(y + r * p[1])}A${r} ${r} 0 0 0 ${px(x + r * q[0])} ${px(y + r * q[1])}Z`, cls); };
-      const cross = (P, live) => Object.keys(O).map(k => { const w = wedge(P, k, k === 'ur' || k === 'll' ? 'k1' : 'k2'); return live ? tapper(k, 'Angle ' + { ur: 'above right', ul: 'above left', ll: 'below left', lr: 'below right' }[k], w + (v.t === k ? wedge(P, k, 'ring') : '')) : w; }).join('');
-      const at = (P, a, d) => [P[0] + d * Math.cos(a * Math.PI / 180), P[1] - d * Math.sin(a * Math.PI / 180) + 6], e = dir(th);
+    draw: v => { const th = 55 * Math.PI / 180, A: Point = [262, 54], D: Point = [262 - 92 / Math.tan(th), 146], r = 31, dir = (a: number): Point => [Math.cos(a), -Math.sin(a)], O: Record<string, Point> = { ur: [0, 55], ul: [55, 180], ll: [180, 235], lr: [235, 360] }, NAME: Record<string, string> = { ur: 'above right', ul: 'above left', ll: 'below left', lr: 'below right' };
+      const wedge = ([x, y]: Point, k: string, cls: string) => { const [a, b] = O[k].map(z => z * Math.PI / 180), p = dir(a), q = dir(b); return line(`M${px(x)} ${y}L${px(x + r * p[0])} ${px(y + r * p[1])}A${r} ${r} 0 0 0 ${px(x + r * q[0])} ${px(y + r * q[1])}Z`, cls); };
+      const cross = (P: Point, live?: 1) => Object.keys(O).map(k => { const w = wedge(P, k, k === 'ur' || k === 'll' ? 'k1' : 'k2'); return live ? tapper(k, `Angle ${NAME[k]}`, w + (v.t === k ? wedge(P, k, 'ring') : '')) : w; }).join('');
+      const at = (P: Point, a: number, d: number): Point => [P[0] + d * Math.cos(a * Math.PI / 180), P[1] - d * Math.sin(a * Math.PI / 180) + 6], e = dir(th);
       return les(200, line(`M40 ${A[1]}H420M40 ${D[1]}H420M${px(D[0] - 58 * e[0])} ${px(D[1] - 58 * e[1])}L${px(A[0] + 58 * e[0])} ${px(A[1] + 58 * e[1])}`, 'w0')
         + cross(A) + G(on(1), cross(D, 1)) + G(`${on(0, 0)} ${drag('x', D[0] - A[0], D[1] - A[1])} style="transform:translate(${px(v.x * (D[0] - A[0]))}px,${px(v.x * (D[1] - A[1]))}px)"`, cross(A))
         + G(on(2, 3), wedge(A, 'ur', 'ring') + say(...at(A, 27, 54), '55°')) + say(...at(D, 27, 54), '55°', '', on(3, 3))
@@ -202,10 +202,10 @@ const LESSONS = {
         yes: 'These are called alternate interior angles. The dark line makes a Z, and they sit in its corners.' },
     ],
     end: 'Same spot or Z shape, they are equal. The ones next to them make 180° together.',
-  },
-  fdiv: {
+  }),
+  fdiv: lesson({
     v: {},
-    draw: () => { const W = 124, X = 28, Y = 40, H = 62, gap = 16, q = k => X + Math.floor(k / 4) * (W + gap) + (k % 4) * (W / 4);
+    draw: () => { const W = 124, X = 28, Y = 40, H = 62, gap = 16, q = (k: number) => X + Math.floor(k / 4) * (W + gap) + (k % 4) * (W / 4);
       return les(142, [0, 1, 2].map(k => box(X + k * (W + gap), Y, W, H, 'k0') + say(X + k * (W + gap) + W / 2, Y + 38, '1', '', on(0, 0))).join('') + [...Array(12)].map((_, k) => box(q(k), Y, W / 4, H, 'none cut', on(1)) + box(q(k), Y, W / 4, H, Math.floor(k / 3) % 2 ? 'k2' : 'k1', on(3)) + say(q(k) + W / 8, Y + 38, '¼', '', on(1, 2)) + say(q(k) + W / 8, Y + 38, Math.floor(k / 3) + 1, '', on(3))).join('') + say(230, 24, '3 cups', '', on(0, 0)) + say(230, 24, '12 quarters', '', on(1, 2)) + say(230, 24, '4 servings', '', on(3)), 'Three cups, each cut into quarters'); },
     beats: [
       { q: `You have 3 cups of rice. One serving is ${F(3, 4)} of a cup. First cut every cup into quarters. How many quarters are there?`, pick: ['4', '7', '12'], a: 2,
@@ -219,13 +219,13 @@ const LESSONS = {
         yes: `${F(4, 3)} is ${F(3, 4)} turned upside down. That is called its reciprocal.` },
     ],
     end: `3 ÷ ${F(3, 4)} = 3 × ${F(4, 3)} = ${F(12, 3)} = 4`,
-  },
-  trisum: {
+  }),
+  trisum: lesson({
     v: { x: 0, w: 0 },
-    draw: v => { const [a, b, h] = v.w ? [30, 40, 112] : [50, 60, 132], R = Math.PI / 180, C = [v.w ? 262 : 247, 36], y = C[1] + h, A = [C[0] - h / Math.tan(a * R), y], B = [C[0] + h / Math.tan(b * R), y], r = 36;
-      const wedge = ([x, y], p, q, k) => line(`M${px(x)} ${px(y)}L${px(x + r * Math.cos(p * R))} ${px(y - r * Math.sin(p * R))}A${r} ${r} 0 0 0 ${px(x + r * Math.cos(q * R))} ${px(y - r * Math.sin(q * R))}Z`, k);
-      const torn = (P, p, q, k) => { const dx = C[0] - P[0], dy = C[1] - P[1]; return wedge(P, p, q, 'gone') + G(`${drag('x', dx, dy)} style="transform:translate(${px(P[0] + v.x * dx)}px,${px(P[1] + v.x * dy)}px) rotate(${px(180 * v.x)}deg)"`, wedge([0, 0], p, q, k)); };
-      const at = ([x, y], t, n, k) => say(x + 58 * Math.cos(t * R), y - 58 * Math.sin(t * R) + 6, n + '°', k), top = v.x > .5;
+    draw: v => { const [a, b, h] = v.w ? [30, 40, 112] : [50, 60, 132], R = Math.PI / 180, C: Point = [v.w ? 262 : 247, 36], y = C[1] + h, A: Point = [C[0] - h / Math.tan(a * R), y], B: Point = [C[0] + h / Math.tan(b * R), y], r = 36;
+      const wedge = ([x, y]: Point, p: number, q: number, k: string) => line(`M${px(x)} ${px(y)}L${px(x + r * Math.cos(p * R))} ${px(y - r * Math.sin(p * R))}A${r} ${r} 0 0 0 ${px(x + r * Math.cos(q * R))} ${px(y - r * Math.sin(q * R))}Z`, k);
+      const torn = (P: Point, p: number, q: number, k: string) => { const dx = C[0] - P[0], dy = C[1] - P[1]; return wedge(P, p, q, 'gone') + G(`${drag('x', dx, dy)} style="transform:translate(${px(P[0] + v.x * dx)}px,${px(P[1] + v.x * dy)}px) rotate(${px(180 * v.x)}deg)"`, wedge([0, 0], p, q, k)); };
+      const at = ([x, y]: Point, t: number, n: number, k?: string) => say(x + 58 * Math.cos(t * R), y - 58 * Math.sin(t * R) + 6, n + '°', k), top = v.x > .5;
       return les(212, shape([A, B, C], 'k0') + wedge(C, 180 + a, 360 - b, 'mid') + torn(A, 0, a, 'k1') + torn(B, 180 - b, 180, 'k2') + line(`M${C[0] - 120} ${C[1]}h240`, 'w0', on(2))
         + G(on(3), (top ? at(C, 180 + a / 2, a, 't1') + at(C, 360 - b / 2, b, 't2') : at(A, a / 2, a, 't1') + at(B, 180 - b / 2, b, 't2')) + at(C, 270 + (a - b) / 2, 180 - a - b))
         + say(230, 202, `<tspan class="t1">${a}</tspan> + <tspan class="t2">${b}</tspan> + ${180 - a - b} = 180`, 'big2', on(4)), 'A triangle with its three corners colored'); },
@@ -240,12 +240,12 @@ const LESSONS = {
         yes: 'The top angle gained 40°, and the other two lost 20° each. The corners still make a straight line.' },
     ],
     end: 'If you know two of the angles, take them away from 180° to find the third.',
-  },
-  atri: {
+  }),
+  atri: lesson({
     v: { x: 0, a: 3 },
     draw: v => { const u = 25, X = 130, T = 40, B = T + 5 * u, R = X + 8 * u, P = X + v.a * u, m = (T + B) / 2;
       let grid = ''; for (let k = 1; k < 8; k++) grid += `M${X + k * u} ${T}V${B}`; for (let k = 1; k < 5; k++) grid += `M${X} ${T + k * u}H${R}`;
-      const corner = (S, n) => { const o = `transform-origin:${px((S + P) / 2)}px ${m}px`; return shape([[S, T], [P, T], [S, B]], 'gone') + G(`${drag('x', (P - S) / 3, 5 * u / 3)} style="${o};transform:rotate(${px(n * 180 * v.x)}deg)"`, G(`${mv({ 6: `rotate(${-180 * n}deg)` })} style="${o}"`, shape([[S, T], [P, T], [S, B]], 'k2'))); };
+      const corner = (S: number, n: 1 | -1) => { const o = `transform-origin:${px((S + P) / 2)}px ${m}px`; return shape([[S, T], [P, T], [S, B]], 'gone') + G(`${drag('x', (P - S) / 3, 5 * u / 3)} style="${o};transform:rotate(${px(n * 180 * v.x)}deg)"`, G(`${mv({ 6: `rotate(${-180 * n}deg)` })} style="${o}"`, shape([[S, T], [P, T], [S, B]], 'k2'))); };
       return les(212, shape([[X, B], [R, B], [P, T]], 'k1') + corner(X, -1) + corner(R, 1) + line(grid, 'thin', on(2)) + line(`M${X} ${B}H${R}L${P} ${T}Z`, 'w1')
         + line(`M${P} ${T}V${B}`, 'w0 dash', on(4)) + arrow(P, 26, 60, on(4, 4)) + say((X + R) / 2, B + 27, '8', 't1', on(2, 5)) + say(X - 18, m + 6, '5', '', on(2, 5)) + say((X + R) / 2, B + 27, 'b', 'v t1', on(6)) + say(X - 18, m + 6, 'h', 'v', on(6)), 'A triangle in a box that is 8 wide and 5 tall'); },
     beats: [
@@ -259,11 +259,11 @@ const LESSONS = {
         yes: 'The two corners still cover it exactly. It is still half of the box.' },
     ],
     rule: `${V('A')} = ${F(1, 2)} × ${c1(V('b'))} × ${V('h')}`, end: 'Base times height is the whole box. The triangle is half of it.',
-  },
-  dist: {
+  }),
+  dist: lesson({
     v: {},
-    draw: () => { const X = 104, h = 30, n = [0, 1, 2, 3], y = k => 34 + k * 36, x = '<tspan class="v">x</tspan>', foot = (x, s, k, a = '') => say(x, 206, s, 'big2 ' + k, a);
-      const meals = (a, t) => G(a, say(X + 72, 22, 'pizza', 'sm') + n.map(k => box(X, y(k), 144, h, 'k1') + say(X + 72, y(k) + 21, x)).join('') + foot(X + 72, '4' + x, 't1', on(2))
+    draw: () => { const X = 104, h = 30, n = [0, 1, 2, 3], y = (k: number) => 34 + k * 36, x = '<tspan class="v">x</tspan>', foot = (x: number, s: Html, k: string, a = '') => say(x, 206, s, 'big2 ' + k, a);
+      const meals = (a: string, t: number) => G(a, say(X + 72, 22, 'pizza', 'sm') + n.map(k => box(X, y(k), 144, h, 'k1') + say(X + 72, y(k) + 21, x)).join('') + foot(X + 72, '4' + x, 't1', on(2))
         + G(mv({ [t]: 'translateX(38px)' }), say(X + 178, 22, 'drink', 'sm') + n.map(k => box(X + 144, y(k), 68, h, 'k2') + say(X + 178, y(k) + 21, '3')).join('') + foot(X + 178, '?', 't2', on(2, 2)) + foot(X + 178, '12', 't2', on(3))) + say(X + 163, 206, '+', 'big2', on(2)));
       return les(216, meals(on(0, 3), 2) + meals(on(6), 0)
         + G(on(4, 5), say(X + 50, 22, 'pizza', 'sm') + say(X + 122, 22, 'off', 'sm') + n.map(k => box(X, y(k), 100, h, 'k1') + box(X + 100, y(k), 44, h, 'gone') + say(X + 50, y(k) + 21, x + ' − 2') + say(X + 122, y(k) + 21, '2', 't2')).join('') + G(on(5), foot(X + 50, '4' + x, 't1') + foot(X + 86, '−', '') + foot(X + 122, '8', 't2'))), 'Four rows, one for each lunch'); },
@@ -279,11 +279,11 @@ const LESSONS = {
         yes: `$2 off, four times, is $8 off. So 4(${V('x')} − 2) = ${c1('4<i>x</i>')} − ${c2('8')}.` },
     ],
     rule: `${V('a')}(${c1(V('b'))} + ${c2(V('c'))}) = ${V('a')}${c1(V('b'))} + ${V('a')}${c2(V('c'))}`, end: `Multiply everything inside the parentheses by ${V('a')}, not only the first part.`,
-  },
-  addneg: {
+  }),
+  addneg: lesson({
     v: { p: [0, 0, 0] },
-    draw: v => { const c = (j, y, s, k) => { const x = 114 + j * 58, off = v.p[j]; return tapper(s + j, s === '−' ? 'Lost point' : 'Won point', `<circle cx="${x}" cy="${y}" r="21" class="${off ? 'gone' : k}"/>` + (off ? '' : say(x, y + 8, s, 'big'))); };
-      const u = 9, X = 82, H = 40, bar = (y, a, n, s, k, t) => box(X + a * u, y, n * u, H, k, t) + say(X + (a + n / 2) * u, y + 27, s, '', t);
+    draw: v => { const c = (j: number, y: number, s: string, k: string) => { const x = 114 + j * 58, off = v.p[j]; return tapper(s + j, s === '−' ? 'Lost point' : 'Won point', `<circle cx="${x}" cy="${y}" r="21" class="${off ? 'gone' : k}"/>` + (off ? '' : say(x, y + 8, s, 'big'))); };
+      const u = 9, X = 82, H = 40, bar = (y: number, a: number, n: number, s: Html, k: string, t: string) => box(X + a * u, y, n * u, H, k, t) + say(X + (a + n / 2) * u, y + 27, s, '', t);
       return les(152, G(on(0, 3), [0, 1, 2, 3, 4].map(j => c(j, 40, '−', 'k2')).join('') + [0, 1, 2].map(j => c(j, 102, '+', 'k1')).join('') + say(28, 46, '−5', 'big2 t2') + say(28, 108, '+3', 'big2 t1'))
         + G(on(4), say(34, 47, '−20', 'big2 t2') + say(34, 107, '+35', 'big2 t1') + bar(20, 0, 20, '20', 'k2', on(4, 4)) + bar(80, 0, 35, '35', 'k1', on(4, 4)) + bar(20, 0, 20, '20', 'gone', on(5)) + bar(80, 0, 20, '20', 'gone', on(5)) + bar(80, 20, 15, '15', 'k1', on(5))), 'Lost points on top and won points below'); },
     beats: [
@@ -298,11 +298,11 @@ const LESSONS = {
         yes: `35 − 20 = 15 are left over, and they are won points. So the answer is ${c1('15')}.` },
     ],
     end: 'The number farther from 0 has more points, so some of them are left over.',
-  },
-  vcone: {
+  }),
+  vcone: lesson({
     v: { n: 0, f: 0 },
-    draw: v => { const T = 40, B = 176, r = 50, e = 11, C = 84, D = 226, h = B - T, M = (T + B) / 2, Q = 384, ring = (x, y, w, k) => `<ellipse cx="${x}" cy="${px(y)}" rx="${w}" ry="${px(e * w / r)}" class="${k}"/>`, lv = n => B - n * h / 3;
-      const water = n => line(`M${D - r} ${px(lv(n))}V${px(lv(n - 1))}A${r} ${e} 0 0 0 ${D + r} ${px(lv(n - 1))}V${px(lv(n))}Z`, 'k1') + ring(D, lv(n), r, 'k1');
+    draw: v => { const T = 40, B = 176, r = 50, e = 11, C = 84, D = 226, h = B - T, M = (T + B) / 2, Q = 384, ring = (x: number, y: number, w: number, k: string) => `<ellipse cx="${x}" cy="${px(y)}" rx="${w}" ry="${px(e * w / r)}" class="${k}"/>`, lv = (n: number) => B - n * h / 3;
+      const water = (n: number) => line(`M${D - r} ${px(lv(n))}V${px(lv(n - 1))}A${r} ${e} 0 0 0 ${D + r} ${px(lv(n - 1))}V${px(lv(n))}Z`, 'k1') + ring(D, lv(n), r, 'k1');
       return les(208, tapper('cone', 'Pour a cone of water into the can', line(`M${C - r} ${T}L${C} ${B}L${C + r} ${T}A${r} ${e} 0 0 0 ${C - r} ${T}Z`, 'k0') + G(`class="${v.f ? 'pour' : ''}" style="transform-origin:${C}px ${B}px"`, line(`M${C - r} ${T}L${C} ${B}L${C + r} ${T}Z`, 'k1') + ring(C, T, r, 'k1')))
         + line(`M${D - r} ${T}V${B}A${r} ${e} 0 0 0 ${D + r} ${B}V${T}`, 'w0') + [1, 2, 3].slice(0, v.n).map(n => G(v.f && n === v.n ? 'class="fill"' : '', water(n) + [on(0, 1), on(4)].map(t => say(D, lv(n) + h / 6 + 11, n, '', t)).join(''))).join('') + ring(D, T, r, 'rim')
         + G(on(2, 3), line(`M${C - r - 16} ${M}H${D + r + 16}`, 'w2 dash') + box(Q - r, M - r, 2 * r, 2 * r, 'none cut', on(3)) + `<circle cx="${Q}" cy="${M}" r="${r}" class="k0"/>` + line(`M${Q} ${M - r}V${M + r}M${Q - r} ${M}H${Q + r}`, 'thin2', on(3)) + G(mv({ 3: `translate(${-r / 2}px,${-r / 2}px)` }), `<circle cx="${Q}" cy="${M}" r="${r / 2}" class="k1"/>`) + say(Q, M + r + 26, 'from above', 'sm'))
@@ -318,5 +318,5 @@ const LESSONS = {
         yes: '3 cones fill the can, so one cone is 90π ÷ 3 = 30π.' },
     ],
     rule: `${V('V')} = ${F(1, 3)} × ${c2(`π${V('r')}²${V('h')}`)}`, end: `${c2(`π${V('r')}²${V('h')}`)} is a can with the same width and height. The cone is a third of it.`,
-  },
+  }),
 };

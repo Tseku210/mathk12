@@ -1,13 +1,16 @@
+import { F, T, X } from './helpers';
+import type { Html, Kind } from './types';
+
 // Pictures, card types and list labels.
-const T = (x, y, s) => `<text x="${x}" y="${y}">${s}</text>`;
 // A lowered number after a letter, where <sub> does not work.
-const LOW = n => `<tspan dy="4" font-size="12">${n}</tspan>`;
-const DOTS = (xs, r) => xs.map(([x, y, on]) => `<circle class="${on ? 'f' : ''}" cx="${x}" cy="${y}" r="${r}"/>`).join('');
-const BARS = (x, y, n, on) => [...Array(n)].map((_, k) => `<rect class="${k < on ? 's' : ''}" x="${x + k * 180 / n}" y="${y}" width="${180 / n}" height="28"/>`).join('');
-const TICKS = (x, y, r) => [...Array(12)].map((_, k) => { const c = Math.cos(k * Math.PI / 6), s = Math.sin(k * Math.PI / 6); return `<path d="M${(x + c * r).toFixed(1)} ${(y + s * r).toFixed(1)}L${(x + c * (r - 7)).toFixed(1)} ${(y + s * (r - 7)).toFixed(1)}"/>`; }).join('');
-const STEPS = hs => hs.map((h, k) => `<rect class="s" x="${27 + k * 36}" y="${130 - h}" width="28" height="${h}"/>`).join('');
+const LOW = (n: number) => `<tspan dy="4" font-size="12">${n}</tspan>`;
+// Each dot is [x, y, filled].
+const DOTS = (xs: (number | boolean)[][], r: number) => xs.map(([x, y, on]) => `<circle class="${on ? 'f' : ''}" cx="${x}" cy="${y}" r="${r}"/>`).join('');
+const BARS = (x: number, y: number, n: number, on: number) => [...Array(n)].map((_, k) => `<rect class="${k < on ? 's' : ''}" x="${x + k * 180 / n}" y="${y}" width="${180 / n}" height="28"/>`).join('');
+const TICKS = (x: number, y: number, r: number) => [...Array(12)].map((_, k) => { const c = Math.cos(k * Math.PI / 6), s = Math.sin(k * Math.PI / 6); return `<path d="M${(x + c * r).toFixed(1)} ${(y + s * r).toFixed(1)}L${(x + c * (r - 7)).toFixed(1)} ${(y + s * (r - 7)).toFixed(1)}"/>`; }).join('');
+const STEPS = (hs: number[]) => hs.map((h, k) => `<rect class="s" x="${27 + k * 36}" y="${130 - h}" width="28" height="${h}"/>`).join('');
 const AX = '<path stroke-width="1.2" d="M45 10V140M20 120H215"/>';
-const FIG = {
+export const FIG = {
   tri: '<path d="M20 120H210L140 20Z"/><path class="p" d="M140 20V120"/>' + T(115, 140, 'b') + T(152, 82, 'h'),
   par: '<path d="M20 120H170L210 30H60Z"/><path class="p" d="M60 30V120"/>' + T(95, 140, 'b') + T(73, 82, 'h'),
   circ: '<circle cx="115" cy="75" r="62"/><path class="p" d="M115 75H177"/><circle cx="115" cy="75" r="2"/>' + T(146, 68, 'r'),
@@ -89,14 +92,14 @@ const FIG = {
 };
 
 // What sort of thing each card is, in the order the list shows them.
-const KINDS = {
+export const KINDS: Record<Kind, [name: string, about: string]> = {
   formula: ['Formula', 'Put numbers in, get an answer out'],
   theorem: ['Theorem', 'Always true, and someone proved it'],
   rule: ['Rule', 'How to do it, or what is allowed'],
   trick: ['Trick', 'A shortcut that saves time'],
   fact: ['Fact', 'Just know it by heart'],
 };
-const KIND = {
+export const KIND: Record<Kind, string> = {
   formula: 'pchange pmult interest drt slope ymxb ykx ptslope mid distf quad vertex disc atri apar atrap circ acirc arect perim vprism sabox vcyl vcone vpyr vsph sector circeq mean prob comp indep cond aseq gseq expgrow asum gsum infgeo perm comb sum1n sumodd gcflcm polysum extpoly sacyl pctprop soh dblang angadd dot chbase',
   theorem: 'pyth quadsum suppl vert trisum extang parl triineq cong inscr tangent t45 t30 scale scale3 remain binom sin2 lsin lcos',
   rule: 'negneg pemdas nfactors prime fdiv fadd cross eprod equot epow ezero eneg eprodpow rootprod dist dos psq cubes sumprod zprod perp logprod logpow flip plus0 x01 even evenadd round eqfrac mixed fsame xwhole fmul fisdiv pow10 decmul xy subneg addneg ineq inverse unitrate unitf sci ratexp fdp graphineq similar dpow dprod dquot chain intpow median onemore plus10',
@@ -105,8 +108,8 @@ const KIND = {
 };
 
 // The short label on each list tile.
-const P = (b, e) => X(`<i>${b}</i>`, e);
-const SYM = {
+const P = (b: Html, e: Html | number) => X(`<i>${b}</i>`, e);
+export const SYM: Record<string, Html> = {
   pctprop: `${F('%', 100)} = ${F('part', 'whole')}`, fdp: `${F(3, 4)} = 0.75 = 75%`, ladder: 'GCF and LCM', metric: 'k h da · d c m', graphineq: '○ &lt; &nbsp; ● ≤', compl: '90°', similar: '×<i>k</i> each side', quadsum: '360°', sacyl: '2π<i>r</i>²+2π<i>rh</i>', pcubes: '1 8 27 64 125',
   div10: '3,47<u>0</u>', div5: '73<u>5</u>', div2: '9,75<u>8</u>', div3: '741: 7+4+1', div9: '4,158: 4+1+5+8', div4: '5,3<u>16</u>', div6: '÷2 and ÷3', div8: '7,<u>120</u>', div11: '2,728: 2−7+2−8',
   negneg: '(−)(−) = +', pemdas: `( ) ${X('□', 2)} ×÷ +−`, prime: '97 → try to √97', gcflcm: 'GCF × LCM', nfactors: '2³·3² → 4·3', sum1n: '1+2+…+<i>n</i>', sumodd: '1+3+5+7',
@@ -131,5 +134,3 @@ const SYM = {
   exact: `sin 30° = ${F(1, 2)}`, lsin: `${F('<i>a</i>', 'sin <i>A</i>')} = ${F('<i>b</i>', 'sin <i>B</i>')}`, lcos: '<i>c</i>² = <i>a</i>²+<i>b</i>²−…', dblang: 'sin 2θ', angadd: 'sin(<i>A</i>+<i>B</i>)', infgeo: F('<i>a</i><sub>1</sub>', '1−<i>r</i>'), binom: '1 4 6 4 1', dot: '<b>a</b> · <b>b</b>',
   dpow: P('nx', 'n−1'), dprod: '<i>f</i>′<i>g</i> + <i>fg</i>′', dquot: F('<i>f</i>′<i>g</i> − <i>fg</i>′', '<i>g</i>²'), chain: '<i>f</i>′(<i>g</i>) · <i>g</i>′', dtrig: 'sin → cos', intpow: `∫ ${P('x', 'n')} d<i>x</i>`,
 };
-for (const k in KIND) for (const id of KIND[k].split(' ')) RULES.find(r => r.id === id).kind = k;
-for (const r of RULES) { r.sym = SYM[r.id]; if (!r.fig && FIG[r.id]) r.fig = r.id; }

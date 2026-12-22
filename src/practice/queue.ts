@@ -1,0 +1,50 @@
+// Which cards come today, and in what order.
+import { CARDS, byId } from '../cards/deck';
+import { TOPICS } from '../cards/rules';
+import { recall } from './fsrs';
+import { today } from './progress';
+import type { Progress } from './progress';
+
+export const NEW_PER_DAY = 3;
+
+/** learn: a new card. test: one that is due. again: one that was missed today. */
+export interface Item {
+  id: string;
+  mode: 'learn' | 'test' | 'again';
+  /** Set when the student said they already know this new card. */
+  knew?: true;
+}
+
+const topic = (id: string) => byId[id]?.t;
+
+/** The cards in the grades the student picked. */
+export const picked = (p: Progress) => CARDS.filter(r => p.grades.includes(r.g));
+
+/** The cards not started yet: lowest grade first, one topic at a time in rotation. */
+export function unseen(p: Progress) {
+  const cards = picked(p).sort((a, b) => a.g - b.g), topics = Object.keys(TOPICS).map(t => cards.filter(r => r.t === t)), out: string[] = [];
+  for (let k = 0; out.length < cards.length; k++) for (const x of topics) if (x[k]) out.push(x[k].id);
+  return out.filter(id => !p.cards[id]);
+}
+
+/** Today's queue. extra: new cards asked for on top of the daily ones. */
+export function build(p: Progress, extra: number): Item[] {
+  const d = today(p), all = Object.entries(p.cards);
+  // Most-forgotten first, then avoid two of the same topic in a row.
+  const due = all.flatMap(([id, c]) => c.s && c.due <= d ? [{ id, r: recall(d - c.last, c.s) }] : []).sort((a, b) => a.r - b.r).map(x => x.id);
+  const mixed: string[] = [];
+  while (due.length) {
+    const last = mixed.at(-1), prev = last && topic(last);
+    mixed.push(...due.splice(Math.max(0, due.findIndex(id => topic(id) !== prev)), 1));
+  }
+  const taught = all.filter(([, c]) => !c.s).map(([id]) => id);
+  const reviews = [...mixed, ...taught].map((id): Item => ({ id, mode: 'test' }));
+  const news = unseen(p).slice(0, Math.max(0, NEW_PER_DAY + extra - p.newN)).map((id): Item => ({ id, mode: 'learn' }));
+  // Two reviews, then a new card.
+  const queue: Item[] = [];
+  while (reviews.length || news.length) queue.push(...reviews.splice(0, 2), ...news.splice(0, 1));
+  return queue;
+}
+
+/** Puts a card back a few places down the queue. */
+export const later = (queue: Item[], item: Item) => [...queue.slice(0, 3), item, ...queue.slice(3)];

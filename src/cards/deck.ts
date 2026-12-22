@@ -1,0 +1,22 @@
+// Puts the card files together. rules.ts and rules-more.ts say what a card teaches. visuals.ts has its type, tile label
+// and picture, clear.ts the plainer answers, and lessons.ts and demos.ts what walks a student through it.
+import { CLEAR } from './clear';
+import { DEMOS } from './demos';
+import { LESSONS } from './lessons';
+import { RULES } from './rules';
+import { MORE_RULES } from './rules-more';
+import type { Card, Kind, Picture, Rule } from './types';
+import { FIG, KIND, KINDS, SYM } from './visuals';
+
+const rules = [...RULES, ...MORE_RULES], ids = new Set(rules.map(r => r.id));
+const kindOf = new Map((Object.keys(KINDS) as Kind[]).flatMap(kind => KIND[kind].split(' ').map(id => [id, kind] as const)));
+for (const id of [...kindOf.keys(), ...Object.keys({ ...SYM, ...CLEAR, ...LESSONS, ...DEMOS })]) if (!ids.has(id)) throw Error(`There is no card called ${id}`);
+
+function card(rule: Rule): Card {
+  const { id } = rule, kind = kindOf.get(id);
+  if (!kind) throw Error(`Give ${id} a type in visuals.ts`);
+  return { ...rule, kind, sym: SYM[id], fig: rule.fig ?? (id in FIG ? id as Picture : undefined), lesson: LESSONS[id], demo: DEMOS[id], ...CLEAR[id] };
+}
+
+export const CARDS = rules.map(card);
+export const byId: Partial<Record<string, Card>> = Object.fromEntries(CARDS.map(c => [c.id, c]));

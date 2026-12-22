@@ -1,33 +1,35 @@
+import { F, T, X, gcd, i, neg } from './helpers';
+import type { Clearer, Html } from './types';
+
 // Plainer answers for grades 6 to 8: words explained, a picture, and one worked example in short steps.
-// Each entry overwrites what the card already has. words: [term, meaning]. pic: a picture shown only on the answer.
+// Each entry overwrites what the card already has.
 // The picture shows why the rule works, with the same numbers as the example. The example covers every kind of problem the card asks.
-const st3 = (...xs) => `<span class="st">${xs.map(x => `<span>${x}</span>`).join('')}</span>`;
-const pic = s => `<svg viewBox="0 0 230 152" aria-hidden="true">${s}</svg>`;
+const st3 = (...xs: Html[]) => `<span class="st">${xs.map(x => `<span>${x}</span>`).join('')}</span>`;
 // Class s is a light shade, d a darker one, f solid, p dashed.
-const rc = (x, y, w, h, k = '') => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-const small = (x, y, s) => T(x, y, `<tspan font-size="15">${s}</tspan>`);
-const ar = (x1, x2, y, h = 22) => `<path class="a" d="M${x1} ${y}Q${(x1 + x2) / 2} ${y - h * 2} ${x2} ${y}M${x2 - (x2 > x1 ? 9 : -9)} ${y - 5}L${x2} ${y}L${x2 - (x2 > x1 ? 1 : -1)} ${y - 11}"/>`;
+const rc = (x: number, y: number, w: number, h: number, k: string = '') => `<rect class="${k}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const small = (x: number, y: number, s: Html | number) => T(x, y, `<tspan font-size="15">${s}</tspan>`);
+const ar = (x1: number, x2: number, y: number, h = 22) => `<path class="a" d="M${x1} ${y}Q${(x1 + x2) / 2} ${y - h * 2} ${x2} ${y}M${x2 - (x2 > x1 ? 9 : -9)} ${y - 5}L${x2} ${y}L${x2 - (x2 > x1 ? 1 : -1)} ${y - 11}"/>`;
 // The point r away from (x, y) at an angle in degrees, and the arc between two angles. wedge fills it.
-const at = (x, y, r, a) => `${(x + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(y - r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
-const arc = (x, y, r, a, b) => `<path class="a" d="M${at(x, y, r, a)}A${r} ${r} 0 0 0 ${at(x, y, r, b)}"/>`;
-const wedge = (x, y, r, a, b) => `<path class="s" d="M${x} ${y}L${at(x, y, r, a)}A${r} ${r} 0 0 0 ${at(x, y, r, b)}Z"/>`;
+const at = (x: number, y: number, r: number, a: number) => `${(x + r * Math.cos(a * Math.PI / 180)).toFixed(1)} ${(y - r * Math.sin(a * Math.PI / 180)).toFixed(1)}`;
+const arc = (x: number, y: number, r: number, a: number, b: number) => `<path class="a" d="M${at(x, y, r, a)}A${r} ${r} 0 0 0 ${at(x, y, r, b)}"/>`;
+const wedge = (x: number, y: number, r: number, a: number, b: number) => `<path class="s" d="M${x} ${y}L${at(x, y, r, a)}A${r} ${r} 0 0 0 ${at(x, y, r, b)}Z"/>`;
 // A number line from lo to hi with a jump from a to b.
-const jump = (lo, hi, a, b, label) => { const x = n => 15 + (n - lo) * 200 / (hi - lo); let t = ''; for (let k = lo; k <= hi; k++) t += `M${x(k).toFixed(1)} 90V100`; return pic(`<path d="M10 95H220"/><path stroke-width="1.3" d="${t}"/>${ar(x(a), x(b), 86, 24)}<circle class="f" cx="${x(a)}" cy="95" r="5"/><circle class="f" cx="${x(b)}" cy="95" r="6"/>${T(x(a), 122, neg(a))}${T(x(b), 122, neg(b))}${lo < 0 && hi > 0 && Math.min(Math.abs(x(a) - x(0)), Math.abs(x(b) - x(0))) > 18 ? T(x(0), 122, '0') : ''}${T((x(a) + x(b)) / 2, 50, label)}`); };
+const jump = (lo: number, hi: number, a: number, b: number, label: string) => { const x = (n: number) => 15 + (n - lo) * 200 / (hi - lo); let t = ''; for (let k = lo; k <= hi; k++) t += `M${x(k).toFixed(1)} 90V100`; return `<path d="M10 95H220"/><path stroke-width="1.3" d="${t}"/>${ar(x(a), x(b), 86, 24)}<circle class="f" cx="${x(a)}" cy="95" r="5"/><circle class="f" cx="${x(b)}" cy="95" r="6"/>${T(x(a), 122, neg(a))}${T(x(b), 122, neg(b))}${lo < 0 && hi > 0 && Math.min(Math.abs(x(a) - x(0)), Math.abs(x(b) - x(0))) > 18 ? T(x(0), 122, '0') : ''}${T((x(a) + x(b)) / 2, 50, label)}`; };
 // Five lines that change by the same step each time. The last ones are shaded.
-const pattern = (rows, step, from) => pic(rc(15, 9 + from * 28, 150, (rows.length - from) * 28 - 2, 's') + rows.map((r, k) => T(90, 28 + k * 28, r) + (k ? `<path class="a" d="M174 ${k * 28 - 6}Q188 ${k * 28 + 8} 175 ${k * 28 + 20}M183 ${k * 28 + 18}L175 ${k * 28 + 20}L175 ${k * 28 + 11}"/>` + T(206, 14 + k * 28, step) : '')).join(''));
+const pattern = (rows: Html[], step: Html, from: number) => rc(15, 9 + from * 28, 150, (rows.length - from) * 28 - 2, 's') + rows.map((r, k) => T(90, 28 + k * 28, r) + (k ? `<path class="a" d="M174 ${k * 28 - 6}Q188 ${k * 28 + 8} 175 ${k * 28 + 20}M183 ${k * 28 + 18}L175 ${k * 28 + 20}L175 ${k * 28 + 11}"/>` + T(206, 14 + k * 28, step) : '')).join('');
 // An n by n square. Its bottom strip, d tall, moves to the side to make (n − d) by (n + d), and a d by d corner is left over.
-const strip = (n, d) => { const N = 72, D = N * d / n, M = N - D; return pic(rc(28, 34, N, M, 's') + rc(28, 34 + M, M, D, 'd') + rc(28 + M, 34 + M, D, D, 'f') + T(64, 26, n) + T(14, 76, n) + T(64, 134, `${n} × ${n}`)
-  + '<path class="a" d="M106 70H118M112 65L118 70L112 75"/>' + rc(146, 34, N, M, 's') + rc(146 + N, 34, D, M, 'd') + rc(146 + M, 34 + M, D, D, 'f') + T(146 + (N + D) / 2, 26, n + d) + T(133, 74, n - d) + T(175, 134, `${n - d} × ${n + d} + ${d * d}`)); };
-const tl = (xs, on = () => '') => xs.map((x, k) => `<span class="tl ${on(k)}"><span>${x}</span></span>`).join('');
-const facs = n => [...Array(n)].map((_, k) => k + 1).filter(k => n % k === 0);
+const strip = (n: number, d: number) => { const N = 72, D = N * d / n, M = N - D; return rc(28, 34, N, M, 's') + rc(28, 34 + M, M, D, 'd') + rc(28 + M, 34 + M, D, D, 'f') + T(64, 26, n) + T(14, 76, n) + T(64, 134, `${n} × ${n}`)
+  + '<path class="a" d="M106 70H118M112 65L118 70L112 75"/>' + rc(146, 34, N, M, 's') + rc(146 + N, 34, D, M, 'd') + rc(146 + M, 34 + M, D, D, 'f') + T(146 + (N + D) / 2, 26, n + d) + T(133, 74, n - d) + T(175, 134, `${n - d} × ${n + d} + ${d * d}`); };
+const tl = (xs: Html[], on: (k: number) => string = () => '') => xs.map((x, k) => `<span class="tl ${on(k)}"><span>${x}</span></span>`).join('');
+const facs = (n: number) => [...Array(n)].map((_, k) => k + 1).filter(k => n % k === 0);
 // The factors and multiples of two numbers, with the shared ones marked.
-const gl = (a, b) => {
-  const g = gcd(a, b), l = a * b / g, m = n => [...Array(l / n)].map((_, k) => n * (k + 1));
-  const row = (s, xs, o, hit) => `<span class="lab">${s}</span><span>${xs.map(x => `<b class="${x === hit ? 'hit' : o.includes(x) ? 'sh' : ''}">${x}</b>`).join('')}</span>`;
+const gl = (a: number, b: number) => {
+  const g = gcd(a, b), l = a * b / g, m = (n: number) => [...Array(l / n)].map((_, k) => n * (k + 1));
+  const row = (s: string, xs: number[], o: number[], hit: number) => `<span class="lab">${s}</span><span>${xs.map(x => `<b class="${x === hit ? 'hit' : o.includes(x) ? 'sh' : ''}">${x}</b>`).join('')}</span>`;
   return `<div class="gl"><div class="in1">${row(`Factors of ${a}`, facs(a), facs(b), g)}${row(`Factors of ${b}`, facs(b), facs(a), g)}<span class="lab"></span><span class="ok">GCF = ${g}</span></div><div class="in2">${row(`Multiples of ${a}`, m(a), m(b), l)}${row(`Multiples of ${b}`, m(b), m(a), l)}<span class="lab"></span><span class="ok">LCM = ${l}</span></div></div>`;
 };
-const bar = (parts, y = 60) => { let x = 15, s = ''; for (const [w, on, t, u] of parts) { s += rc(x, y, w, 36, on ? 's' : '') + (t ? T(x + w / 2, y + 24, t) : '') + (u ? T(x + w / 2, y + 58, u) : ''); x += w; } return s; };
-const tube = (x, top, bottom, rx, ry) => `<ellipse cx="${x}" cy="${top}" rx="${rx}" ry="${ry}"/><path d="M${x - rx} ${top}V${bottom}A${rx} ${ry} 0 0 0 ${x + rx} ${bottom}V${top}"/>`;
+const bar = (parts: [width: number, on: 0 | 1, inside?: Html, below?: Html][], y = 60) => { let x = 15, s = ''; for (const [w, on, t, u] of parts) { s += rc(x, y, w, 36, on ? 's' : '') + (t ? T(x + w / 2, y + 24, t) : '') + (u ? T(x + w / 2, y + 58, u) : ''); x += w; } return s; };
+const tube = (x: number, top: number, bottom: number, rx: number, ry: number) => `<ellipse cx="${x}" cy="${top}" rx="${rx}" ry="${ry}"/><path d="M${x - rx} ${top}V${bottom}A${rx} ${ry} 0 0 0 ${x + rx} ${bottom}V${top}"/>`;
 
 // Words that more than one card teaches.
 const W = {
@@ -41,20 +43,20 @@ const W = {
   legs: ['Legs', 'the two short sides of a right triangle'],
   hyp: ['Hypotenuse', 'the long side, across from the square corner'],
   rh: [`${i('r')} and ${i('h')}`, 'the radius and the height'],
-};
+} satisfies Record<string, [Html, Html]>;
 
-const CLEAR = {
+export const CLEAR: Record<string, Clearer> = {
   gcflcm: { ask: 'What do you get when you multiply the greatest common factor (GCF) and the least common multiple (LCM) of two numbers?',
     rule: 'GCF × LCM = the two numbers multiplied.', words: [W.gcf, W.lcm], html: gl(4, 6),
     ex: st3('4 and 6 have GCF 2 and LCM 12', '2 × 12 = <b>24</b>, and 4 × 6 = <b>24</b>', 'If you only know the GCF: 24 ÷ 2 = <b>12</b> is the LCM'),
     why: '4 is 2 × 2, and 6 is 2 × 3. The GCF takes the 2 they share. The LCM takes the rest: 2 × 2 × 3.' },
   ladder: { ask: 'You divide two numbers by the factors they share, step by step. Where do you find the GCF and the LCM?', words: [W.gcf, W.lcm],
-    pic: pic(rc(24, 10, 36, 88, 's') + rc(80, 108, 130, 36, 's') + '<path d="M70 14V52H212M70 58V96H212"/>' + T(42, 36, '2') + T(110, 36, '12') + T(180, 36, '18') + T(42, 82, '3') + T(110, 82, '6') + T(180, 82, '9') + T(110, 132, '2') + T(180, 132, '3')),
+    pic: rc(24, 10, 36, 88, 's') + rc(80, 108, 130, 36, 's') + '<path d="M70 14V52H212M70 58V96H212"/>' + T(42, 36, '2') + T(110, 36, '12') + T(180, 36, '18') + T(42, 82, '3') + T(110, 82, '6') + T(180, 82, '9') + T(110, 132, '2') + T(180, 132, '3'),
     ex: st3('12 and 18. Divide both by 2, then both by 3', 'Stop at 2 and 3. Only 1 divides them both', 'Side: 2 × 3 = <b>6</b>, the GCF', 'Side and bottom: 2 × 3 × 2 × 3 = <b>36</b>, the LCM'),
     why: 'The side holds every factor they share. The bottom holds what each number has left. The LCM needs all of it.' },
   div8: { words: [['Multiple of 8', '8, 16, 24 and so on']] },
   div11: { words: [['Multiple of 11', '11, 22, 33 and so on. −11 and −22 count too']],
-    pic: pic(rc(154, 26, 56, 116, 's') + small(92, 18, 'multiple of 11') + small(182, 18, 'left over') + [['500 = 495', '+ 5'], ['80 = 88', '− 8'], ['3 = 0', '+ 3']].map(([s, t], k) => `<text x="144" y="${54 + k * 38}" style="text-anchor:end">${s}</text>` + T(182, 54 + k * 38, t)).join('')),
+    pic: rc(154, 26, 56, 116, 's') + small(92, 18, 'multiple of 11') + small(182, 18, 'left over') + [['500 = 495', '+ 5'], ['80 = 88', '− 8'], ['3 = 0', '+ 3']].map(([s, t], k) => `<text x="144" y="${54 + k * 38}" style="text-anchor:end">${s}</text>` + T(182, 54 + k * 38, t)).join(''),
     rule: 'Put −, +, −, + between the digits. The result is 0 or a multiple of 11.',
     ex: '<span class="yn"><b class="ok">Yes</b><span>583</span><span>5 − 8 + 3 = 0</span><b class="ok">Yes</b><span>2,728</span><span>2 − 7 + 2 − 8 = −11</span><b class="bad">No</b><span>2,729</span><span>2 − 7 + 2 − 9 = −12</span></span>',
     why: '100 is 1 more than 99, so each hundred leaves 1 over. 10 is 1 less than 11, so each ten is 1 short. That is why the signs switch.' },
@@ -62,15 +64,15 @@ const CLEAR = {
     ex: st3('Same signs: (−6) × (−4) = <b>24</b>', 'Different signs: (−6) × 4 = <b>−24</b>', 'Dividing is the same: (−24) ÷ (−6) = <b>4</b>'),
     why: 'Go down the list. The first number drops by 1 and the answer goes up by 4 each time. Past 0 the answers have to be positive.' },
   pemdas: { words: [['Exponent', 'the small raised number. 3² means 3 × 3']],
-    pic: pic(['( )', 'exponents', '×  ÷  left to right', '+  −  left to right'].map((s, k) => `<rect class="${k === 2 ? 's' : ''}" x="20" y="${6 + k * 36}" width="190" height="30" rx="6"/>${T(115, 27 + k * 36, s)}`).join('')),
+    pic: ['( )', 'exponents', '×  ÷  left to right', '+  −  left to right'].map((s, k) => `<rect class="${k === 2 ? 's' : ''}" x="20" y="${6 + k * 36}" width="190" height="30" rx="6"/>${T(115, 27 + k * 36, s)}`).join(''),
     ex: st3('2 + 12 ÷ 3 × 2²', 'Exponent first: 2 + 12 ÷ 3 × 4', '÷ comes before × here: 2 + 4 × 4', 'Then ×, then +: 2 + 16 = <b>18</b>'),
     why: 'People agreed on this order so that everyone gets the same answer. × and ÷ share a step, so do whichever comes first from the left. + and − share a step too.' },
   prime: { ask: 'To check if a number is prime, which numbers do you need to divide it by?', words: [['Prime', 'only 1 and the number itself divide it, like 7'], ['Square root', '√49 is 7, because 7 × 7 = 49']],
-    pic: pic([[15, 215, '1', '36'], [40, 190, '2', '18'], [65, 165, '3', '12'], [90, 140, '4', '9']].map(([a, b, s, t]) => `<path class="a" d="M${a} 104C${a} ${104 - (b - a) * .55} ${b} ${104 - (b - a) * .55} ${b} 104"/>` + T(a, 124, s) + T(b, 124, t)).join('') + '<circle class="f" cx="115" cy="100" r="4"/>' + T(115, 124, '6') + T(115, 146, 'pairs for 36 turn at √36')),
+    pic: ([[15, 215, '1', '36'], [40, 190, '2', '18'], [65, 165, '3', '12'], [90, 140, '4', '9']] as [number, number, string, string][]).map(([a, b, s, t]) => `<path class="a" d="M${a} 104C${a} ${104 - (b - a) * .55} ${b} ${104 - (b - a) * .55} ${b} 104"/>` + T(a, 124, s) + T(b, 124, t)).join('') + '<circle class="f" cx="115" cy="100" r="4"/>' + T(115, 124, '6') + T(115, 146, 'pairs for 36 turn at √36'),
     ex: st3('Is 97 prime? 10 × 10 = 100, so √97 is just under 10', 'Try the primes below 10: 2, 3, 5 and 7', 'None divide it, so <b>97 is prime</b>'),
     why: 'Factors come in pairs, a small one and a big one. If there is no small one, there is no big one either. So you can stop at the square root.' },
   nfactors: { words: [['Factor', 'a number that divides it evenly'], ['Prime factorization', 'the number written as primes multiplied, like 12 = 2² × 3']],
-    pic: pic('<path d="M75 40H215V130H75ZM122 40V130M168 40V130M75 85H215"/>' + T(98, 30, '1') + T(145, 30, '2') + T(191, 30, '4') + T(55, 68, '1') + T(55, 113, '3') + T(98, 68, '1') + T(145, 68, '2') + T(191, 68, '4') + T(98, 113, '3') + T(145, 113, '6') + T(191, 113, '12')),
+    pic: '<path d="M75 40H215V130H75ZM122 40V130M168 40V130M75 85H215"/>' + T(98, 30, '1') + T(145, 30, '2') + T(191, 30, '4') + T(55, 68, '1') + T(55, 113, '3') + T(98, 68, '1') + T(145, 68, '2') + T(191, 68, '4') + T(98, 113, '3') + T(145, 113, '6') + T(191, 113, '12'),
     ex: st3('12 = 2² × 3¹, so the exponents are 2 and 1', 'Add 1 to each: 3 and 2', '3 × 2 = <b>6 factors</b>: 1, 2, 3, 4, 6, 12'),
     why: 'A factor of 12 can use no 2s, one 2 or two 2s. That is 3 choices. It can use no 3 or one 3. That is 2 choices. The table shows all 3 × 2 of them.' },
   sum1n: { rule: `1 + 2 + … + ${i('n')} = ${F(`${i('n')}(${i('n')} + 1)`, 2)}. Multiply the last number by the next one, then halve.`,
@@ -80,27 +82,27 @@ const CLEAR = {
     why: 'Start with 1 dot in the corner. Wrap 3 more around it and you have a 2 by 2 square. Wrap 5 more and it is 3 by 3. Then 7 more makes 4 by 4.' },
   sq5: { pic: strip(65, 5), ex: st3('65²: the tens digit is 6', 'The next number up is 7, and 6 × 7 = 42', 'Write 25 after it: <b>4,225</b>'),
     why: 'Move the dark strip to the side. The square turns into 60 × 70, which is 4,200, and a 5 × 5 corner is left over.' },
-  swap: { ask: `What can you swap in “${i('a')}% of ${i('b')}” to make it easier?`, pic: pic(bar([[100, 1, '4'], [100, 0]], 14) + T(115, 78, '50% of 8 = 4') + bar([[16, 1, '4'], [184, 0]], 94) + T(115, 148, '8% of 50 = 4')),
+  swap: { ask: `What can you swap in “${i('a')}% of ${i('b')}” to make it easier?`, pic: bar([[100, 1, '4'], [100, 0]], 14) + T(115, 78, '50% of 8 = 4') + bar([[16, 1, '4'], [184, 0]], 94) + T(115, 148, '8% of 50 = 4'),
     ex: st3('8% of 50 looks hard', 'Swap it: 50% of 8', 'Half of 8 is <b>4</b>'), why: 'Both ways you multiply 8 × 50 and divide by 100.' },
   nbrs: { pic: strip(20, 2), ex: st3('18 × 22. The middle is 20, and each is 2 away', '20 × 20 = 400, and 2 × 2 = 4', '400 − 4 = <b>396</b>'),
     why: 'Start with 20 × 20. Move the dark strip to the side and it is 18 × 22. The 2 × 2 corner doesn’t fit, so take it away.' },
   fdiv: { words: [['Reciprocal', `the fraction turned upside down. ${F(2, 3)} becomes ${F(3, 2)}`]],
     rule: 'Flip the second fraction to get its reciprocal, then multiply.',
-    pic: pic([0, 1, 2].map(k => [0, 1, 2, 3].map(j => { const n = (k * 4 + j) / 3 | 0; return rc(35 + j * 40, 12 + k * 46, 40, 32, n % 2 ? '' : 's') + T(55 + j * 40, 34 + k * 46, n + 1); }).join('')).join('')),
+    pic: [0, 1, 2].map(k => [0, 1, 2, 3].map(j => { const n = (k * 4 + j) / 3 | 0; return rc(35 + j * 40, 12 + k * 46, 40, 32, n % 2 ? '' : 's') + T(55 + j * 40, 34 + k * 46, n + 1); }).join('')).join(''),
     ex: st3(`3 ÷ ${F(3, 4)} asks how many ${F(3, 4)} fit in 3`, `Flip and multiply: 3 × ${F(4, 3)} = ${F(12, 3)} = <b>4</b>`, `${F(1, 2)} ÷ ${F(3, 4)} = ${F(1, 2)} × ${F(4, 3)} = ${F(4, 6)}, or <b>${F(2, 3)}</b>`),
     why: 'Cut the 3 wholes into quarters. That is 3 × 4 = 12 quarters. Each group uses 3 of them, and 12 ÷ 3 = 4 groups. So you multiply by 4 and divide by 3.' },
-  cross: { pic: pic('<path d="M35 66H75M155 66H195"/><path class="a" d="M70 90L160 42M70 42L160 90"/>' + T(55, 50, 'x') + T(55, 96, '6') + T(175, 50, '2') + T(175, 96, '3') + T(115, 136, '3 × x = 6 × 2')),
+  cross: { pic: '<path d="M35 66H75M155 66H195"/><path class="a" d="M70 90L160 42M70 42L160 90"/>' + T(55, 50, 'x') + T(55, 96, '6') + T(175, 50, '2') + T(175, 96, '3') + T(115, 136, '3 × x = 6 × 2'),
     ex: st3(`${F(i('x'), 6)} = ${F(2, 3)}`, `Multiply across the X: 3 × ${i('x')} = 6 × 2`, `3${i('x')} = 12, so ${i('x')} = <b>4</b>`, `Check: ${F(4, 6)} is the same as ${F(2, 3)}`),
     why: 'Multiply both sides by 6 and by 3. On the left the 6s cancel, and on the right the 3s cancel. No fractions are left.' },
-  pchange: { pic: pic(T(45, 20, 'old: 40') + [0, 1, 2, 3].map(k => rc(15 + k * 40, 28, 40, 34, 's') + T(35 + k * 40, 51, '10')).join('') + T(47, 96, 'new: 50') + [0, 1, 2, 3, 4].map(k => rc(15 + k * 40, 104, 40, 34, k === 4 ? 'd' : 's') + T(35 + k * 40, 127, k === 4 ? '+10' : '10')).join('')),
+  pchange: { pic: T(45, 20, 'old: 40') + [0, 1, 2, 3].map(k => rc(15 + k * 40, 28, 40, 34, 's') + T(35 + k * 40, 51, '10')).join('') + T(47, 96, 'new: 50') + [0, 1, 2, 3, 4].map(k => rc(15 + k * 40, 104, 40, 34, k === 4 ? 'd' : 's') + T(35 + k * 40, 127, k === 4 ? '+10' : '10')).join(''),
     ex: st3('From 40 to 50', 'It went up by 50 − 40 = 10', '10 ÷ 40 = 0.25', '0.25 × 100% = <b>25% up</b>'),
     why: 'You compare the change with where you started. The old amount is four 10s and it grew by one more 10. That is one quarter, or 25%.' },
-  pmult: { pic: pic(small(62, 16, '20% off') + rc(15, 24, 128, 34, 's') + `<rect class="p" x="143" y="24" width="32" height="34"/>` + T(79, 47, '80%') + small(66, 90, '20% more') + rc(15, 98, 160, 34, 's') + rc(175, 98, 32, 34, 'd') + T(95, 121, '100%') + small(191, 120, '20%')),
+  pmult: { pic: small(62, 16, '20% off') + rc(15, 24, 128, 34, 's') + `<rect class="p" x="143" y="24" width="32" height="34"/>` + T(79, 47, '80%') + small(66, 90, '20% more') + rc(15, 98, 160, 34, 's') + rc(175, 98, 32, 34, 'd') + T(95, 121, '100%') + small(191, 120, '20%'),
     ex: st3('20% off $45: 100% − 20% = 80%', '0.8 × 45 = <b>$36</b>', '20% more than $45: 100% + 20% = 120%', '1.2 × 45 = <b>$54</b>'),
     why: 'The whole price is 100%. Take 20% off and you pay 80% of it. Add 20% and you pay 120% of it.' },
-  eighth: { pic: pic([...Array(8)].map((_, k) => rc(15 + k * 25, 54, 25, 40, k ? '' : 's')).join('') + '<path d="M15 104V112H65V104M15 44V36H40V44"/>' + T(46, 134, '¼ = 25%') + T(52, 28, '12.5%')),
+  eighth: { pic: [...Array(8)].map((_, k) => rc(15 + k * 25, 54, 25, 40, k ? '' : 's')).join('') + '<path d="M15 104V112H65V104M15 44V36H40V44"/>' + T(46, 134, '¼ = 25%') + T(52, 28, '12.5%'),
     ex: st3(`${F(3, 8)} is three eighths`, '3 × 12.5% = <b>37.5%</b>', 'As a decimal: 3 × 0.125 = <b>0.375</b>') },
-  third: { pic: pic(bar([[66, 1, '33⅓%'], [67, 0, '33⅓%'], [67, 0, '33⅓%']])),
+  third: { pic: bar([[66, 1, '33⅓%'], [67, 0, '33⅓%'], [67, 0, '33⅓%']]),
     ex: st3(`33⅓% of 60 is ${F(1, 3)} of 60`, '60 ÷ 3 = <b>20</b>', '66⅔% of 60 is two of those: <b>40</b>'),
     why: '100 ÷ 3 is 33 with 1 left over. Split that 1 into three too, and each part is 33⅓.' },
   eprod: { words: [W.base, W.exponent], html: `<div class="tiles2">${tl(Array(2).fill('<i>x</i>'), () => 'op')}<span class="mid">·</span>${tl(Array(3).fill('<i>x</i>'), () => 'op')}</div>`, ex: st3(`${X(i('x'), 2)} · ${X(i('x'), 3)}`, '2 of them and 3 more is 5', `<b>${X(i('x'), 5)}</b>`) },
@@ -113,97 +115,97 @@ const CLEAR = {
   eprodpow: { html: `<div class="tiles2">${[0, 1, 2].map(() => tl(['2', '<i>x</i>'], k => k ? 'op' : '')).join('<span class="mid">·</span>')}</div>`,
     ex: st3(`(2${i('x')})³ is 2${i('x')} three times`, `Three 2s and three ${i('x')}’s`, `2³${i('x')}³ = <b>8${i('x')}³</b>`), why: `Every copy brings its own 2 and its own ${i('x')}.` },
   dist: { rule: `${i('ab')} + ${i('ac')}. Multiply each thing inside by ${i('a')}.`,
-    pic: pic(rc(35, 40, 110, 76, 's') + rc(145, 40, 65, 76) + T(20, 84, '4') + T(90, 30, 'x') + T(177, 30, '3') + T(90, 84, '4x') + T(177, 84, '12')),
+    pic: rc(35, 40, 110, 76, 's') + rc(145, 40, 65, 76) + T(20, 84, '4') + T(90, 30, 'x') + T(177, 30, '3') + T(90, 84, '4x') + T(177, 84, '12'),
     ex: st3(`4(${i('x')} + 3)`, `4 × ${i('x')} = 4${i('x')}, and 4 × 3 = 12`, `<b>4${i('x')} + 12</b>`, `With a minus: 4(${i('x')} − 3) = <b>4${i('x')} − 12</b>`),
     why: `The whole rectangle is 4 tall and ${i('x')} + 3 wide. Its two parts have areas 4${i('x')} and 12, and together they are the whole.` },
-  drt: { words: [['Rate', 'speed, such as miles in one hour']], pic: pic('<path d="M15 95H215M15 88V102M81.700 88V102M148.300 88V102M215 88V102"/>' + ar(15, 80, 84) + ar(82, 147, 84) + ar(149, 214, 84) + T(48, 52, '1 h') + T(115, 52, '1 h') + T(182, 52, '1 h') + T(15, 122, '0') + T(82, 122, '50') + T(148, 122, '100') + T(208, 122, '150')),
+  drt: { words: [['Rate', 'speed, such as miles in one hour']], pic: '<path d="M15 95H215M15 88V102M81.700 88V102M148.300 88V102M215 88V102"/>' + ar(15, 80, 84) + ar(82, 147, 84) + ar(149, 214, 84) + T(48, 52, '1 h') + T(115, 52, '1 h') + T(182, 52, '1 h') + T(15, 122, '0') + T(82, 122, '50') + T(148, 122, '100') + T(208, 122, '150'),
     ex: st3('50 miles an hour for 3 hours', '50 × 3 = <b>150 miles</b>', 'To find the time: 150 ÷ 50 = <b>3 hours</b>'), why: 'Every hour adds the same 50 miles.' },
   slope: { words: [['Slope', 'how steep a line is'], ['Rise', 'how far up it goes. Going down is negative'], ['Run', 'how far to the right it goes']],
     ex: st3('From (1, 2) to (4, 11)', 'Rise: 11 − 2 = 9', 'Run: 4 − 1 = 3', '9 ÷ 3 = <b>3</b>') },
   ymxb: { words: [['Slope', 'how far up the line goes for each step right']],
     ex: st3(`${i('y')} = 2${i('x')} − 5`, `The slope is <b>2</b>. It goes up 2 for each step right`, `It crosses the ${i('y')}-axis at <b>−5</b>`, `Watch the order: ${i('y')} = 9 + 3${i('x')} has slope <b>3</b>`) },
-  interest: { words: [['Principal', 'the money you start with'], ['Interest', 'the extra money you earn or owe']], pic: pic('<rect class="s" x="15" y="50" width="110" height="60"/>' + [0, 1, 2].map(k => `<rect x="${135 + k * 28}" y="50" width="24" height="60"/>${T(147 + k * 28, 86, '10')}`).join('') + T(70, 86, '$200') + T(175, 132, '3 years')),
+  interest: { words: [['Principal', 'the money you start with'], ['Interest', 'the extra money you earn or owe']], pic: '<rect class="s" x="15" y="50" width="110" height="60"/>' + [0, 1, 2].map(k => `<rect x="${135 + k * 28}" y="50" width="24" height="60"/>${T(147 + k * 28, 86, '10')}`).join('') + T(70, 86, '$200') + T(175, 132, '3 years'),
     ex: st3('$200 at 5% for 3 years', '5% is 0.05, and 200 × 0.05 = $10 each year', '3 years: 10 × 3 = <b>$30</b>'), why: 'Each year pays the same part of the $200, so you earn the same $10 every year.' },
   distf: { words: [W.hyp], rule: `√((${i('x')}<sub>2</sub> − ${i('x')}<sub>1</sub>)² + (${i('y')}<sub>2</sub> − ${i('y')}<sub>1</sub>)²). Square the gap across and the gap up, add, then take the square root.`,
-    pic: pic('<path class="p" d="M62 124H134V28"/><path class="a" stroke-width="3" d="M62 124L134 28"/><path d="M124 124V114H134"/><circle class="f" cx="62" cy="124" r="5"/><circle class="f" cx="134" cy="28" r="5"/>' + T(33, 129, '(1, 1)') + T(167, 32, '(4, 5)') + T(98, 144, '3') + T(147, 84, '4') + T(86, 72, '5')),
+    pic: '<path class="p" d="M62 124H134V28"/><path class="a" stroke-width="3" d="M62 124L134 28"/><path d="M124 124V114H134"/><circle class="f" cx="62" cy="124" r="5"/><circle class="f" cx="134" cy="28" r="5"/>' + T(33, 129, '(1, 1)') + T(167, 32, '(4, 5)') + T(98, 144, '3') + T(147, 84, '4') + T(86, 72, '5'),
     ex: st3('From (1, 1) to (4, 5)', 'Across: 4 − 1 = 3. Up: 5 − 1 = 4', '3² + 4² = 9 + 16 = 25', '√25 = <b>5</b>'),
     why: 'Across and up are the legs of a right triangle, and the distance is its hypotenuse. So this is the Pythagorean theorem.' },
   atri: { words: [['Base', 'the bottom side'], W.height],
-    pic: pic('<path class="p" d="M35 116V44H195V116"/><path class="s" d="M35 116H195L95 44Z"/><path class="p" d="M95 44V116"/>' + T(115, 137, '10') + T(107, 92, '6')),
+    pic: '<path class="p" d="M35 116V44H195V116"/><path class="s" d="M35 116H195L95 44Z"/><path class="p" d="M95 44V116"/>' + T(115, 137, '10') + T(107, 92, '6'),
     ex: st3('Base 10, height 6', '10 × 6 = 60, the area of the box around it', 'Half of 60 is <b>30</b>') },
   apar: { words: [['Parallelogram', 'a four-sided shape with two pairs of parallel sides'], W.height],
-    pic: pic('<path class="p" d="M61 116H7L61 44"/><path class="s" d="M61 44H223L169 116H61Z"/><path class="d" d="M169 116H223V44Z"/>' + ar(34, 200, 38, 13) + T(115, 138, '9') + T(74, 86, '4') + T(22, 78, '5')),
+    pic: '<path class="p" d="M61 116H7L61 44"/><path class="s" d="M61 44H223L169 116H61Z"/><path class="d" d="M169 116H223V44Z"/>' + ar(34, 200, 38, 13) + T(115, 138, '9') + T(74, 86, '4') + T(22, 78, '5'),
     ex: st3('Base 9, slanted side 5, height 4', 'You don’t need the slanted side', '9 × 4 = <b>36</b>'),
     why: 'Cut the triangle off one end and slide it to the other. Now it is a rectangle, 9 wide and 4 tall.' },
   circ: { words: [['Circumference', 'the distance around a circle'], W.radius, W.diameter],
-    pic: pic('<circle class="s" cx="115" cy="40" r="32"/><path class="p" d="M83 40H147M115 40V8"/><circle class="f" cx="115" cy="40" r="2"/>' + T(115, 58, 'd') + T(123, 29, 'r') + '<path class="a" stroke-width="3" d="M14 108H215"/><path d="M14 100V116M78 100V116M142 100V116M206 100V116"/>' + T(46, 134, 'd') + T(110, 134, 'd') + T(174, 134, 'd')),
+    pic: '<circle class="s" cx="115" cy="40" r="32"/><path class="p" d="M83 40H147M115 40V8"/><circle class="f" cx="115" cy="40" r="2"/>' + T(115, 58, 'd') + T(123, 29, 'r') + '<path class="a" stroke-width="3" d="M14 108H215"/><path d="M14 100V116M78 100V116M142 100V116M206 100V116"/>' + T(46, 134, 'd') + T(110, 134, 'd') + T(174, 134, 'd'),
     ex: st3('Radius 5: 2 × π × 5 = <b>10π</b>, about 31.4', 'Diameter 8: π × 8 = <b>8π</b>'),
     why: 'Unroll the circle into a straight line. It is 3 diameters long and a little more, about 3.14. That number is π, and it is the same for every circle.' },
   acirc: { words: [W.radius, W.diameter],
-    pic: pic([...Array(6)].map((_, k) => { const x = 17 + k * 31.4, q = n => +(x + n).toFixed(1); return `<path class="s" d="M${q(0)} 98Q${q(15.7)} 103 ${q(31.4)} 98L${q(15.7)} 38Z"/><path d="M${q(15.7)} 38Q${q(31.4)} 33 ${q(47.1)} 38L${q(31.4)} 98Z"/>`; }).join('') + T(9, 66, 'r') + T(111, 126, 'πr')),
+    pic: [...Array(6)].map((_, k) => { const x = 17 + k * 31.4, q = (n: number) => +(x + n).toFixed(1); return `<path class="s" d="M${q(0)} 98Q${q(15.7)} 103 ${q(31.4)} 98L${q(15.7)} 38Z"/><path d="M${q(15.7)} 38Q${q(31.4)} 33 ${q(47.1)} 38L${q(31.4)} 98Z"/>`; }).join('') + T(9, 66, 'r') + T(111, 126, 'πr'),
     ex: st3('Radius 6: 6 × 6 = 36, so <b>36π</b>, about 113', 'Diameter 10: the radius is 5', '5 × 5 = 25, so <b>25π</b>'),
     why: `Cut the circle like a pizza and line up the slices. They almost make a rectangle. It is ${i('r')} tall and half the circumference wide, which is π${i('r')}. So the area is π${i('r')} × ${i('r')}.` },
   pyth: { words: [['Right triangle', 'a triangle with a square corner'], ['Legs', 'the two short sides'], W.hyp], ex: st3('Legs 6 and 8: 36 + 64 = 100', '√100 = <b>10</b>, the hypotenuse', 'Hypotenuse 10 and leg 8: 100 − 64 = 36', '√36 = <b>6</b>, the other leg') },
   atrap: { words: [['Trapezoid', 'a four-sided shape with one pair of parallel sides'], [`${i('b')}<sub>1</sub> and ${i('b')}<sub>2</sub>`, 'the two parallel sides']],
-    pic: pic('<path class="p" d="M103 42H199L223 98H127"/><path class="s" d="M7 98H127L103 42H31Z"/><path class="p" d="M31 42V98"/>' + T(67, 32, '6') + T(163, 32, '10') + T(67, 118, '10') + T(163, 118, '6') + T(42, 76, '4') + T(115, 142, 'two copies: 16 wide, 4 tall')),
+    pic: '<path class="p" d="M103 42H199L223 98H127"/><path class="s" d="M7 98H127L103 42H31Z"/><path class="p" d="M31 42V98"/>' + T(67, 32, '6') + T(163, 32, '10') + T(67, 118, '10') + T(163, 118, '6') + T(42, 76, '4') + T(115, 142, 'two copies: 16 wide, 4 tall'),
     ex: st3('Parallel sides 6 and 10, height 4', '6 + 10 = 16', '16 × 4 = 64', 'Half of 64 is <b>32</b>'),
     why: 'Turn a copy upside down and put it next to the first one. Together they make a parallelogram 16 wide and 4 tall. One trapezoid is half of that.' },
-  triples: { words: [W.legs, W.hyp], pic: pic('<path class="s" d="M43 122H187L43 14Z"/><path d="M43 110H55V122"/>' + T(30, 74, '9') + T(115, 142, '12') + T(128, 62, '15')),
+  triples: { words: [W.legs, W.hyp], pic: '<path class="s" d="M43 122H187L43 14Z"/><path d="M43 110H55V122"/>' + T(30, 74, '9') + T(115, 142, '12') + T(128, 62, '15'),
     ex: st3('A right triangle has legs 9 and 12', 'That is 3 and 4, each times 3', 'So the hypotenuse is 5 × 3 = <b>15</b>'),
     why: '3² + 4² = 9 + 16 = 25, and that is 5². Make every side 3 times as long and it is still the same shape. So you can skip the squaring.' },
-  scale: { pic: pic(rc(28, 92, 40, 20, 'd') + T(48, 132, '2') + T(17, 108, '1') + [0, 1, 2].map(q => [0, 1, 2].map(p => rc(106 + p * 40, 52 + q * 20, 40, 20, p || q < 2 ? 's' : 'd')).join('')).join('') + T(166, 132, '6') + T(94, 88, '3')),
+  scale: { pic: rc(28, 92, 40, 20, 'd') + T(48, 132, '2') + T(17, 108, '1') + [0, 1, 2].map(q => [0, 1, 2].map(p => rc(106 + p * 40, 52 + q * 20, 40, 20, p || q < 2 ? 's' : 'd')).join('')).join('') + T(166, 132, '6') + T(94, 88, '3'),
     ex: st3('A 2 by 1 rectangle has area 2', 'Make every side 3 times as long: 6 by 3', 'The area is <b>18</b>, which is 2 × 3²'),
     why: '3 copies fit across and 3 copies fit up. That is 3 × 3 = 9 copies, so the area is 9 times as big.' },
   suppl: { ex: st3('One angle is 110°', '180 − 110 = <b>70°</b>') },
   vert: { ex: st3('One angle is 40°', 'The one across is also <b>40°</b>', 'The ones next to it are 180 − 40 = <b>140°</b>'),
     why: '40° and 140° make a straight line, so they add up to 180°. The other 40° makes a straight line with the same 140°. So the two have to match.' },
-  trisum: { pic: pic('<path class="s" d="M42 130H188L129 28Z"/><path class="p" d="M22 28H216"/>' + arc(42, 130, 24, 0, 50) + arc(188, 130, 24, 120, 180) + arc(129, 28, 24, 180, 230) + arc(129, 28, 24, 300, 360) + T(80, 122, '50°') + T(151, 122, '60°') + T(90, 50, '50°') + T(168, 52, '60°') + T(127, 74, '70°')),
+  trisum: { pic: '<path class="s" d="M42 130H188L129 28Z"/><path class="p" d="M22 28H216"/>' + arc(42, 130, 24, 0, 50) + arc(188, 130, 24, 120, 180) + arc(129, 28, 24, 180, 230) + arc(129, 28, 24, 300, 360) + T(80, 122, '50°') + T(151, 122, '60°') + T(90, 50, '50°') + T(168, 52, '60°') + T(127, 74, '70°'),
     ex: st3('Two angles are 50° and 60°', '50 + 60 = 110', '180 − 110 = <b>70°</b>'),
     why: 'Tear off the two bottom corners and put them next to the top one. The three together make a straight line, and that is 180°.' },
   extang: { words: [['Exterior angle', 'the outside angle you get when you extend one side']],
-    pic: pic('<path class="s" d="M20 124H130L97 32Z"/><path class="p" d="M130 124H216"/>' + arc(130, 124, 20, 0, 110) + T(57, 116, '50°') + T(94, 78, '60°') + T(105, 116, '70°') + T(163, 104, '110°')),
+    pic: '<path class="s" d="M20 124H130L97 32Z"/><path class="p" d="M130 124H216"/>' + arc(130, 124, 20, 0, 110) + T(57, 116, '50°') + T(94, 78, '60°') + T(105, 116, '70°') + T(163, 104, '110°'),
     ex: st3('The two inside angles that don’t touch it are 50° and 60°', '50 + 60 = <b>110°</b>'),
     why: 'Inside the triangle, 50 + 60 + 70 = 180. On the straight line, 110 + 70 = 180. So 110 has to be 50 + 60.' },
   parl: { words: [['Parallel', 'lines that never meet'], ['Corresponding', 'in the same spot at each crossing'], ['Alternate interior', 'between the two lines, on opposite sides of the crossing line']],
-    pic: pic([[0, 0], [117, 1]].map(([d, z]) => (z ? wedge(68 + d, 36, 20, 180, 245) : wedge(68 + d, 36, 20, 0, 65)) + wedge(42 + d, 92, 20, 0, 65) + `<path d="M${6 + d} 36H${106 + d}M${6 + d} 92H${106 + d}M${80 + d} 10L${30 + d} 118"/>` + (z ? T(30 + d, 56, '65°') : T(100, 28, '65°')) + T(78 + d, 84, '65°')).join('') + small(55, 142, 'corresponding') + small(172, 142, 'alternate interior')),
+    pic: [[0, 0], [117, 1]].map(([d, z]) => (z ? wedge(68 + d, 36, 20, 180, 245) : wedge(68 + d, 36, 20, 0, 65)) + wedge(42 + d, 92, 20, 0, 65) + `<path d="M${6 + d} 36H${106 + d}M${6 + d} 92H${106 + d}M${80 + d} 10L${30 + d} 118"/>` + (z ? T(30 + d, 56, '65°') : T(100, 28, '65°')) + T(78 + d, 84, '65°')).join('') + small(55, 142, 'corresponding') + small(172, 142, 'alternate interior'),
     ex: st3('One angle is 65°', 'Its corresponding and alternate interior angles are <b>65°</b>', 'The ones next to them are 180 − 65 = <b>115°</b>'),
     why: 'Slide one crossing along the line and it lands exactly on the other. So the angles are the same at both.' },
   sabox: { words: [['Surface area', 'the area of all the outside faces together'], [`${i('l')}, ${i('w')} and ${i('h')}`, 'the length, width and height']],
-    pic: pic(rc(47, 16, 68, 34, 'd') + rc(47, 101, 68, 34, 'd') + rc(13, 50, 34, 51) + rc(115, 50, 34, 51) + rc(47, 50, 68, 51, 's') + rc(149, 50, 68, 51, 's') + T(81, 39, '8') + T(81, 124, '8') + T(30, 82, '6') + T(132, 82, '6') + T(81, 82, '12') + T(183, 82, '12')),
+    pic: rc(47, 16, 68, 34, 'd') + rc(47, 101, 68, 34, 'd') + rc(13, 50, 34, 51) + rc(115, 50, 34, 51) + rc(47, 50, 68, 51, 's') + rc(149, 50, 68, 51, 's') + T(81, 39, '8') + T(81, 124, '8') + T(30, 82, '6') + T(132, 82, '6') + T(81, 82, '12') + T(183, 82, '12'),
     ex: st3('A box 4 long, 2 wide and 3 tall', '4 × 2 = 8, 4 × 3 = 12 and 2 × 3 = 6', '8 + 12 + 6 = 26', 'Each face has a twin: 2 × 26 = <b>52</b>'),
     why: 'Unfold the box and you can see all six faces. They come in three matching pairs.' },
-  vcyl: { words: [W.rh], pic: pic(`<ellipse class="s" cx="115" cy="128" rx="36" ry="10"/>` + tube(115, 18, 128, 36, 10) + `<path class="a" stroke-width="1.2" d="${[...Array(9)].map((_, k) => `M79 ${29 + k * 11}A36 10 0 0 0 151 ${29 + k * 11}`).join('')}"/><path class="p" d="M115 18H151"/>` + T(162, 22, '3') + T(168, 80, '10')),
+  vcyl: { words: [W.rh], pic: `<ellipse class="s" cx="115" cy="128" rx="36" ry="10"/>` + tube(115, 18, 128, 36, 10) + `<path class="a" stroke-width="1.2" d="${[...Array(9)].map((_, k) => `M79 ${29 + k * 11}A36 10 0 0 0 151 ${29 + k * 11}`).join('')}"/><path class="p" d="M115 18H151"/>` + T(162, 22, '3') + T(168, 80, '10'),
     ex: st3('Radius 3, height 10', 'Area of the circle: π × 3 × 3 = 9π', '9π × 10 = <b>90π</b>'),
     why: 'A slice 1 tall holds 9π. The cylinder is a stack of 10 slices like that.' },
-  vcone: { words: [W.rh], pic: pic([26, 76, 126].map(x => `<path class="s" d="M${x - 19} 104L${x} 34L${x + 19} 104A19 6 0 0 1 ${x - 19} 104Z"/>`).join('') + T(51, 82, '+') + T(101, 82, '+') + T(158, 82, '=') + tube(194, 34, 104, 19, 6)),
+  vcone: { words: [W.rh], pic: [26, 76, 126].map(x => `<path class="s" d="M${x - 19} 104L${x} 34L${x + 19} 104A19 6 0 0 1 ${x - 19} 104Z"/>`).join('') + T(51, 82, '+') + T(101, 82, '+') + T(158, 82, '=') + tube(194, 34, 104, 19, 6),
     ex: st3('Radius 3, height 10', 'As a cylinder: π × 3 × 3 × 10 = 90π', 'A third of that is <b>30π</b>'),
     why: 'Fill the cone with water and pour it into a cylinder with the same radius and height. It takes three cones to fill it.' },
-  vsph: { words: [[i('r'), 'the radius, from the center to the edge']], pic: pic(tube(115, 26, 126, 50, 12) + '<path class="p" d="M65 126A50 12 0 0 1 165 126"/><circle class="s" cx="115" cy="76" r="50"/><path class="p" d="M115 76H165"/><circle class="f" cx="115" cy="76" r="2"/>' + T(140, 70, '3') + T(178, 82, '6')),
+  vsph: { words: [[i('r'), 'the radius, from the center to the edge']], pic: tube(115, 26, 126, 50, 12) + '<path class="p" d="M65 126A50 12 0 0 1 165 126"/><circle class="s" cx="115" cy="76" r="50"/><path class="p" d="M115 76H165"/><circle class="f" cx="115" cy="76" r="2"/>' + T(140, 70, '3') + T(178, 82, '6'),
     ex: st3('Radius 3', '3 × 3 × 3 = 27', `${F(4, 3)} × 27 = 36, so <b>36π</b>`),
     why: 'Put the ball in a cylinder it just fits. The cylinder is 6 tall, so it holds π × 3 × 3 × 6 = 54π. The ball fills two thirds of it, and that is 36π.' },
   sacyl: { words: [['Surface area', 'the area of the whole outside'], W.rh],
-    pic: pic('<circle class="s" cx="115" cy="27" r="24"/><circle class="s" cx="115" cy="117" r="24"/>' + rc(40, 52, 150, 40) + T(115, 33, '9π') + T(115, 123, '9π') + T(115, 78, '30π') + T(28, 78, '5') + T(168, 44, '6π')),
+    pic: '<circle class="s" cx="115" cy="27" r="24"/><circle class="s" cx="115" cy="117" r="24"/>' + rc(40, 52, 150, 40) + T(115, 33, '9π') + T(115, 123, '9π') + T(115, 78, '30π') + T(28, 78, '5') + T(168, 44, '6π'),
     ex: st3('Radius 3, height 5', 'Two circles: 2 × 9π = 18π', 'Side: 6π around × 5 tall = 30π', '18π + 30π = <b>48π</b>'),
     why: `Unroll the side and it is a rectangle. It is ${i('h')} tall, and as wide as the distance around the circle, 2π${i('r')}.` },
   mean: { words: [['Mean', 'the average']],
-    pic: pic([4, 7, 10].map((n, k) => [...Array(n)].map((_, j) => rc(35 + k * 60, 114 - j * 10, 40, 10, j < 7 ? 's' : 'd')).join('') + T(55 + k * 60, 144, n)).join('') + '<path class="p" d="M35 84V54H75V84"/><path class="a" d="M152 38C120 14 80 18 60 44M58 33L60 44L70 39"/>'),
+    pic: [4, 7, 10].map((n, k) => [...Array(n)].map((_, j) => rc(35 + k * 60, 114 - j * 10, 40, 10, j < 7 ? 's' : 'd')).join('') + T(55 + k * 60, 144, n)).join('') + '<path class="p" d="M35 84V54H75V84"/><path class="a" d="M152 38C120 14 80 18 60 44M58 33L60 44L70 39"/>',
     ex: st3('4, 7 and 10', '4 + 7 + 10 = 21', '3 numbers, so 21 ÷ 3 = <b>7</b>', 'Backward: 3 numbers with mean 7 add up to 3 × 7 = <b>21</b>'),
     why: 'It evens them out. The 10 gives 3 to the 4, and then each one has 7.' },
   median: { words: [['Median', 'the middle value']], rule: 'Put the values in order and take the middle one. If two are in the middle, go halfway between them.',
-    pic: pic([1, 3, 4, 7, 9].map((n, k) => `<circle class="${k === 2 ? 's' : ''}" cx="${35 + k * 40}" cy="30" r="16"/>` + T(35 + k * 40, 36, n)).join('') + [2, 4, 8, 11].map((n, k) => `<circle class="${k % 3 ? 's' : ''}" cx="${55 + k * 40}" cy="88" r="16"/>` + T(55 + k * 40, 94, n)).join('') + '<path class="a" d="M95 110V117H135V110"/>' + T(115, 138, '6')),
+    pic: [1, 3, 4, 7, 9].map((n, k) => `<circle class="${k === 2 ? 's' : ''}" cx="${35 + k * 40}" cy="30" r="16"/>` + T(35 + k * 40, 36, n)).join('') + [2, 4, 8, 11].map((n, k) => `<circle class="${k % 3 ? 's' : ''}" cx="${55 + k * 40}" cy="88" r="16"/>` + T(55 + k * 40, 94, n)).join('') + '<path class="a" d="M95 110V117H135V110"/>' + T(115, 138, '6'),
     ex: st3('3, 9, 1, 7, 4', 'In order: 1, 3, <b>4</b>, 7, 9. The middle is <b>4</b>', '2, 4, 8, 11 has two in the middle', 'Halfway between 4 and 8 is <b>6</b>'),
     why: 'Half the values are below it and half are above.' },
-  prob: { words: [['Outcome', 'one thing that can happen, like rolling a 5']], pic: pic([1, 2, 3, 4, 5, 6].map((n, k) => `<rect class="${n > 4 ? 's' : ''}" x="${14 + k * 34}" y="58" width="30" height="30" rx="5"/>` + T(29 + k * 34, 79, n)).join('')),
+  prob: { words: [['Outcome', 'one thing that can happen, like rolling a 5']], pic: [1, 2, 3, 4, 5, 6].map((n, k) => `<rect class="${n > 4 ? 's' : ''}" x="${14 + k * 34}" y="58" width="30" height="30" rx="5"/>` + T(29 + k * 34, 79, n)).join(''),
     ex: st3('Roll more than 4 on a die', 'You want 5 or 6. That is 2 out of 6', `${F(2, 6)} = <b>${F(1, 3)}</b>`), why: 'All 6 numbers are just as likely, and 2 of them are what you want.' },
-  comp: { pic: pic(bar([[60, 1, '30%', 'rain'], [140, 0, '70%', 'no rain']], 50)), rule: `Chance it does not happen = 1 − ${i('P')}. In percents, take it away from 100%.`,
+  comp: { pic: bar([[60, 1, '30%', 'rain'], [140, 0, '70%', 'no rain']], 50), rule: `Chance it does not happen = 1 − ${i('P')}. In percents, take it away from 100%.`,
     ex: st3('30% chance of rain', '100% − 30% = <b>70%</b> chance of no rain', 'As a decimal: 1 − 0.3 = <b>0.7</b>') },
   indep: { words: [['Independent', 'one event does not change the chance of the other']],
-    pic: pic(rc(74, 44, 66, 44, 's') + rc(140, 44, 66, 44) + rc(74, 88, 66, 44) + rc(140, 88, 66, 44) + T(107, 71, 'HH') + T(173, 71, 'TH') + T(107, 115, 'HT') + T(173, 115, 'TT') + small(107, 36, 'heads') + small(173, 36, 'tails') + small(46, 71, 'heads') + small(46, 115, 'tails') + small(140, 16, '1st coin') + small(42, 36, '2nd coin')),
+    pic: rc(74, 44, 66, 44, 's') + rc(140, 44, 66, 44) + rc(74, 88, 66, 44) + rc(140, 88, 66, 44) + T(107, 71, 'HH') + T(173, 71, 'TH') + T(107, 115, 'HT') + T(173, 115, 'TT') + small(107, 36, 'heads') + small(173, 36, 'tails') + small(46, 71, 'heads') + small(46, 115, 'tails') + small(140, 16, '1st coin') + small(42, 36, '2nd coin'),
     ex: st3('Flip two coins. Both land heads?', `${F(1, 2)} × ${F(1, 2)} = <b>${F(1, 4)}</b>`),
     why: 'The first coin is heads half the time. In half of those, the second coin is heads too. Half of a half is a quarter, 1 box out of 4.' },
-  unitrate: { words: [['Unit rate', 'the amount for just one']], rule: 'Divide the total by how many there are.', pic: pic([0, 1, 2, 3].map(k => `<circle class="${k ? '' : 's'}" cx="${40 + k * 50}" cy="86" r="21"/>${T(40 + k * 50, 92, '$3')}`).join('') + '<path d="M19 54V44H211V54"/>' + T(115, 34, '$12 for 4')), ex: st3('$12 for 4 pounds', '12 ÷ 4 = <b>$3 for one pound</b>'), why: 'Share the $12 equally among the 4 pounds.' },
+  unitrate: { words: [['Unit rate', 'the amount for just one']], rule: 'Divide the total by how many there are.', pic: [0, 1, 2, 3].map(k => `<circle class="${k ? '' : 's'}" cx="${40 + k * 50}" cy="86" r="21"/>${T(40 + k * 50, 92, '$3')}`).join('') + '<path d="M19 54V44H211V54"/>' + T(115, 34, '$12 for 4'), ex: st3('$12 for 4 pounds', '12 ÷ 4 = <b>$3 for one pound</b>'), why: 'Share the $12 equally among the 4 pounds.' },
   inverse: { words: [['Opposite operations', '+ and −, and × and ÷. Each one undoes the other'], [`5${i('x')}`, `5 times ${i('x')}`]],
-    pic: pic(rc(17, 24, 78, 36, 's') + rc(95, 24, 117, 36) + rc(17, 76, 78, 36, 's') + rc(95, 76, 117, 36) + T(56, 48, 'x') + T(153, 48, '9') + T(56, 100, '6') + T(153, 100, '9') + '<path d="M17 120V127H212V120"/>' + T(115, 146, '15')),
+    pic: rc(17, 24, 78, 36, 's') + rc(95, 24, 117, 36) + rc(17, 76, 78, 36, 's') + rc(95, 76, 117, 36) + T(56, 48, 'x') + T(153, 48, '9') + T(56, 100, '6') + T(153, 100, '9') + '<path d="M17 120V127H212V120"/>' + T(115, 146, '15'),
     ex: st3(`${i('x')} + 9 = 15. The opposite of + 9 is − 9`, `Take 9 from both sides: ${i('x')} = <b>6</b>`, `5${i('x')} = 50. The opposite of × 5 is ÷ 5`, `Divide both sides by 5: ${i('x')} = <b>10</b>`),
     why: `${i('x')} + 9 and 15 are the same length. Take 9 off both and what is left still matches. So ${i('x')} is 6.` },
   subneg: { pic: pattern(['4 − 1 = 3', '4 − 0 = 4', '4 − (−1) = 5', '4 − (−2) = 6', '4 − (−3) = 7'], '+1', 2), ex: st3('4 − (−3)', 'becomes 4 + 3', '= <b>7</b>'),
@@ -212,29 +214,28 @@ const CLEAR = {
     ex: st3('−9 + 4', '9 − 4 = 5', '−9 is farther from 0, so <b>−5</b>', '−4 + 9: now 9 is farther, so <b>5</b>'),
     why: 'Start at −9 and move 4 to the right. You stop before 0, so the answer is negative. If you get past 0, it is positive.' },
   abs: { words: [[`|${i('x')}|`, `say “the absolute value of ${i('x')}”`]],
-    pic: pic('<path d="M10 95H220M31 89V101M115 89V101M199 89V101"/>' + ar(115, 31, 86, 20) + ar(115, 199, 86, 20) + '<circle class="f" cx="31" cy="95" r="5"/><circle class="f" cx="199" cy="95" r="5"/>' + T(31, 122, '−7') + T(115, 122, '0') + T(199, 122, '7') + T(73, 56, '7') + T(157, 56, '7')),
+    pic: '<path d="M10 95H220M31 89V101M115 89V101M199 89V101"/>' + ar(115, 31, 86, 20) + ar(115, 199, 86, 20) + '<circle class="f" cx="31" cy="95" r="5"/><circle class="f" cx="199" cy="95" r="5"/>' + T(31, 122, '−7') + T(115, 122, '0') + T(199, 122, '7') + T(73, 56, '7') + T(157, 56, '7'),
     ex: st3('|−7| = <b>7</b> and |7| = <b>7</b>', '|−7| + |2| = 7 + 2 = <b>9</b>'), why: 'Both −7 and 7 are 7 steps from 0. A distance is never negative.' },
   ykx: { words: [['Proportional', `when ${i('x')} doubles, ${i('y')} doubles too`]],
-    pic: pic(rc(15, 30, 200, 76) + rc(55, 68, 160, 38, 's') + '<path d="M15 68H215M55 30V106M95 30V106M135 30V106M175 30V106"/>' + T(35, 55, 'x') + T(35, 93, 'y') + [1, 2, 3, 4].map(n => T(35 + n * 40, 55, n) + T(35 + n * 40, 93, n * 3)).join('') + T(115, 132, 'y is always 3 times x')),
+    pic: rc(15, 30, 200, 76) + rc(55, 68, 160, 38, 's') + '<path d="M15 68H215M55 30V106M95 30V106M135 30V106M175 30V106"/>' + T(35, 55, 'x') + T(35, 93, 'y') + [1, 2, 3, 4].map(n => T(35 + n * 40, 55, n) + T(35 + n * 40, 93, n * 3)).join('') + T(115, 132, 'y is always 3 times x'),
     ex: st3(`${i('x')} = 4 gives ${i('y')} = 12`, `12 ÷ 4 = 3, so <b>${i('y')} = 3${i('x')}</b>`, `When ${i('x')} = 7, ${i('y')} = 3 × 7 = <b>21</b>`), why: `${i('y')} ÷ ${i('x')} is the same number for every pair in the table. That number is ${i('k')}.` },
-  ineq: { pic: pic('<path d="M10 80H220M115 72V88"/><circle class="f" cx="182" cy="80" r="6"/><circle class="f" cx="215" cy="80" r="6"/><circle class="f" cx="48" cy="80" r="6"/><circle class="f" cx="15" cy="80" r="6"/>' + T(182, 108, '2') + T(213, 108, '3') + T(48, 108, '−2') + T(17, 108, '−3') + T(115, 108, '0') + T(190, 52, '2 &lt; 3') + T(46, 52, '−2 &gt; −3')),
+  ineq: { pic: '<path d="M10 80H220M115 72V88"/><circle class="f" cx="182" cy="80" r="6"/><circle class="f" cx="215" cy="80" r="6"/><circle class="f" cx="48" cy="80" r="6"/><circle class="f" cx="15" cy="80" r="6"/>' + T(182, 108, '2') + T(213, 108, '3') + T(48, 108, '−2') + T(17, 108, '−3') + T(115, 108, '0') + T(190, 52, '2 &lt; 3') + T(46, 52, '−2 &gt; −3'),
     ex: st3(`−2${i('x')} &lt; 10`, `Divide both sides by −2, and flip: <b>${i('x')} &gt; −5</b>`, `No flip here: 2${i('x')} &lt; 10 gives <b>${i('x')} &lt; 5</b>`), why: '2 is less than 3. Make both negative, and −2 is more than −3. Going negative swaps the order.' },
-  sci: { words: [['Power of 10', '10 times itself, like 10⁴ = 10,000']], pic: pic([...'45000'].map((d, k) => T(35 + k * 40, 100, d)).join('') + '<circle class="f" cx="55" cy="98" r="3"/>' + [3, 2, 1, 0].map(k => ar(95 + k * 40, 55 + k * 40, 78, 13)).join('') + T(135, 40, '4 places')),
+  sci: { words: [['Power of 10', '10 times itself, like 10⁴ = 10,000']], pic: [...'45000'].map((d, k) => T(35 + k * 40, 100, d)).join('') + '<circle class="f" cx="55" cy="98" r="3"/>' + [3, 2, 1, 0].map(k => ar(95 + k * 40, 55 + k * 40, 78, 13)).join('') + T(135, 40, '4 places'),
     ex: st3('45,000: move the point 4 places to get 4.5', `<b>4.5 × ${X(10, 4)}</b>`, `Small numbers go negative: 0.003 = <b>3 × ${X(10, '−3')}</b>`), why: '4.5 × 10 × 10 × 10 × 10 = 45,000. Each × 10 moves the point one place, so the exponent counts the places.' },
   pctprop: { words: [['Whole', 'all of it. It usually comes after the word “of”'], ['Part', 'the piece of it you are asking about']],
-    pic: pic(rc(15, 54, 200, 38) + rc(15, 54, 150, 38, 's') + small(90, 79, 'part') + T(17, 44, '0') + T(165, 44, '24') + T(207, 44, '32') + T(20, 114, '0%') + T(160, 114, '75%') + T(207, 114, '100%')),
+    pic: rc(15, 54, 200, 38) + rc(15, 54, 150, 38, 's') + small(90, 79, 'part') + T(17, 44, '0') + T(165, 44, '24') + T(207, 44, '32') + T(20, 114, '0%') + T(160, 114, '75%') + T(207, 114, '100%'),
     ex: st3('24 is what percent of 32? 24 ÷ 32 = 0.75 = <b>75%</b>', 'What is 75% of 32? 32 × 75 ÷ 100 = <b>24</b>', '24 is 75% of what? 24 × 100 ÷ 75 = <b>32</b>'),
     why: 'Percent means “out of 100”. So 24 out of 32 is the same as 75 out of 100.' },
-  fdp: { pic: pic((() => { let s = ''; for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) s += `<rect class="${y * 10 + x >= 25 ? 's' : ''}" stroke-width="1" x="${50 + x * 13}" y="${8 + y * 13}" width="13" height="13"/>`; return s; })()),
+  fdp: { pic: (() => { let s = ''; for (let y = 0; y < 10; y++) for (let x = 0; x < 10; x++) s += `<rect class="${y * 10 + x >= 25 ? 's' : ''}" stroke-width="1" x="${50 + x * 13}" y="${8 + y * 13}" width="13" height="13"/>`; return s; })(),
     ex: st3(`${F(3, 4)} means 3 ÷ 4 = <b>0.75</b>`, '0.75 × 100 = 75, so <b>75%</b>', 'Backward: 75% is 75 ÷ 100 = <b>0.75</b>'), why: 'Percent means “out of 100”. In the picture 75 of the 100 squares are filled, and that is three quarters.' },
   metric: { words: [['Prefix', 'the start of a word, like kilo in kilometer'], ['Short forms', 'k is kilo, c is centi and m is milli, so km is kilometer and mL is milliliter']],
     ex: st3('3.5 km to m is 3 steps down', '3.5 × 10 × 10 × 10 = <b>3,500 m</b>', 'Going up, divide: 5,400 g = <b>5.4 kg</b>'),
     why: 'A smaller unit means you need more of them, so going down multiplies. Remember the order with “King Henry Died By Drinking Chocolate Milk”. The B is the base unit: meter, gram or liter.' },
   graphineq: { words: [['≤ and ≥', 'less than or equal to, and greater than or equal to']], ex: st3(`${i('x')} &lt; 4: <b>open</b> at 4, arrow left`, `${i('x')} ≥ −3: <b>closed</b> at −3, arrow right`),
     why: `Can ${i('x')} be the number itself? In ${i('x')} &lt; 4 it can’t be 4, so that circle is empty. In ${i('x')} ≥ −3 it can be −3, so that circle is filled in.` },
-  compl: { pic: pic('<path d="M45 14V126H205"/><path class="a" d="M45 126L172 37"/>' + arc(45, 126, 36, 0, 35) + arc(45, 126, 28, 35, 90) + T(108, 112, '35°') + T(74, 78, '55°')), ex: st3('One angle is 35°', '90 − 35 = <b>55°</b>') },
+  compl: { pic: '<path d="M45 14V126H205"/><path class="a" d="M45 126L172 37"/>' + arc(45, 126, 36, 0, 35) + arc(45, 126, 28, 35, 90) + T(108, 112, '35°') + T(74, 78, '55°'), ex: st3('One angle is 35°', '90 − 35 = <b>55°</b>') },
   similar: { words: [['Similar', 'one is an enlarged or shrunk copy of the other'], ['Scale factor', 'the number every side is multiplied by']], ex: st3('Sides 2 and 3 become 4 and 6', '4 ÷ 2 = 2 and 6 ÷ 3 = 2', 'The scale factor is <b>2</b>') },
   quadsum: { ex: st3('Three angles are 110°, 80° and 95°', '110 + 80 + 95 = 285', '360 − 285 = <b>75°</b>') },
-  pcubes: { words: [['4³', 'say “4 cubed”. It means 4 × 4 × 4'], ['∛64', 'the number you cube to get 64']], pic: pic('<path d="M60 55H140V135H60ZM60 55L95 22H175L140 55M175 22V102L140 135"/><path class="p" d="M100 55V135M60 95H140M100 55L135 22M77.500 38.500H157.500V118.500M140 95L175 62"/>' + T(100, 150, '2') + T(48, 100, '2') + T(170, 132, '2')), ex: st3('4³ = 4 × 4 × 4 = <b>64</b>', 'Backward: ∛64 = <b>4</b>'), why: 'It is how many small blocks fill a cube. The picture is 2 × 2 × 2, which is 8 blocks.' },
+  pcubes: { words: [['4³', 'say “4 cubed”. It means 4 × 4 × 4'], ['∛64', 'the number you cube to get 64']], pic: '<path d="M60 55H140V135H60ZM60 55L95 22H175L140 55M175 22V102L140 135"/><path class="p" d="M100 55V135M60 95H140M100 55L135 22M77.500 38.500H157.500V118.500M140 95L175 62"/>' + T(100, 150, '2') + T(48, 100, '2') + T(170, 132, '2'), ex: st3('4³ = 4 × 4 × 4 = <b>64</b>', 'Backward: ∛64 = <b>4</b>'), why: 'It is how many small blocks fill a cube. The picture is 2 × 2 × 2, which is 8 blocks.' },
 };
-for (const id in CLEAR) { const r = RULES.find(z => z.id === id); Object.assign(r, CLEAR[id]); }

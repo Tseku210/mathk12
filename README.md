@@ -8,3 +8,24 @@ Helps students remember the math formulas, theorems and tricks they keep forgett
 - **What it isn't:** a full math course or mental math practice. Students already use other apps for those.
 
 Keep it fast, clean and free of distractions.
+
+## Run it
+
+You need Node 22.19 or later and pnpm.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+`pnpm typecheck` checks the types, and `pnpm build` makes the production version. The app is built with TanStack Start and runs on Cloudflare Workers.
+
+## Where things are
+
+- `src/cards` has what the cards teach: rules, problems, pictures, lessons and demos.
+- `src/practice` decides which card comes next, grades answers and saves progress in the browser.
+- `src/ui` has the screens.
+
+To add a card, put the rule in `rules.ts` or `rules-more.ts` and its type in `visuals.ts`. The other files in `src/cards` are optional for a card.
+
+Add `?test` to the address to get a button that jumps a day ahead. It shows on the "Done for today" screen.

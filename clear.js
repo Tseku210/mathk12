@@ -117,7 +117,6 @@ DEMOS.gcflcm = {
   tall: 144,
   start: { a: 4, b: 6 }, sliders: [['a', 'First number', 2, 10], ['b', 'Second number', 2, 10]],
   steps: v => { const g = gcd(v.a, v.b), l = v.a * v.b / g; return [
-    `Take two numbers: ${v.a} and ${v.b}.`,
     `These numbers divide each one evenly. The biggest one in both lists is ${g}. That is the GCF.`,
     `Now count up by ${v.a}s and by ${v.b}s. The first number they both reach is ${l}. That is the LCM.`,
     `Multiply them: ${g} × ${l} = ${g * l}. And ${v.a} × ${v.b} = ${v.a * v.b}. It’s the same!`]; },

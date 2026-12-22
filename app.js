@@ -146,7 +146,7 @@ function problem(it, r, o) {
       fb.innerHTML = `<b class="ok">Right.</b>`;
       keys = { ' ': advance, Enter: advance }; timer = setTimeout(advance, 650);
     } else {
-      fb.innerHTML = `<b class="bad">The answer is ${shown(p)}.</b> ${p.how}${o.cold ? `<div class="rule">${r.rule}</div>` : ''}`;
+      fb.innerHTML = `<b class="ok">The answer is ${shown(p)}.</b> ${p.how}${o.cold ? `<div class="rule">${r.rule}</div>` : ''}`;
       $('#end').innerHTML = btn('nx', 'Next', 'Space', 1); $('#nx').onclick = advance;
       keys = { ' ': advance, Enter: advance };
       if (inp) inp.blur();

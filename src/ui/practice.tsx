@@ -13,7 +13,7 @@ import { LessonScreen } from './lesson';
 type At<K extends Screen['at']> = Extract<Screen, { at: K }>;
 
 export function Learn({ card, act }: { card: Card; act: Act }) {
-  const onNew = () => act(s => teach(s, card)), onKnow = () => act(s => know(s, card));
+  const onNew = () => act(s => teach(s, card)), onKnow = () => act(know);
   useKeys({ ...mainKeys(onNew), k: onKnow });
   return <><Title text={card.ask} /><div className="acts"><button id="teach" className="main" onClick={onNew}>New to me</button><button id="know" onClick={onKnow}>I know this</button></div></>;
 }

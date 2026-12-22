@@ -39,8 +39,9 @@ export interface ProblemScreen {
 
 export interface State {
   progress: Progress;
+  /** What is left today. A card leaves the queue when its problem is over, even if the student has not moved on yet. */
   queue: Item[];
-  /** Cards finished in this queue. */
+  /** Problems finished in this queue. */
   done: number;
   tally: { cards: string[]; right: number; asked: number };
   startedAt: number;
@@ -74,10 +75,12 @@ function begin(s: State): State {
 }
 
 /** Shows whatever is first in the queue. */
-function next(s: State): State {
+export function next(s: State): State {
   const [item] = s.queue;
   if (!item) return show(s, { at: 'done', minutes: Math.max(1, Math.round((Date.now() - s.startedAt) / 6e4)) });
   const card = cardOf(item), n = s.progress.cards[item.id]?.n ?? 0;
+  if (item.said === 'new') return show(s, { at: 'explain', card, then: 'problem' });
+  if (item.said === 'known') return show(s, { at: 'reveal', card });
   if (item.mode === 'learn') return show(s, { at: 'learn', card });
   // Every other review of a known rule shows only the problem, so the student has to pick the rule.
   if (item.mode === 'test' && n >= 2 && n % 2 === 0) return show(s, { at: 'problem', card, problem: card.gen(), had: true, cold: true });
@@ -89,20 +92,23 @@ export const start = () => begin({
   extra: 0, stale: false, kind: null, screen: { at: 'done', minutes: 0 }, visit: 0, bar: 0,
 });
 
+/** Remembers what the student said about the new card on the screen, in case they leave and come back. */
+function say(queue: Item[], said: Item['said']): Item[] {
+  const [item, ...rest] = queue;
+  return [{ ...item, said }, ...rest];
+}
+
 // ---- Practice
 
 /** "New to me": explains the card, then asks a problem about it. */
 export function teach(s: State, card: Card): State {
   const { cards, newN } = s.progress, progress = { ...s.progress, cards: { ...cards, [card.id]: cards[card.id] ?? {} }, newN: newN + 1 };
   save(progress);
-  return show({ ...s, progress }, { at: 'explain', card, then: 'problem' });
+  return next({ ...s, progress, queue: say(s.queue, 'new') });
 }
 
 /** "I know this". It is saved together with the grade. */
-export function know(s: State, card: Card): State {
-  const [item, ...rest] = s.queue;
-  return show({ ...s, progress: { ...s.progress, newN: s.progress.newN + 1 }, queue: [{ ...item, knew: true }, ...rest] }, { at: 'reveal', card });
-}
+export const know = (s: State) => next({ ...s, progress: { ...s.progress, newN: s.progress.newN + 1 }, queue: say(s.queue, 'known') });
 
 export const reveal = (s: State, card: Card) => show(s, { at: 'reveal', card });
 
@@ -120,20 +126,18 @@ export const explained = (s: State, { card, then }: Extract<Screen, { at: 'expla
 
 /** The problem is over. The screen stays until the student moves on. */
 export function answered(s: State, { card, had }: ProblemScreen, right: boolean, secondTry: boolean): State {
-  const { id } = card, [item] = s.queue, { tally } = s;
-  let { queue, progress } = s;
-  if (item.mode === 'learn' && !item.knew) queue = later(queue, { id, mode: 'test' });
+  const { id } = card, [item, ...rest] = s.queue, { tally } = s;
+  let queue = rest, { progress } = s;
+  if (item.said === 'new') queue = later(queue, { id, mode: 'test' });
   else if (item.mode === 'again') { if (!had || !right) queue = later(queue, { id, mode: 'again' }); }
   else {
-    const g: Score = !had || !right ? 1 : secondTry ? 2 : item.knew ? 4 : 3, old = progress.cards[id];
+    const g: Score = !had || !right ? 1 : secondTry ? 2 : item.said === 'known' ? 4 : 3, old = progress.cards[id];
     progress = { ...progress, cards: { ...progress.cards, [id]: { ...review(old?.s ? old : null, g, today(progress)), n: (old?.n ?? 0) + 1 } } };
     save(progress);
     if (g === 1) queue = later(queue, { id, mode: 'again' });
   }
-  return { ...s, queue, progress, tally: { cards: tally.cards.includes(id) ? tally.cards : [...tally.cards, id], right: tally.right + (right ? 1 : 0), asked: tally.asked + 1 } };
+  return { ...s, queue, progress, done: s.done + 1, tally: { cards: tally.cards.includes(id) ? tally.cards : [...tally.cards, id], right: tally.right + (right ? 1 : 0), asked: tally.asked + 1 } };
 }
-
-export const advance = (s: State) => next({ ...s, queue: s.queue.slice(1), done: s.done + 1 });
 
 export const learnMore = (s: State) => begin({ ...s, extra: s.progress.newN - NEW_PER_DAY + 3 });
 

@@ -11,8 +11,8 @@ export const NEW_PER_DAY = 3;
 export interface Item {
   id: string;
   mode: 'learn' | 'test' | 'again';
-  /** Set when the student said they already know this new card. */
-  knew?: true;
+  /** What the student said about this new card. */
+  said?: 'new' | 'known';
 }
 
 const topic = (id: string) => byId[id]?.t;
@@ -46,5 +46,5 @@ export function build(p: Progress, extra: number): Item[] {
   return queue;
 }
 
-/** Puts a card back a few places down the queue. */
-export const later = (queue: Item[], item: Item) => [...queue.slice(0, 3), item, ...queue.slice(3)];
+/** Asks a card again after the next two. */
+export const later = (queue: Item[], item: Item) => [...queue.slice(0, 2), item, ...queue.slice(2)];

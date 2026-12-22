@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { advance, answered, closeList, openList, start } from '../practice/practice';
+import { answered, closeList, next, openList, start } from '../practice/practice';
 import type { State } from '../practice/practice';
 import { CardView, Library } from './library';
 import { Ask, Done, Explain, Learn, Reveal } from './practice';
@@ -27,7 +27,7 @@ function View({ s, act }: { s: State; act: Act }) {
     case 'ask': return <Ask card={screen.card} act={act} />;
     case 'reveal': return <Reveal screen={screen} act={act} />;
     case 'explain': return <Explain screen={screen} act={act} />;
-    case 'problem': return <ProblemView screen={screen} onAnswer={(right, secondTry) => act(s => answered(s, screen, right, secondTry))} onNext={() => act(advance)} />;
+    case 'problem': return <ProblemView screen={screen} onAnswer={(right, secondTry) => act(s => answered(s, screen, right, secondTry))} onNext={() => act(next)} />;
     case 'done': return <Done s={s} minutes={screen.minutes} act={act} />;
     case 'list': return <Library s={s} y={screen.y} act={act} />;
     case 'card': return <CardView screen={screen} act={act} onBack={() => act(s => openList(s, screen.y))} />;

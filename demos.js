@@ -83,16 +83,6 @@ const DEMOS = {
       return svg(330, 40 + v.h * u, `<g class="spin half" style="transform-origin:${m[0]}px ${m[1]}px">${poly([A, B, K], 'class="s2"')}</g>${poly([A, B, K], 'class="s1"')}${poly([A, B, C, K], 'class="par"')}<path class="p" d="M${K[0]} ${K[1]}V${A[1]}"/><text x="${(A[0] + B[0]) / 2}" y="${A[1] + 20}">${v.b}</text><text x="${K[0] + (v.t > v.b / 2 ? -12 : 12)}" y="${(A[1] + K[1]) / 2 + 12}">${v.h}</text>`); },
     tip: 'Slide the tip. The triangle leans, but does its area change?',
   },
-  pyth: {
-    tall: 250, side: 1,
-    start: { a: 3, b: 4 }, sliders: [['a', 'Side <i>a</i>', 1, 5], ['b', 'Side <i>b</i>', 1, 5]],
-    steps: v => [`Build a square on each leg, the two short sides. They hold ${v.a * v.a} and ${v.b * v.b} small squares.`, `Build one on the hypotenuse, the long side. It holds exactly ${v.a * v.a} + ${v.b * v.b} = ${v.a * v.a + v.b * v.b}.`, `So the hypotenuse is √${v.a * v.a + v.b * v.b}${Number.isInteger(Math.hypot(v.a, v.b)) ? ' = ' + Math.hypot(v.a, v.b) : ', about ' + Math.hypot(v.a, v.b).toFixed(1)}.`],
-    draw: v => { const { a, b } = v, u = Math.min(22, 238 / (a + 2 * b), 238 / (2 * a + b)), ox = 6 + a * u, oy = 6 + (a + b) * u, P = (x, y) => [ox + x * u, oy - y * u];
-      const cells = (x0, y0, k) => { let s = ''; for (let j = 0; j <= k; j++) { const p = P(x0 + j, y0), q = P(x0 + j, y0 + k), r = P(x0, y0 + j), t = P(x0 + k, y0 + j); s += `M${p}L${q}M${r}L${t}`; } return `<path class="gr" d="${s}"/>`; };
-      const lab = (x, y, s) => { const [p, q] = P(x, y); return `<text x="${p}" y="${q + 6}">${s}</text>`; };
-      return svg(12 + (2 * a + b) * u, 12 + (a + 2 * b) * u, `<g class="in1">${poly([P(0, 0), P(0, a), P(-a, a), P(-a, 0)], 'class="s1"')}${cells(-a, 0, a)}${poly([P(0, 0), P(b, 0), P(b, -b), P(0, -b)], 'class="s1"')}${cells(0, -b, b)}${lab(-a / 2, a / 2, `<tspan>${a * a}</tspan>`)}${lab(b / 2, -b / 2, `<tspan>${b * b}</tspan>`)}</g><g class="in2">${poly([P(0, a), P(b, 0), P(a + b, b), P(a, a + b)], 'class="s2"')}${lab((a + b) / 2, (a + b) / 2, `<tspan>${a * a + b * b}</tspan>`)}</g>${poly([P(0, 0), P(b, 0), P(0, a)], 'class="tri"')}`); },
-    tip: 'Change the sides. Do the two small squares always fill the big one?',
-  },
   slope: {
     side: 1,
     start: { run: 2, rise: 4 }, sliders: [['rise', 'Rise', -5, 5], ['run', 'Run', 1, 5]],
@@ -100,13 +90,6 @@ const DEMOS = {
     draw: v => { const m = v.rise / v.run, x0 = -Math.ceil(v.run / 2), y0 = -Math.ceil(v.rise / 2) || 0, x1 = x0 + v.run, y1 = y0 + v.rise, Y = x => gy(y0 + m * (x - x0));
       return svg(228, 228, `${grid}<path class="ln" d="M${gx(-7)} ${Y(-7)}L${gx(7)} ${Y(7)}"/><path class="go in1" d="M${gx(x0)} ${gy(y0)}H${gx(x1)}"/><path class="go in2" d="M${gx(x1)} ${gy(y0)}V${gy(y1)}"/><circle class="f" cx="${gx(x0)}" cy="${gy(y0)}" r="6"/><circle class="f" cx="${gx(x1)}" cy="${gy(y1)}" r="6"/><text class="in1" x="${gx((x0 + x1) / 2)}" y="${gy(y0) + (v.rise >= 0 ? 20 : -9)}">${v.run}</text>${v.rise ? `<text class="in2" x="${gx(x1) + 15}" y="${gy((y0 + y1) / 2) + 6}">${minus(v.rise)}</text>` : ''}`); },
     tip: 'Change the rise and the run. How do you get a line that goes downhill?',
-  },
-  ymxb: {
-    side: 1,
-    start: { m: 2, b: -3 }, sliders: [['m', 'Slope <i>m</i>', -3, 3], ['b', 'Start <i>b</i>', -3, 3]],
-    steps: v => { const eq = `<i>y</i> = ${minus(v.m)}<i>x</i> ${v.b < 0 ? '−' : '+'} ${Math.abs(v.b)}`; return [`To draw ${eq}, start with <i>b</i>. Put a dot at ${minus(v.b)} on the <i>y</i>-axis.`, v.m ? `Then use <i>m</i>. Go 1 right and ${v.m > 0 ? 'up' : 'down'} ${Math.abs(v.m)}, and put another dot.` : 'Then use <i>m</i>. It is 0, so go right without going up or down.', `Join the dots. That line is ${eq}.`]; },
-    draw: v => svg(228, 228, `${grid}<path class="ln in3" d="M${gx(-7)} ${gy(v.b - 7 * v.m)}L${gx(7)} ${gy(v.b + 7 * v.m)}"/><circle class="f in1" cx="114" cy="${gy(v.b)}" r="6"/><path class="go in2" d="M114 ${gy(v.b)}H133V${gy(v.b + v.m)}"/><circle class="f in2" cx="133" cy="${gy(v.b + v.m)}" r="6"/>`),
-    tip: 'Change <i>b</i>, then <i>m</i>. Which one slides the line, and which one tilts it?',
   },
 };
 

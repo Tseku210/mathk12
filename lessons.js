@@ -1,0 +1,222 @@
+// A lesson asks before it tells: one small question at a time about one picture, and the rule comes last.
+// LESSONS[id]: { v: starting values, draw(v): the picture, beats, end: one sentence under the rule, rule: a colored version of the card's rule }
+// A beat is { q, yes } and one way to answer. start and goal are values set when it is asked and when it is answered.
+//   pick: the choices. a: the index of the right one. no: { index: what to say about that wrong one }
+//   slide: [key, label, min, max, step] for each slider. ok(v): is it solved?
+//   tap(v, what): changes v, returns a hint when the tap was wrong. ok(v): is it solved?
+// `at` is the time in the picture: 2k when beat k is asked, 2k + 1 once it is answered, 2n under the rule.
+const on = (from, to = 99) => `data-on="${from},${to}"`;            // visible from one time to another
+const mv = at => `data-mv='${JSON.stringify(at)}'`;                // { time: CSS transform }, kept until the next one
+const drag = (k, dx, dy) => `data-drag="${k},${dx},${dy}"`;         // dragging by (dx, dy) takes slider k from min to max
+const c1 = s => `<b class="c1">${s}</b>`, c2 = s => `<b class="c2">${s}</b>`, V = s => `<i>${s}</i>`;
+const px = n => +n.toFixed(2);
+const les = (h, s, alt) => `<svg class="les" viewBox="0 0 460 ${h}" role="group" aria-label="${alt}">${s}</svg>`;
+const G = (a, s) => `<g ${a}>${s}</g>`;
+const box = (x, y, w, h, k, a = '') => `<rect x="${px(x)}" y="${px(y)}" width="${px(w)}" height="${px(h)}" class="${k}" ${a}/>`;
+const shape = (ps, k, a = '') => `<path d="M${ps.map(p => p.map(px).join(' ')).join('L')}Z" class="${k}" ${a}/>`;
+const line = (d, k, a = '') => `<path d="${d}" class="${k}" ${a}/>`;
+const say = (x, y, s, k = '', a = '') => `<text x="${px(x)}" y="${px(y)}" class="${k}" ${a}>${s}</text>`;
+const tapper = (what, label, s, a = '') => `<g data-tap="${what}" role="button" tabindex="0" aria-label="${label}" ${a}>${s}</g>`;
+// A number in a box. Tappable when it is given a label.
+const chip = (x, y, s, k, label) => { const g = box(x, y, 46, 42, k, 'rx="8"') + say(x + 23, y + 28, s); return label ? tapper(s, label, g) : g; };
+
+const LESSONS = {
+  apar: {
+    v: { x: 0 },
+    draw: v => { const u = 28, L = 34, T = 22, B = T + 4 * u, H = L + 3 * u, R = L + 9 * u;
+      let grid = ''; for (let k = 1; k < 9; k++) grid += `M${H + k * u} ${T}V${B}`; for (let k = 1; k < 4; k++) grid += `M${H} ${T + k * u}H${R + 3 * u}`;
+      return les(172, G(on(0, 3), shape([[H, B], [R, B], [R + 3 * u, T], [H, T]], 'k1') + G(`${drag('x', 9 * u, 0)} style="transform:translateX(${px(v.x * 9 * u)}px)"`, shape([[L, B], [H, B], [H, T]], 'k1 hi') + say(L + 30, T + 50, '5')) + line(grid, 'thin', on(3, 3)))
+        + G(`${on(4)} ${mv({ 5: 'skewX(-32deg)' })} style="transform-origin:0 ${B}px"`, shape([[L, B], [R, B], [R + 3 * u, T], [H, T]], 'k1'))
+        + G(mv({ 4: `translateX(${3 * u}px)` }), line(`M${H} ${T}V${B}`, 'w2 dash') + say(H + 15, T + 62, '4', 't2'))
+        + G(mv({ 1: `translateX(${3 * u}px)`, 4: 'translateX(0)' }), line(`M${L} ${B}H${R}`, 'w1') + say((L + R) / 2, B + 25, '9', 't1')), 'A parallelogram with base 9, slanted side 5 and height 4'); },
+    beats: [
+      { q: 'This shape leans. Drag the dark triangle over to the other end.', slide: [['x', 'Move the triangle', 0, 1, .01]], ok: v => v.x > .93, goal: { x: 1 },
+        yes: 'It fits exactly. Now it is a rectangle, and it has the same area as before.' },
+      { q: 'How many squares fit inside it?', pick: ['9 × 4 = 36', '9 × 5 = 45', '9 + 4 = 13'], a: 0,
+        no: { 1: '5 is the slanted side. Look how tall the rectangle is.', 2: 'That adds two sides. Think of 4 rows with 9 squares in each.' },
+        yes: `4 rows of 9 is 36. So the leaning shape is 36 too.` },
+      { q: 'Now push the top further over. What happens to the area?', pick: ['It grows', 'It stays 36', 'It shrinks'], a: 1,
+        no: { 0: 'The slanted side gets longer. But is the shape any wider or taller?', 2: 'It looks thinner. But is the base or the height any smaller?' },
+        yes: `It is still ${c1('9')} along the bottom and ${c2('4')} tall. Only the slanted side changed.` },
+    ],
+    rule: `${V('A')} = ${c1(V('b'))} × ${c2(V('h'))}`, end: 'Base times height. The height goes straight up, never along the slanted side.',
+  },
+  pyth: {
+    v: { x: 0 },
+    draw: v => { const u = 27, X = 135, Y = 6, P = (a, b) => [X + a * u, Y + b * u], tri = (...p) => shape(p.map(q => P(...q)), 'ink');
+      const moved = (dx, dy, ...p) => G(`${drag('x', dx * u, dy * u)} style="transform:translate(${px(v.x * dx * u)}px,${px(v.x * dy * u)}px)"`, tri(...p));
+      const c = (a, b) => { const [x, y] = P(a, b); return say(x, y + 6, 'c', 'v t2'); };
+      return les(204, box(X, Y, 7 * u, 7 * u, 'k2') + tri([0, 0], [3, 0], [0, 4]) + tri([7, 0], [7, 3], [3, 0]) + moved(-4, -3, [7, 7], [4, 7], [7, 3]) + moved(3, -4, [0, 7], [0, 4], [4, 7])
+        + (v.x < .02 ? G(on(0, 2), c(4.65, 1.95) + c(5.05, 4.65) + c(2.35, 5.05) + c(1.95, 2.35)) + say(...P(3.5, 3.75), '<tspan class="v">c</tspan>²', 'big t2', on(1, 2)) : '')
+        + [[1.5 * u, 17, '3', 'a'], [5 * u, 17, '4', 'b'], [12, 2 * u + 6, '4', 'b']].map(([x, y, n, l]) => say(X + x, Y + y, n, 'inv', on(0, 5)) + say(X + x, Y + y, l, 'v inv', on(6))).join('')
+        + line(`M${X + 3 * u} ${Y + 4 * u}V${Y + 7 * u}`, 'w2 dash', on(3))
+        + say(...P(1.5, 5.75), '9', 'big t2', on(5, 5)) + say(...P(5, 5.25), '16', 'big t2', on(5, 5)) + say(...P(1.5, 5.75), '<tspan class="v">a</tspan>²', 'big t2', on(6)) + say(...P(5, 5.25), '<tspan class="v">b</tspan>²', 'big t2', on(6)) + say(...P(1.5, 6.8), '3', 't2', on(3, 4)) + say(...P(5, 6.8), '4', 't2', on(3, 4)), 'Four copies of a right triangle inside a square frame'); },
+    beats: [
+      { q: `Four copies of one right triangle sit in a frame. The hole in the middle is a square, and each side is ${c2(V('c'))}. What is its area?`, pick: ['<i>c</i> × <i>c</i>', '4 × <i>c</i>', '<i>c</i> + <i>c</i>'], a: 0,
+        no: { 1: 'That is the distance around it. Area is side times side.', 2: 'That is only two of its sides added. Area is side times side.' },
+        yes: `Side times side, so the hole is ${c2('<i>c</i>²')}. The next step shows how big that is.` },
+      { q: 'Slide the two bottom triangles up until they fit against the others.', slide: [['x', 'Move the triangles', 0, 1, .01]], ok: v => v.x > .93, goal: { x: 1 },
+        yes: 'Now the hole is two smaller squares. The frame and the triangles didn’t change, so the hole is still the same size.' },
+      { q: 'One small square has sides of 3. The other has sides of 4. How big are they together?', pick: ['3 + 4 = 7', '9 + 16 = 25', '7 × 7 = 49'], a: 1,
+        no: { 0: 'Those are the sides. Work out the area of each square first.', 2: 'That is the whole frame, with the triangles.' },
+        yes: `So ${c2('<i>c</i>²')} is 25 too, and ${c2('<i>c</i>')} is 5, because 5 × 5 = 25.` },
+    ],
+    rule: `${V('a')}² + ${V('b')}² = ${V('c')}²`, end: `${V('a')} and ${V('b')} are the legs, the two short sides. ${V('c')} is the hypotenuse, the long side. The triangles slide like this in every right triangle, so it always works.`,
+  },
+  ymxb: {
+    v: { m: 2, b: 3 },
+    draw: v => { const X = 78, B = 194, w = 66, h = 9.6, col = k => { const x = X + k * w - 17; let s = box(x, B - v.b * h, 34, v.b * h, 'k2'); for (let j = 0; j < k; j++) s += box(x, B - (v.b + (j + 1) * v.m) * h, 34, v.m * h, 'k1'); return s + say(x + 17, B - (v.b + k * v.m) * h - 7, '$' + (v.b + k * v.m), 'sm', on(0, 2)); };
+      return les(222, [0, 1, 2, 3, 4, 5].map(k => G(k < 4 ? '' : on(k === 4 ? 1 : 3), col(k)) + say(X + k * w, B + 20, k, 'sm')).join('') + say(X - 26, B + 20, 'week', 'sm end') + line(`M${X - 30} ${B}H440`, 'thin2')
+        + line(`M${X} ${px(B - v.b * h)}L${X + 5 * w} ${px(B - (v.b + 5 * v.m) * h)}`, 'w0', on(3)) + `<circle cx="${X}" cy="${px(B - v.b * h)}" r="5.5" class="dot2" ${on(3)}/>`
+        + `<text x="112" y="34" class="eq" ${on(3)}><tspan class="v">y</tspan> = <tspan class="t1">${v.m}</tspan><tspan class="v">x</tspan> + <tspan class="t2">${v.b}</tspan></text>`, 'Money saved each week, as growing stacks'); },
+    beats: [
+      { q: `You start with ${c2('$3')} and save ${c1('$2')} every week. How much do you have after 4 weeks?`, pick: ['$8', '$11', '$20'], a: 1,
+        no: { 0: 'That is what you added in 4 weeks. Don’t forget the $3 you started with.', 2: 'You only get the $3 once, at the start. After that it is $2 a week.' },
+        yes: `${c2('3')} at the start, and 4 × ${c1('2')} = 8 more. That makes 11.` },
+      { q: `After ${V('x')} weeks you have ${V('y')} dollars. Which equation says that?`, pick: ['<i>y</i> = 3<i>x</i> + 2', '<i>y</i> = 5<i>x</i>', '<i>y</i> = 2<i>x</i> + 3'], a: 2,
+        no: { 0: 'That starts with $2 and saves $3 a week. It is the other way around.', 1: 'That saves $5 a week and starts with nothing.' },
+        yes: `${c1('2')} for every week, plus the ${c2('3')} you started with. The tops of the stacks make a straight line, because each step up is the same.` },
+      { q: `Your friend starts with ${c2('$1')} and saves ${c1('$3')} a week. Slide to make their line.`, slide: [['m', 'Each week', 0, 3, 1], ['b', 'At the start', 0, 5, 1]], ok: v => v.m === 3 && v.b === 1, goal: { m: 3, b: 1 }, exact: 1,
+        yes: `${c1('<i>m</i>')} is how much it climbs each step. That is the slope. ${c2('<i>b</i>')} is where it starts, and that is the ${V('y')}-intercept.` },
+    ],
+    rule: `${V('y')} = ${c1(V('m'))}${V('x')} + ${c2(V('b'))}`, end: `${c1(V('m'))} is the slope. ${c2(V('b'))} is the ${V('y')}-intercept, where the line crosses the ${V('y')}-axis.`,
+  },
+  mean: {
+    v: { s: [2, 9, 4], n: -1 },
+    draw: v => { const B = 184, h = 19, W = 74, X = 230 - v.s.length * W / 2;
+      return les(214, v.s.map((n, k) => tapper(k, `Stack of ${n}`, box(X + k * W, 0, W, B + 28, 'none') + [...Array(n)].map((_, j) => box(X + k * W + 10, B - (j + 1) * h, W - 20, h - 3, 'k1' + (k === v.n && j === n - 1 ? ' new' : ''), 'rx="3"')).join('') + say(X + k * W + W / 2, B + 22, n))).join('') + line(`M${X} ${B + .5}H${X + v.s.length * W}`, 'thin2'), 'Stacks of blocks'); },
+    beats: [
+      { q: 'Three friends have 2, 9 and 4 sweets. Make it fair. Tap a stack to move one sweet to the smallest stack.',
+        tap: (v, t) => { const lo = v.s.indexOf(Math.min(...v.s)); if (v.s[t] - v.s[lo] < 2) return 'That stack has none to spare. Take from the tallest one.'; v.s[t]--; v.s[lo]++; v.n = lo; }, ok: v => new Set(v.s).size === 1, goal: { s: [5, 5, 5] },
+        yes: 'Now everyone has 5. That fair share is the mean, also called the average.' },
+      { q: 'How could you find the 5 without moving anything?', start: { s: [2, 9, 4], n: -1 }, goal: { s: [5, 5, 5] }, pick: ['2 + 9 + 4 = 15, then 15 ÷ 3', '9 − 4 = 5', '2 + 9 + 4 = 15, then 15 ÷ 2'], a: 0,
+        no: { 1: 'That gives 5 by luck. It leaves out the friend with 2.', 2: 'The 15 sweets are shared by three friends, not two.' },
+        yes: 'Put all the sweets together, then share them equally among 3 friends.' },
+      { q: 'A fourth friend comes with only 1 sweet. What happens to the mean?', start: { s: [5, 5, 5, 1], n: -1 }, goal: { s: [4, 4, 4, 4] }, pick: ['It goes up', 'It stays 5', 'It goes down'], a: 2,
+        no: { 0: 'There is one more sweet, but there is also one more friend to share with.', 1: 'To give everyone 5 you would need 20 sweets. You have 16.' },
+        yes: '16 ÷ 4 = 4. A number below the mean pulls the mean down.' },
+    ],
+    end: 'It is the fair share: put everything together, then split it equally.',
+  },
+  gcflcm: {
+    v: { t: 0 },
+    draw: v => { const X = 128, S = 54, up = 24, dn = 92, row = (y, xs, k) => xs.map((n, j) => { const hit = v.t === n; return chip(X + j * S, y, n, hit ? k : 'k0', `${n}`); }).join(''), lab = (y, s, a = '') => say(0, y + 28, s, 'lab', a);
+      const part = (c, r, n, k, m) => G(m ? mv({ 5: `translate(${m[0] * S}px,${m[1] * (dn - up)}px)` }) : '', chip(X + c * S, r ? dn : up, n, k));
+      return les(150, G(on(0, 1), lab(up, 'Go into 4') + lab(dn, 'Go into 6') + row(up, [1, 2, 4], 'k1') + row(dn, [1, 2, 3, 6], 'k1'))
+        + G(on(2, 3), lab(up, 'Count by 4s') + lab(dn, 'Count by 6s') + row(up, [4, 8, 12, 16, 20, 24], 'k2') + row(dn, [6, 12, 18, 24, 30, 36], 'k2'))
+        + G(on(4), box(X - 6, up - 7, 58, dn - up + 56, 'gone', 'rx="12" ' + on(4, 4)) + lab(up, '4 is', on(4, 4)) + lab(dn, '6 is', on(4, 4)) + lab(up, 'GCF', on(5)) + lab(dn, 'LCM', on(5)) + part(0, 0, 2, 'k1') + part(1, 0, 2, 'k2', [0, 1]) + part(0, 1, 2, 'k2') + part(1, 1, 3, 'k2', [1, 0]) + say(X + S + 10, up + 28, '= 2', 'st', on(5)) + say(X + 3 * S + 10, dn + 28, '= 12', 'st', on(5))), 'Two rows of numbers, one for 4 and one for 6'); },
+    beats: [
+      { q: 'These numbers go into 4 and 6 with nothing left over. Tap the biggest one that is in both rows.', tap: (v, t) => { v.t = +t; return t == 2 ? '' : t == 1 ? '1 is in both rows, but there is a bigger one.' : `${t} is only in one row.`; }, ok: v => v.t === 2, goal: { t: 2 },
+        yes: `${c1('2')} is the biggest number that goes into both. It is called the greatest common factor, or GCF.` },
+      { q: 'Now count up by 4s and by 6s. Tap the first number that is in both rows.', start: { t: 0 }, tap: (v, t) => { v.t = +t; return t == 12 ? '' : t == 24 ? '24 is in both rows, but there is an earlier one.' : `${t} is only in one row.`; }, ok: v => v.t === 12, goal: { t: 12 },
+        yes: `${c2('12')} is the first number they both reach. It is called the least common multiple, or LCM.` },
+      { q: 'Break 4 and 6 into their smallest parts. The GCF is the 2 they share. Which parts make the LCM, 12?', pick: ['2 × 3', '2 × 2 × 3', '2 × 2 × 2 × 3'], a: 1,
+        no: { 0: 'That is 6. You can’t reach it by counting in 4s, because 4 needs two 2s.', 2: 'That is 24. It works for both, but it isn’t the first one.' },
+        yes: 'The GCF and the LCM use the same four parts as 4 and 6. So 2 × 12 has to equal 4 × 6. Both are 24.' },
+    ],
+    rule: `${c1('GCF')} × ${c2('LCM')} = the two numbers multiplied`, end: 'They are the same parts, grouped another way.',
+  },
+  inverse: {
+    v: {},
+    draw: () => { const u = 22, X = 60, a = 52, b = 108, H = 42, bar = (x, y, n, s, k, at = '') => G(at, box(X + x * u, y, n * u, H, k) + say(X + (x + n / 2) * u, y + 28, s)), eq = (s, from, to) => `<text x="230" y="28" class="eq" ${on(from, to)}>${s}</text>`, x = '<tspan class="v">x</tspan>';
+      return les(158, eq(`${x} + 9 = 15`, 0, 0) + eq(`${x} = 6`, 1, 1) + eq(`3${x} = 12`, 2, 2) + eq(`${x} = 4`, 3, 3) + eq(`${x} − 5 = 8`, 4, 4) + eq(`${x} = 13`, 5, 5) + eq(`${x} + 9 = 15`, 6, 99)
+        + G(on(0, 1), bar(0, a, 6, x, 'k1') + bar(6, a, 9, '9', 'k2', on(0, 0)) + bar(0, b, 15, '15', 'k0', on(0, 0)) + bar(0, b, 6, '6', 'k0', on(1)))
+        + G(on(2, 3), [0, 1, 2].map(k => bar(k * 4, a, 4, x, 'k1', k ? on(0, 2) : '')).join('') + bar(0, b, 12, '12', 'k0', on(0, 2)) + bar(0, b, 4, '4', 'k0', on(3)))
+        + G(on(4, 5), bar(0, a, 13, x, 'k1', on(5)) + G(on(0, 4), box(X, a, 8 * u, H, 'k1') + box(X + 8 * u, a, 5 * u, H, 'gone') + say(X + 4 * u, a + 28, `${x} − 5`) + say(X + 10.5 * u, a + 28, '5')) + bar(0, b, 8, '8', 'k0') + bar(8, b, 5, '5', 'k2', on(5)))
+        + G(on(6), bar(0, a, 6, x, 'k1') + bar(6, a, 9, '9', 'k2') + bar(0, b, 15, '15', 'k0')), 'Two bars of the same length, one for each side of the equation'); },
+    beats: [
+      { q: `The two bars are the same length. What do you take off both, so that only ${V('x')} is left on top?`, pick: ['6', '9', '15'], a: 1,
+        no: { 0: `Take 6 off the top and you still have some of the 9 next to ${V('x')}.`, 2: 'That takes away the whole bottom bar.' },
+        yes: `Take ${c2('9')} off both and they still match. So ${V('x')} is 6. You undid + 9 with − 9.` },
+      { q: `This time three ${V('x')}’s make 12. How do you get one ${V('x')}?`, pick: ['Subtract 3 from both', 'Multiply both by 3', 'Divide both by 3'], a: 2,
+        no: { 0: `The 3 is not added on. It is 3 copies of ${V('x')}.`, 1: `That makes nine ${V('x')}’s. You want just one.` },
+        yes: `Split both bars into 3 equal parts. One part is 4. You undid × 3 with ÷ 3.` },
+      { q: `Here 5 was cut off ${V('x')}, and 8 is left. How do you get the whole ${V('x')} back?`, pick: ['Add 5 to both', 'Subtract 5 from both', 'Add 8 to both'], a: 0,
+        no: { 1: 'That cuts off another 5. You want to put it back.', 2: '8 is what is left. What was cut off?' },
+        yes: `Put the 5 back on both. So ${V('x')} is 13. You undid − 5 with + 5.` },
+    ],
+    end: 'Opposite means + and −, or × and ÷. Do it to both sides, so that they stay equal.',
+  },
+  negneg: {
+    v: {},
+    draw: () => { const Z = 396, u = 25, Y = 106, R = 31, neg = n => n < 0 ? `(−${-n})` : n, m = n => n < 0 ? '−' + -n : n;
+      let ticks = `M24 ${Y}H440`; for (let n = -14; n <= 1; n++) ticks += `M${Z + n * u} ${Y - 5}v10`;
+      const jump = j => { const x = Z - 4 * u * j; return line(`M${x} ${Y - 8}Q${x - 2 * u} ${Y - 74} ${x - 4 * u + 5} ${Y - 12}m-1 -11v12l11 -4`, 'w1', on(1, 1)) + say(x - 2 * u, Y - 54, '−4', 't1', on(1, 1)); };
+      const row = (n, k, q, a) => { const y = 24 + k * R; return G(on(q), say(214, y, `${neg(n)} × (−4) =`, 'end big2') + say(222, y, '?', 'st big2', on(0, a - 1)) + say(222, y, m(-4 * n), 'st big2 ' + (n < 0 ? 't1' : ''), on(a))) + (k ? say(300, y - R / 2 + 4, '+ 4', 'st sm t2', on(Math.max(3, a))) : ''); };
+      return les(192, G(on(0, 1), line(ticks, 'thin2') + [-12, -8, -4, 0].map(n => say(Z + n * u, Y + 28, m(n), n === -12 ? 'end12' : '', n === -12 ? on(1) : '')).join('') + jump(0) + jump(1) + jump(2) + `<circle cx="${Z}" cy="${Y}" r="5.5" class="dot1"/>`)
+        + row(3, 0, 2, 2) + row(2, 1, 2, 2) + row(1, 2, 2, 2) + row(0, 3, 2, 2) + row(-1, 4, 4, 5) + row(-2, 5, 5, 5), 'A number line, then a list of multiplications by negative 4'); },
+    beats: [
+      { q: '3 × (−4) means three jumps of −4, starting at 0. Where do you land?', pick: ['−12', '−7', '12'], a: 0,
+        no: { 1: 'Each jump is 4 long, and you make three of them.', 2: 'Jumps of −4 go left, below 0.' },
+        yes: 'Three jumps to the left land on −12. So a positive times a negative is negative.' },
+      { q: 'Now make one jump fewer each time. What happens to the answer?', pick: ['It goes down by 4', 'It goes up by 4', 'It stays the same'], a: 1,
+        no: { 0: 'Read the answers from top to bottom: −12, −8, −4, 0. Are they getting smaller or bigger?', 2: 'Read the answers from top to bottom: −12, −8, −4, 0.' },
+        yes: 'With one jump fewer to the left, you end up 4 higher every time.' },
+      { q: 'Keep the list going. What comes after 0?', pick: ['−4', '0', '4'], a: 2,
+        no: { 0: 'The answers went up by 4 at every step. Don’t turn around now.', 1: 'It went up by 4 at every step. Do it once more.' },
+        yes: 'Up 4 again. So a negative times a negative is positive.' },
+    ],
+    end: 'It is the same when you divide.',
+  },
+  acirc: {
+    v: { n: 4 },
+    draw: v => { const r = 66, C = [78, 92], n = v.n, t = Math.PI / n, w = 2 * r * Math.sin(t), hh = r * Math.cos(t), X = 184, B = 92 + hh / 2, T = B - hh, f = px;
+      let s = '', p = '';
+      for (let k = 0; k < n; k++) { const a = 2 * t * k - Math.PI / 2, b = a + 2 * t, up = k % 2 === 0, x = X + w / 2 + k * w / 2;
+        s += line(`M${C}L${f(C[0] + r * Math.cos(a))} ${f(C[1] + r * Math.sin(a))}A${r} ${r} 0 0 1 ${f(C[0] + r * Math.cos(b))} ${f(C[1] + r * Math.sin(b))}Z`, up ? 'k1' : 'k2');
+        p += up ? line(`M${f(x)} ${f(B)}L${f(x - w / 2)} ${f(T)}A${r} ${r} 0 0 1 ${f(x + w / 2)} ${f(T)}Z`, 'k1') : line(`M${f(x)} ${f(T)}L${f(x - w / 2)} ${f(B)}A${r} ${r} 0 0 0 ${f(x + w / 2)} ${f(B)}Z`, 'k2'); }
+      const E = X + (n + 1) * w / 2;
+      return les(186, G('style="stroke-width:' + (n > 16 ? 1 : 1.6) + '"', s + p) + line(`M${C[0]} ${C[1]}V${C[1] - r}`, 'w0', on(2)) + say(C[0] + 13, C[1] - 28, 'r', 'v halo', on(2))
+        + line(`M${f(E + 12)} ${f(T)}V${f(B)}`, 'w0', on(2)) + say(E + 26, 98, '?', '', on(2, 2)) + say(E + 26, 98, 'r', 'v', on(3))
+        + line(`M${X} ${f(B + 16)}H${f(E)}`, 'w2', on(4)) + say((X + E) / 2, B + 40, '?', 't2', on(4, 4)) + say((X + E) / 2, B + 40, 'π<tspan class="v">r</tspan>', 't2', on(5)), 'A circle cut into slices, and the slices in a row'); },
+    beats: [
+      { q: 'Cut the circle into slices and line them up. Slide to make more slices, until the row looks like a rectangle.', slide: [['n', 'Slices', 4, 32, 4]], ok: v => v.n >= 28, goal: { n: 32 },
+        yes: 'The thinner the slices, the straighter the edges. The area is still the area of the circle.' },
+      { q: 'How tall is the rectangle?', pick: ['The radius, <i>r</i>', 'The whole way across, 2<i>r</i>'], a: 0,
+        no: { 1: 'Each slice goes from the middle of the circle to the edge. That is only half the way across.' },
+        yes: `Each slice goes from the middle to the edge, so it is ${V('r')} tall.` },
+      { q: `The edge all around the circle is 2π${V('r')}. Half of it runs along the top and half along the bottom. How wide is the rectangle?`, pick: ['2π<i>r</i>', 'π<i>r</i>', '2<i>r</i>'], a: 1,
+        no: { 0: 'That is the whole edge. Only half of it is along the bottom.', 2: `That is straight across the circle. You want half of 2π${V('r')}.` },
+        yes: `Half of 2π${V('r')} is ${c2('π<i>r</i>')}. Now multiply: ${c2('π<i>r</i>')} wide times ${V('r')} tall.` },
+    ],
+    rule: `${V('A')} = ${c2('π' + V('r'))} × ${V('r')} = π${V('r')}²`, end: 'The circle has the same area as the rectangle.',
+  },
+  parl: {
+    v: { x: 0, t: '' },
+    draw: v => { const th = 55 * Math.PI / 180, A = [262, 54], D = [262 - 92 / Math.tan(th), 146], r = 31, dir = a => [Math.cos(a), -Math.sin(a)], O = { ur: [0, 55], ul: [55, 180], ll: [180, 235], lr: [235, 360] };
+      const wedge = ([x, y], k, cls) => { const [a, b] = O[k].map(z => z * Math.PI / 180), p = dir(a), q = dir(b); return line(`M${px(x)} ${y}L${px(x + r * p[0])} ${px(y + r * p[1])}A${r} ${r} 0 0 0 ${px(x + r * q[0])} ${px(y + r * q[1])}Z`, cls); };
+      const cross = (P, live) => Object.keys(O).map(k => { const w = wedge(P, k, k === 'ur' || k === 'll' ? 'k1' : 'k2'); return live ? tapper(k, 'Angle ' + { ur: 'above right', ul: 'above left', ll: 'below left', lr: 'below right' }[k], w + (v.t === k ? wedge(P, k, 'ring') : '')) : w; }).join('');
+      const at = (P, a, d) => [P[0] + d * Math.cos(a * Math.PI / 180), P[1] - d * Math.sin(a * Math.PI / 180) + 6], e = dir(th);
+      return les(200, line(`M40 ${A[1]}H420M40 ${D[1]}H420M${px(D[0] - 58 * e[0])} ${px(D[1] - 58 * e[1])}L${px(A[0] + 58 * e[0])} ${px(A[1] + 58 * e[1])}`, 'w0')
+        + cross(A) + G(on(1), cross(D, 1)) + G(`${on(0, 0)} ${drag('x', D[0] - A[0], D[1] - A[1])} style="transform:translate(${px(v.x * (D[0] - A[0]))}px,${px(v.x * (D[1] - A[1]))}px)"`, cross(A))
+        + G(on(2, 3), wedge(A, 'ur', 'ring') + say(...at(A, 27, 54), '55°')) + say(...at(D, 27, 54), '55°', '', on(3, 3))
+        + G(on(4), wedge(A, 'lr', 'ring') + say(...at(A, 300, 52), '125°')) + say(...at(D, 120, 52), '125°', '', on(5))
+        + line(`M400 ${A[1]}H${A[0]}L${px(D[0])} ${D[1]}H60`, 'w9', on(5)), 'A slanted line crossing two parallel lines'); },
+    beats: [
+      { q: 'The two flat lines are parallel. Slide the four angles down the slanted line to the other crossing.', slide: [['x', 'Move the angles', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
+        yes: 'They fit exactly. Both crossings have the same angles, because the flat lines never tilt toward each other.' },
+      { q: 'The marked angle is 55°. Tap the angle in the same spot at the bottom crossing.', tap: (v, t) => { v.t = t; return t === 'ur' ? '' : t === 'll' ? 'That one is 55° too, but it is in the opposite spot. Look above the flat line, on the right.' : 'That is the wide angle. Look above the flat line, on the right.'; }, ok: v => v.t === 'ur', goal: { t: 'ur' },
+        yes: 'Same spot, same size. These are called corresponding angles.' },
+      { q: 'This one is 125°. Tap the matching angle that is also between the flat lines, but on the other side of the slanted line.', start: { t: '' }, tap: (v, t) => { v.t = t; return t === 'ul' ? '' : t === 'lr' ? 'That is in the same spot. Look between the two flat lines.' : 'That one is 55°. You want a wide one.'; }, ok: v => v.t === 'ul', goal: { t: 'ul' },
+        yes: 'These are called alternate interior angles. The dark line makes a Z, and they sit in its corners.' },
+    ],
+    end: 'Same spot or Z shape, they are equal. The ones next to them make 180° together.',
+  },
+  fdiv: {
+    v: {},
+    draw: () => { const W = 124, X = 28, Y = 40, H = 62, gap = 16, q = k => X + Math.floor(k / 4) * (W + gap) + (k % 4) * (W / 4);
+      return les(142, [0, 1, 2].map(k => box(X + k * (W + gap), Y, W, H, 'k0') + say(X + k * (W + gap) + W / 2, Y + 38, '1', '', on(0, 0))).join('') + [...Array(12)].map((_, k) => box(q(k), Y, W / 4, H, 'none cut', on(1)) + box(q(k), Y, W / 4, H, Math.floor(k / 3) % 2 ? 'k2' : 'k1', on(3)) + say(q(k) + W / 8, Y + 38, '¼', '', on(1, 2)) + say(q(k) + W / 8, Y + 38, Math.floor(k / 3) + 1, '', on(3))).join('') + say(230, 24, '3 cups', '', on(0, 0)) + say(230, 24, '12 quarters', '', on(1, 2)) + say(230, 24, '4 servings', '', on(3)), 'Three cups, each cut into quarters'); },
+    beats: [
+      { q: `You have 3 cups of rice. One serving is ${F(3, 4)} of a cup. First cut every cup into quarters. How many quarters are there?`, pick: ['4', '7', '12'], a: 2,
+        no: { 0: 'That is just one cup. You have 3 of them.', 1: 'That adds 3 and 4. Each of the 3 cups gives 4 quarters.' },
+        yes: '3 cups with 4 quarters each: 3 × 4 = 12 quarters.' },
+      { q: 'One serving is 3 quarters. How many servings can you make from 12 quarters?', pick: ['4', '9', '36'], a: 0,
+        no: { 1: 'That takes away 3 just once. Keep making servings until it is all used.', 2: 'That multiplies. You are splitting 12 into groups of 3.' },
+        yes: `12 ÷ 3 = 4 servings. So 3 ÷ ${F(3, 4)} = 4.` },
+      { q: 'You multiplied by 4, then divided by 3. Which one step does the same?', pick: [`× ${F(3, 4)}`, `× ${F(4, 3)}`], a: 1,
+        no: { 0: 'That multiplies by 3 and divides by 4. It is the other way around.' },
+        yes: `${F(4, 3)} is ${F(3, 4)} turned upside down. That is called its reciprocal.` },
+    ],
+    end: `3 ÷ ${F(3, 4)} = 3 × ${F(4, 3)} = ${F(12, 3)} = 4`,
+  },
+};

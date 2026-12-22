@@ -77,6 +77,7 @@ addEventListener('keydown', e => {
 const GO = [' ', 'Enter'];
 const words = r => r.words ? `<dl class="words">${r.words.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>` : '';
 const brief = r => { const p = r.pic || fig(r); return `${words(r)}<div class="rule">${r.rule}</div><div class="${p || r.html ? 'duo' : ''}">${r.html ? `<div>${r.html}</div>` : p}<div class="ex"><span>Example</span>${r.ex}</div></div>`; };
+const walk = r => LESSONS[r.id] || DEMOS[r.id];
 const body = r => `${brief(r)}<p class="why">${r.why}</p>`;
 
 function next() {
@@ -97,20 +98,88 @@ function learn(it, r) {
   show(`<h1>${r.ask}</h1><div class="acts">${btn('teach', 'New to me', 1)}${btn('know', 'I know this')}</div>`,
     { teach: [GO, teach], know: [['k'], () => { st.newN++; it.knew = true; reveal(it, r); }] });
 }
-// The answer, explained. Cards with a demo walk through it one step at a time.
+// The answer, explained. Cards with a lesson ask their way to the rule. Cards with a demo walk through it one step at a time.
 function explain(r, then, done = 'Try one') {
+  if (LESSONS[r.id]) return lesson(r, then, done);
   if (!DEMOS[r.id]) return show(`<h1 class="sm">${r.ask}</h1>${body(r)}<div class="acts">${btn('go', 'Try one', 1)}</div>`, { go: [GO, then] });
   let last = false, d;
   const step = () => last ? then() : d.next();
   show(`<h1 class="sm">${r.ask}</h1>${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div><div class="acts">${btn('go', 'Next step', 1)}<button id="skip">Skip</button></div><div class="play" id="play"></div>`, { go: [GO, step], skip: [[], then] });
   d = runDemo($('#demo'), $('#play'), r.id, end => { last = end; $('#go').textContent = end ? done : 'Next step'; $('#skip').hidden = end; });
 }
+function lesson(r, then, done) {
+  const L = LESSONS[r.id], v = structuredClone(L.v); let k = -1, at = -1, b, solved, wrong;
+  show(`<h1 class="sm">${r.name}</h1><div id="say" tabindex="-1"></div><div id="pic"></div><div id="reply"></div><div id="fb" role="status"></div><div class="acts">${btn('go', 'Continue', 1)}<button id="hint">Show me</button><button class="link" id="skip">Skip to the rule</button></div>`, { skip: [[], () => rule()] });
+  const say = $('#say'), pic = $('#pic'), reply = $('#reply'), fb = $('#fb'), go = $('#go'), hint = $('#hint');
+  const time = () => {
+    pic.querySelectorAll('[data-on]').forEach(e => { const [a, z] = e.dataset.on.split(','); e.classList.toggle('off', at < a || at > z); });
+    pic.querySelectorAll('[data-mv]').forEach(e => { const o = JSON.parse(e.dataset.mv); e.style.transform = o[Object.keys(o).filter(t => t <= at).pop()] || ''; });
+    pic.classList.toggle('live', !solved && !!(b.tap || b.slide));
+    pic.querySelectorAll('[data-tap]').forEach(e => { const live = !solved && b.tap; e.setAttribute('tabindex', live ? 0 : -1); e.setAttribute('aria-disabled', !live); });
+  };
+  const paint = () => { pic.innerHTML = L.draw(v); time(); };
+  // Redraw with the new values first, so that only the change of time animates.
+  const move = (t, set) => { if (set) Object.assign(v, structuredClone(set)); if (at < 0) at = t; paint(); pic.getBoundingClientRect(); at = t; time(); };
+  const ready = (label, fn) => { hint.hidden = true; go.hidden = false; go.textContent = label; go.onclick = fn; keys = { ' ': fn, Enter: fn }; go.focus({ preventScroll: true }); };
+
+  function beat() {
+    b = L.beats[++k]; solved = false; wrong = 0; keys = {};
+    say.innerHTML = b.q; say.focus({ preventScroll: true }); fb.innerHTML = ''; go.hidden = true; hint.hidden = !b.slide;
+    reply.innerHTML = b.pick ? `<div class="picks">${b.pick.map(x => `<button>${x}</button>`).join('')}</div>`
+      : b.slide ? `<div class="play">${b.slide.map(([key, l, lo, hi, by]) => `<label><span>${l}</span><input type="range" data-k="${key}" min="${lo}" max="${hi}" step="${by}"><output></output></label>`).join('')}</div>` : '';
+    move(2 * k, b.start);
+    reply.querySelectorAll('.picks button').forEach((e, j) => { e.onclick = () => choose(e, j); keys[j + 1] = e.onclick; });
+    reply.querySelectorAll('input').forEach(e => { e.oninput = () => slide(e.dataset.k, +e.value); e.onchange = check; });
+    sliders();
+  }
+  function solve(praise = '') {
+    if (solved) return;
+    solved = true; reply.querySelectorAll('button,input').forEach(e => e.disabled = true);
+    move(2 * k + 1, b.goal); sliders();
+    fb.innerHTML = praise + b.yes;
+    ready('Continue', k + 1 < L.beats.length ? beat : rule);
+  }
+  const miss = s => { fb.innerHTML = `<b class="bad">Not quite.</b> ${s}`; if (++wrong > 1 && !b.pick) hint.hidden = false; };
+  function choose(e, j) {
+    if (solved || e.disabled) return;
+    e.className = j === b.a ? 'yes' : 'no';
+    if (j === b.a) return solve('<b class="ok">Right.</b> ');
+    e.disabled = true; miss(b.no[j]);
+  }
+  const sliders = () => reply.querySelectorAll('input').forEach(e => { e.value = v[e.dataset.k]; e.nextElementSibling.textContent = +e.step < 1 ? '' : v[e.dataset.k]; });
+  const check = () => { if (b.ok(v)) solve(); };
+  function slide(key, x) { v[key] = x; paint(); sliders(); if (!b.exact) check(); }
+  function tap(e) {
+    const t = e.target.closest('[data-tap]'); if (!t || solved || !b.tap) return;
+    const what = t.dataset.tap, no = b.tap(v, what); paint();
+    if (e.type === 'keydown') pic.querySelector(`[data-tap="${what}"]`).focus();
+    if (no) miss(no); else { fb.innerHTML = ''; check(); }
+  }
+  hint.onclick = () => solve();
+  pic.onclick = tap;
+  pic.onkeydown = e => { if (GO.includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tap(e); } };
+  // Dragging a piece of the picture moves the slider it belongs to.
+  pic.onpointerdown = e => {
+    const g = e.target.closest('[data-drag]'); if (!g || solved || !b.slide) return;
+    const [key, dx, dy] = g.dataset.drag.split(','), [, , lo, hi] = b.slide.find(s => s[0] === key), M = pic.firstElementChild.getScreenCTM().inverse(), from = v[key];
+    pic.setPointerCapture(e.pointerId);
+    pic.onpointermove = z => { if (!solved) slide(key, Math.min(hi, Math.max(lo, from + (hi - lo) * M.a * ((z.clientX - e.clientX) * dx + (z.clientY - e.clientY) * dy) / (dx * dx + dy * dy)))); };
+    pic.onpointerup = pic.onpointercancel = () => { pic.onpointermove = null; };
+  };
+  function rule() {
+    k = L.beats.length; solved = true; b = L.beats[k - 1];
+    say.innerHTML = `<div class="rule">${L.rule || r.rule}</div>`; reply.innerHTML = ''; fb.innerHTML = L.end; $('#skip').hidden = true;
+    move(2 * k, Object.assign({}, ...L.beats.flatMap(x => [x.start, x.goal])));
+    ready(done, then);
+  }
+  beat();
+}
 function ask(it, r) {
   show(`<h1>${r.ask}</h1><div class="acts">${btn('rev', 'Show the answer', 1)}</div>`, { rev: [GO, () => reveal(it, r)] });
 }
 function reveal(it, r) {
-  show(`<h1 class="sm">${r.ask}</h1>${DEMOS[r.id] ? brief(r) : body(r)}<div class="acts">${btn('miss', 'I missed it')}${btn('had', 'I got it')}${DEMOS[r.id] ? '<button class="link" id="why">Show me why it works</button>' : ''}</div>`,
-    { why: [[], () => explain(r, () => reveal(it, r), 'Back to the card')], miss: [['ArrowLeft'], () => { const go = () => problem(it, r, { had: false, guided: true }); DEMOS[r.id] ? explain(r, go) : go(); }], had: [['ArrowRight'], () => problem(it, r, { had: true })] });
+  show(`<h1 class="sm">${r.ask}</h1>${walk(r) ? brief(r) : body(r)}<div class="acts">${btn('miss', 'I missed it')}${btn('had', 'I got it')}${walk(r) ? '<button class="link" id="why">Show me why it works</button>' : ''}</div>`,
+    { why: [[], () => explain(r, () => reveal(it, r), 'Back to the card')], miss: [['ArrowLeft'], () => { const go = () => problem(it, r, { had: false, guided: true }); walk(r) ? explain(r, go) : go(); }], had: [['ArrowRight'], () => problem(it, r, { had: true })] });
 }
 
 function parse(s) {
@@ -219,8 +288,12 @@ function list() {
   m.querySelectorAll('#kinds button').forEach(b => b.onclick = () => { const k = b.dataset.k; kind = kind === k ? '' : k; const y = scrollY; list(); scrollTo(0, y); m.querySelector(`#kinds [data-k="${k}"]`).focus({ preventScroll: true }); });
   if (spot) { scrollTo(0, spot); spot = 0; }
   m.querySelectorAll('#list button').forEach(b => b.onclick = () => {
-    const r = byId[b.dataset.id], y = scrollY;
-    show(`<p class="tag ${r.kind}"><span class="k">${KINDS[r.kind][0]}</span> ${GRADES[r.g]}</p><h1>${r.name}</h1><p>${r.ask}</p>${DEMOS[r.id] ? `${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div>` : body(r)}<div class="acts">${DEMOS[r.id] ? btn('go', 'Next step', 1) : ''}${btn('bk', 'Back')}</div>${DEMOS[r.id] ? '<div class="play" id="play"></div>' : ''}`, { bk: [['Escape'], () => { spot = y; list(); }] }, false);
+    const r = byId[b.dataset.id], y = scrollY, back = () => { spot = y; list(); };
+    if (LESSONS[r.id]) {
+      const card = () => show(`<p class="tag ${r.kind}"><span class="k">${KINDS[r.kind][0]}</span> ${GRADES[r.g]}</p><h1>${r.name}</h1><p>${r.ask}</p>${brief(r)}<div class="acts">${btn('go', 'Show me why it works', 1)}${btn('bk', 'Back')}</div>`, { go: [GO, () => explain(r, card, 'Back to the card')], bk: [['Escape'], back] }, false);
+      return card();
+    }
+    show(`<p class="tag ${r.kind}"><span class="k">${KINDS[r.kind][0]}</span> ${GRADES[r.g]}</p><h1>${r.name}</h1><p>${r.ask}</p>${DEMOS[r.id] ? `${words(r)}<div class="rule">${r.rule}</div><div id="demo"></div>` : body(r)}<div class="acts">${DEMOS[r.id] ? btn('go', 'Next step', 1) : ''}${btn('bk', 'Back')}</div>${DEMOS[r.id] ? '<div class="play" id="play"></div>' : ''}`, { bk: [['Escape'], back] }, false);
     if (DEMOS[r.id]) {
       let last = false;
       const d = runDemo($('#demo'), $('#play'), r.id, end => { last = end; $('#go').textContent = end ? 'Watch again' : 'Next step'; });

@@ -238,15 +238,3 @@ const CLEAR = {
   pcubes: { words: [['4³', 'say “4 cubed”. It means 4 × 4 × 4'], ['∛64', 'the number you cube to get 64']], pic: pic('<path d="M60 55H140V135H60ZM60 55L95 22H175L140 55M175 22V102L140 135"/><path class="p" d="M100 55V135M60 95H140M100 55L135 22M77.500 38.500H157.500V118.500M140 95L175 62"/>' + T(100, 150, '2') + T(48, 100, '2') + T(170, 132, '2')), ex: st3('4³ = 4 × 4 × 4 = <b>64</b>', 'Backward: ∛64 = <b>4</b>'), why: 'It is how many small blocks fill a cube. The picture is 2 × 2 × 2, which is 8 blocks.' },
 };
 for (const id in CLEAR) { const r = RULES.find(z => z.id === id); Object.assign(r, CLEAR[id]); }
-
-// The same factors and multiples picture, one step at a time, for any two numbers.
-DEMOS.gcflcm = {
-  tall: 144,
-  start: { a: 4, b: 6 }, sliders: [['a', 'First number', 2, 10], ['b', 'Second number', 2, 10]],
-  steps: v => { const g = gcd(v.a, v.b), l = v.a * v.b / g; return [
-    `These numbers divide each one evenly. The biggest one in both lists is ${g}. That is the GCF.`,
-    `Now count up by ${v.a}s and by ${v.b}s. The first number they both reach is ${l}. That is the LCM.`,
-    `Multiply them: ${g} × ${l} = ${g * l}. And ${v.a} × ${v.b} = ${v.a * v.b}. It’s the same!`]; },
-  draw: v => gl(v.a, v.b),
-  tip: 'Try other numbers. Do the two answers ever differ?',
-};

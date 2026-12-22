@@ -3,7 +3,11 @@ import { lesson } from './types';
 import type { Html, Lesson } from './types';
 
 // A lesson asks before it tells: one small question at a time about one picture, and the rule comes last.
-// types.ts says what a lesson is made of.
+// types.ts says what a lesson is made of. What every lesson keeps to:
+// - A question asks for one thing, and nothing on the screen gives the answer away.
+// - A new word or symbol is explained where it first appears.
+// - Under the rule, the picture shows the whole rule at once, with its letters and colors.
+// - The last words add something: why it works, or how to use it.
 const on = (from: number, to = 99) => `data-on="${from},${to}"`;            // visible from one time to another
 const mv = (at: Record<number, string>) => `data-mv='${JSON.stringify(at)}'`;                // { time: CSS transform }, kept until the next one
 const drag = (k: string, dx: number, dy: number) => `data-drag="${k},${dx},${dy}"`;         // dragging by (dx, dy) takes slider k from min to max
@@ -28,15 +32,15 @@ export const LESSONS: Record<string, Lesson> = {
       let grid = ''; for (let k = 1; k < 9; k++) grid += `M${H + k * u} ${T}V${B}`; for (let k = 1; k < 4; k++) grid += `M${H} ${T + k * u}H${R + 3 * u}`;
       return les(172, G(on(0, 3), shape([[H, B], [R, B], [R + 3 * u, T], [H, T]], 'k1') + G(`${drag('x', 9 * u, 0)} style="transform:translateX(${px(v.x * 9 * u)}px)"`, shape([[L, B], [H, B], [H, T]], 'k1 hi') + say(L + 30, T + 50, '5')) + line(grid, 'thin', on(3, 3)))
         + G(`${on(4)} ${mv({ 5: 'skewX(-32deg)' })} style="transform-origin:0 ${B}px"`, shape([[L, B], [R, B], [R + 3 * u, T], [H, T]], 'k1'))
-        + G(mv({ 4: `translateX(${3 * u}px)` }), line(`M${H} ${T}V${B}`, 'w2 dash') + say(H + 15, T + 62, '4', 't2'))
-        + G(mv({ 1: `translateX(${3 * u}px)`, 4: 'translateX(0)' }), line(`M${L} ${B}H${R}`, 'w1') + say((L + R) / 2, B + 25, '9', 't1')) + arrow(214, 9, 60, on(4, 4)), 'A parallelogram with base 9, slanted side 5 and height 4'); },
+        + G(mv({ 4: `translateX(${3 * u}px)` }), line(`M${H} ${T}V${B}`, 'w2 dash') + say(H + 15, T + 62, '4', 't2', on(0, 5)) + say(H + 15, T + 62, 'h', 'v t2', on(6)))
+        + G(mv({ 1: `translateX(${3 * u}px)`, 4: 'translateX(0)' }), line(`M${L} ${B}H${R}`, 'w1') + say((L + R) / 2, B + 25, '9', 't1', on(0, 5)) + say((L + R) / 2, B + 25, 'b', 'v t1', on(6))) + arrow(214, 9, 60, on(4, 4)), 'A parallelogram with base 9, slanted side 5 and height 4'); },
     beats: [
       { q: 'This shape leans. Drag the dark triangle over to the other end.', slide: [['x', 'Move the triangle', 0, 1, .01]], ok: v => v.x > .93, goal: { x: 1 },
         yes: 'It fits exactly. Now it is a rectangle, and it has the same area as before.' },
       { q: 'What is the area of the rectangle?', pick: ['9 × 4 = 36', '9 × 5 = 45', '9 + 4 = 13'], a: 0,
         no: { 1: '5 is the slanted side. Look how tall the rectangle is.', 2: 'That adds two sides. Think of 4 rows with 9 squares in each.' },
         yes: '4 rows of 9 squares is 36. So the area of the leaning shape is 36 too.' },
-      { q: 'Now slide the top edge to the right, so that the shape leans more. What happens to the area?', pick: ['It grows', 'It stays 36', 'It shrinks'], a: 1,
+      { q: 'What happens to the area if the top edge slides to the right, so that the shape leans more?', pick: ['It grows', 'It stays 36', 'It shrinks'], a: 1,
         no: { 0: 'The slanted side gets longer. But is the shape any wider or taller?', 2: 'It looks thinner. But is the base or the height any smaller?' },
         yes: `It is still ${c1('9')} along the bottom and ${c2('4')} tall. Only the slanted side changed.` },
     ],
@@ -47,13 +51,16 @@ export const LESSONS: Record<string, Lesson> = {
     draw: v => { const u = 27, X = 135, Y = 6, P = (a: number, b: number): Point => [X + a * u, Y + b * u], tri = (...p: Point[]) => shape(p.map(q => P(...q)), 'ink');
       const moved = (dx: number, dy: number, ...p: Point[]) => G(`${drag('x', dx * u, dy * u)} style="transform:translate(${px(v.x * dx * u)}px,${px(v.x * dy * u)}px)"`, tri(...p));
       const c = (a: number, b: number) => { const [x, y] = P(a, b); return say(x, y + 6, 'c', 'v t2'); };
-      return les(204, box(X, Y, 7 * u, 7 * u, 'k2') + tri([0, 0], [3, 0], [0, 4]) + tri([7, 0], [7, 3], [3, 0]) + moved(-4, -3, [7, 7], [4, 7], [7, 3]) + moved(3, -4, [0, 7], [0, 4], [4, 7])
-        + (v.x < .02 ? G(on(0, 2), c(4.65, 1.95) + c(5.05, 4.65) + c(2.35, 5.05) + c(1.95, 2.35)) + say(...P(3.5, 3.75), '<tspan class="v">c</tspan>²', 'big t2', on(1, 2)) : '')
-        + ([[1.5 * u, 17, '3', 'a'], [5 * u, 17, '4', 'b'], [12, 2 * u + 6, '4', 'b']] as [number, number, string, string][]).map(([x, y, n, l]) => say(X + x, Y + y, n, 'inv', on(0, 5)) + say(X + x, Y + y, l, 'v inv', on(6))).join('')
+      const frame = box(X, Y, 7 * u, 7 * u, 'k2') + tri([0, 0], [3, 0], [0, 4]) + tri([7, 0], [7, 3], [3, 0]), hole = c(4.65, 1.95) + c(5.05, 4.65) + c(2.35, 5.05) + c(1.95, 2.35), c2nd = say(...P(3.5, 3.75), '<tspan class="v">c</tspan>²', 'big t2', on(1));
+      const legs = (a: Html, b: Html, k: string, at: string) => G(at, say(X + 1.5 * u, Y + 17, a, k) + say(X + 5 * u, Y + 17, b, k) + say(X + 12, Y + 2 * u + 6, b, k));
+      return les(204, say(X + 3.5 * u, Y + 3.5 * u + 8, '=', 'big', on(6)) + G(`${on(6)} ${mv({ 6: 'translateX(114px)' })}`, frame + tri([7, 7], [4, 7], [7, 3]) + tri([0, 7], [0, 4], [4, 7]) + hole + c2nd + legs('a', 'b', 'v inv', ''))
+        + G(mv({ 6: 'translateX(-114px)' }), frame + moved(-4, -3, [7, 7], [4, 7], [7, 3]) + moved(3, -4, [0, 7], [0, 4], [4, 7])
+        + (v.x < .02 ? hole + c2nd : '')
+        + legs('3', '4', 'inv', on(0, 5)) + legs('a', 'b', 'v inv', on(6))
         + line(`M${X + 3 * u} ${Y + 4 * u}V${Y + 7 * u}`, 'w2 dash', on(3))
-        + say(...P(1.5, 5.75), '9', 'big t2', on(5, 5)) + say(...P(5, 5.25), '16', 'big t2', on(5, 5)) + say(...P(1.5, 5.75), '<tspan class="v">a</tspan>²', 'big t2', on(6)) + say(...P(5, 5.25), '<tspan class="v">b</tspan>²', 'big t2', on(6)) + say(...P(1.5, 6.8), '3', 't2', on(3, 4)) + say(...P(5, 6.8), '4', 't2', on(3, 4)), 'Four copies of a right triangle inside a square frame'); },
+        + say(...P(1.5, 5.75), '9', 'big t2', on(5, 5)) + say(...P(5, 5.25), '16', 'big t2', on(5, 5)) + say(...P(1.5, 5.75), '<tspan class="v">a</tspan>²', 'big t2', on(6)) + say(...P(5, 5.25), '<tspan class="v">b</tspan>²', 'big t2', on(6)) + say(...P(1.5, 6.8), '3', 't2', on(3, 4)) + say(...P(5, 6.8), '4', 't2', on(3, 4))), 'Four copies of a right triangle inside a square frame'); },
     beats: [
-      { q: `Four copies of one right triangle sit in a frame. The hole in the middle is a square, and each side is ${c2(V('c'))}. What is its area?`, pick: ['<i>c</i> × <i>c</i>', '4 × <i>c</i>', '<i>c</i> + <i>c</i>'], a: 0,
+      { q: `Four copies of one right triangle sit in a frame. The hole in the middle is a square with sides of ${c2(V('c'))}. What is the area of the hole?`, pick: ['<i>c</i> × <i>c</i>', '4 × <i>c</i>', '<i>c</i> + <i>c</i>'], a: 0,
         no: { 1: 'That is the distance around it. Area is side times side.', 2: 'That is only two of its sides added. Area is side times side.' },
         yes: `Side times side, so the hole is ${c2('<i>c</i>²')}. The next step shows how big that is.` },
       { q: 'Slide the two bottom triangles up until they fit against the others.', slide: [['x', 'Move the triangles', 0, 1, .01]], ok: v => v.x > .93, goal: { x: 1 },
@@ -62,14 +69,14 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: 'Those are the sides. Work out the area of each square first.', 2: 'That is the whole frame, with the triangles.' },
         yes: `So ${c2('<i>c</i>²')} is 25 too, and ${c2('<i>c</i>')} is 5, because 5 × 5 = 25.` },
     ],
-    rule: `${V('a')}² + ${V('b')}² = ${V('c')}²`, end: `${V('a')} and ${V('b')} are the legs, the two short sides. ${V('c')} is the hypotenuse, the long side. The triangles slide like this in every right triangle, so it always works.`,
+    rule: `${V('a')}² + ${V('b')}² = ${V('c')}²`, end: `Both frames are the same size and hold the same four triangles, so the holes are equal. ${V('a')} and ${V('b')} are the legs, the two short sides. ${V('c')} is the hypotenuse, the long side.`,
   }),
   ymxb: lesson({
     v: { m: 2, b: 3 },
     draw: v => { const X = 78, B = 194, w = 66, h = 9.6, col = (k: number) => { const x = X + k * w - 17; let s = box(x, B - v.b * h, 34, v.b * h, 'k2'); for (let j = 0; j < k; j++) s += box(x, B - (v.b + (j + 1) * v.m) * h, 34, v.m * h, 'k1'); return s + say(x + 17, B - (v.b + k * v.m) * h - 7, '$' + (v.b + k * v.m), 'sm', on(0, 2)); };
-      return les(222, [0, 1, 2, 3, 4, 5].map(k => G(k < 4 ? '' : on(k === 4 ? 1 : 3), col(k)) + say(X + k * w, B + 20, k, 'sm')).join('') + say(X - 26, B + 20, 'week', 'sm end') + line(`M${X - 30} ${B}H440`, 'thin2')
+      return les(222, [0, 1, 2, 3, 4, 5].map(k => G(k < 4 ? '' : on(k === 4 ? 1 : 3), col(k)) + say(X + k * w, B + 20, k, 'sm')).join('') + say(X - 26, B + 20, 'week', 'sm end') + line(`M${X - 30} ${B}H440`, 'thin2') + G(on(3), line(`M${X} ${B}V8`, 'thin2') + say(X - 14, 20, 'y', 'v') + say(450, B + 5, 'x', 'v'))
         + line(`M${X} ${px(B - v.b * h)}L${X + 5 * w} ${px(B - (v.b + 5 * v.m) * h)}`, 'w0', on(3)) + `<circle cx="${X}" cy="${px(B - v.b * h)}" r="5.5" class="dot2" ${on(3)}/>`
-        + `<text x="112" y="34" class="eq" ${on(3)}><tspan class="v">y</tspan> = <tspan class="t1">${v.m}</tspan><tspan class="v">x</tspan> + <tspan class="t2">${v.b}</tspan></text>`, 'Money saved each week, as growing stacks'); },
+        + `<text x="170" y="34" class="eq" ${on(3)}><tspan class="v">y</tspan> = <tspan class="t1">${v.m}</tspan><tspan class="v">x</tspan> + <tspan class="t2">${v.b}</tspan></text>`, 'Money saved each week, as growing stacks'); },
     beats: [
       { q: `You start with ${c2('$3')} and save ${c1('$2')} every week. How much do you have after 4 weeks?`, pick: ['$8', '$11', '$20'], a: 1,
         no: { 0: 'That is what you added in 4 weeks. Don’t forget the $3 you started with.', 2: 'You only get the $3 once, at the start. After that it is $2 a week.' },
@@ -78,9 +85,9 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: 'That starts with $2 and saves $3 a week. It is the other way around.', 1: 'That saves $5 a week and starts with nothing.' },
         yes: `${c1('2')} for every week, plus the ${c2('3')} you started with. The tops of the stacks make a straight line, because each step up is the same.` },
       { q: `Your friend starts with ${c2('$1')} and saves ${c1('$3')} a week. Slide to make their line.`, slide: [['m', 'Each week', 0, 3, 1], ['b', 'At the start', 0, 5, 1]], ok: v => v.m === 3 && v.b === 1, goal: { m: 3, b: 1 }, exact: 1,
-        yes: `${c1('<i>m</i>')} is how much it climbs each step. That is the slope. ${c2('<i>b</i>')} is where it starts, and that is the ${V('y')}-intercept.` },
+        yes: `It climbs ${c1('3')} every week. That is called the slope. It starts at ${c2('1')} on the ${V('y')}-axis. That is called the ${V('y')}-intercept.` },
     ],
-    rule: `${V('y')} = ${c1(V('m'))}${V('x')} + ${c2(V('b'))}`, end: `${c1(V('m'))} is the slope. ${c2(V('b'))} is the ${V('y')}-intercept, where the line crosses the ${V('y')}-axis.`,
+    rule: `${V('y')} = ${c1(V('m'))}${V('x')} + ${c2(V('b'))}`, end: `${c1(V('m'))} is the slope, how far the line climbs for each step right. ${c2(V('b'))} is the ${V('y')}-intercept, where it crosses the ${V('y')}-axis.`,
   }),
   mean: lesson({
     v: { s: [2, 9, 4], n: -1 },
@@ -101,30 +108,29 @@ export const LESSONS: Record<string, Lesson> = {
   }),
   gcflcm: lesson({
     v: { t: 0 },
-    draw: v => { const X = 128, S = 54, up = 24, dn = 92, row = (y: number, xs: number[], k: string) => xs.map((n, j) => { const hit = v.t === n; return chip(X + j * S, y, n, hit ? k : 'k0', `${n}`); }).join(''), lab = (y: number, s: Html, a = '') => say(0, y + 28, s, 'lab', a);
-      const part = (c: number, r: 0 | 1, n: number, k: string, m?: Point) => G(m ? mv({ 5: `translate(${m[0] * S}px,${m[1] * (dn - up)}px)` }) : '', chip(X + c * S, r ? dn : up, n, k));
+    draw: v => { const X = 128, S = 54, W = 72, up = 24, dn = 92, row = (y: number, xs: number[], k: string) => xs.map((n, j) => { const hit = v.t === n; return chip(X + j * S, y, n, hit ? k : 'k0', `${n}`); }).join(''), lab = (y: number, s: Html, a = '') => say(0, y + 28, s, 'lab', a);
+      const part = (c: number, r: 0 | 1, n: number, k: string, m?: Point) => G(m ? mv({ 5: `translate(${m[0] * W}px,${m[1] * (dn - up)}px)` }) : '', chip(X + c * W, r ? dn : up, n, 'k0') + G(on(5), chip(X + c * W, r ? dn : up, n, k))), times = (c: number, y: number, a = '') => say(X + c * W - 13, y + 28, '×', '', a);
       return les(150, G(on(0, 1), lab(up, 'Go into 4') + lab(dn, 'Go into 6') + row(up, [1, 2, 4], 'k1') + row(dn, [1, 2, 3, 6], 'k1'))
         + G(on(2, 3), lab(up, 'Count by 4s') + lab(dn, 'Count by 6s') + row(up, [4, 8, 12, 16, 20, 24], 'k2') + row(dn, [6, 12, 18, 24, 30, 36], 'k2'))
-        + G(on(4), box(X - 6, up - 7, 58, dn - up + 56, 'gone', 'rx="12" ' + on(4, 4)) + lab(up, '4 is', on(4, 4)) + lab(dn, '6 is', on(4, 4)) + lab(up, 'GCF', on(5)) + lab(dn, 'LCM', on(5)) + part(0, 0, 2, 'k1') + part(1, 0, 2, 'k2', [0, 1]) + part(0, 1, 2, 'k2') + part(1, 1, 3, 'k2', [1, 0]) + say(X + S + 10, up + 28, '= 2', 'st', on(5)) + say(X + 3 * S + 10, dn + 28, '= 12', 'st', on(5))), 'Two rows of numbers, one for 4 and one for 6'); },
+        + G(on(4), box(X - 6, up - 7, 58, dn - up + 56, 'gone', 'rx="12" ' + on(4, 4)) + lab(up, '4 is', on(4, 4)) + lab(dn, '6 is', on(4, 4)) + lab(up, 'GCF', on(5)) + lab(dn, 'LCM', on(5)) + part(0, 0, 2, 'k1') + part(1, 0, 2, 'k2', [0, 1]) + part(0, 1, 2, 'k2') + part(1, 1, 3, 'k2', [1, 0]) + times(1, up, on(4, 4)) + times(1, dn) + times(2, dn, on(5)) + say(X + 58, up + 28, '= 2', 'st', on(5)) + say(X + 2 * W + 58, dn + 28, '= 12', 'st', on(5))), 'Two rows of numbers, one for 4 and one for 6'); },
     beats: [
-      { q: 'These numbers go into 4 and 6 with nothing left over. Tap the biggest one that is in both rows.', tap: (v, t) => { v.t = +t; return t === '2' ? '' : t === '1' ? '1 is in both rows, but there is a bigger one.' : `${t} is only in one row.`; }, ok: v => v.t === 2, goal: { t: 2 },
+      { q: 'The top row goes into 4 with nothing left over. The bottom row goes into 6. Tap the biggest number that is in both rows.', tap: (v, t) => { v.t = +t; return t === '2' ? '' : t === '1' ? '1 is in both rows, but there is a bigger one.' : `${t} is only in one row.`; }, ok: v => v.t === 2, goal: { t: 2 },
         yes: `${c1('2')} is the biggest number that goes into both. It is called the greatest common factor, or GCF.` },
       { q: 'Now count up by 4s and by 6s. Tap the first number that is in both rows.', start: { t: 0 }, tap: (v, t) => { v.t = +t; return t === '12' ? '' : t === '24' ? '24 is in both rows, but there is an earlier one.' : `${t} is only in one row.`; }, ok: v => v.t === 12, goal: { t: 12 },
         yes: `${c2('12')} is the first number they both reach. It is called the least common multiple, or LCM.` },
-      { q: 'Break 4 and 6 into their smallest parts. The GCF is the 2 they share. Which parts make the LCM, 12?', pick: ['2 × 3', '2 × 2 × 3', '2 × 2 × 2 × 3'], a: 1,
+      { q: 'Here are 4 and 6 in their smallest parts. The GCF is the 2 they share. Which parts make the LCM, 12?', pick: ['2 × 3', '2 × 2 × 3', '2 × 2 × 2 × 3'], a: 1,
         no: { 0: 'That is 6. You can’t reach it by counting in 4s, because 4 needs two 2s.', 2: 'That is 24. It works for both, but it isn’t the first one.' },
         yes: 'The GCF and the LCM use the same four parts as 4 and 6. So 2 × 12 has to equal 4 × 6. Both are 24.' },
     ],
-    rule: `${c1('GCF')} × ${c2('LCM')} = the two numbers multiplied`, end: 'They are the same parts, grouped another way.',
+    rule: `${c1('GCF')} × ${c2('LCM')} = the two numbers multiplied`, end: 'Both sides are made of the same parts. So if you know the GCF, you can find the LCM. Here that is 4 × 6 = 24, then 24 ÷ 2 = 12.',
   }),
   inverse: lesson({
     v: {},
     draw: () => { const u = 22, X = 60, a = 52, b = 108, H = 42, bar = (x: number, y: number, n: number, s: Html, k: string, at = '') => G(at, box(X + x * u, y, n * u, H, k) + say(X + (x + n / 2) * u, y + 28, s)), eq = (s: Html, from: number, to: number) => `<text x="230" y="28" class="eq" ${on(from, to)}>${s}</text>`, x = '<tspan class="v">x</tspan>';
-      return les(158, eq(`${x} + 9 = 15`, 0, 0) + eq(`${x} = 6`, 1, 1) + eq(`3${x} = 12`, 2, 2) + eq(`${x} = 4`, 3, 3) + eq(`${x} − 5 = 8`, 4, 4) + eq(`${x} = 13`, 5, 5) + eq(`${x} + 9 = 15`, 6, 99)
-        + G(on(0, 1), bar(0, a, 6, x, 'k1') + bar(6, a, 9, '9', 'k2', on(0, 0)) + bar(0, b, 15, '15', 'k0', on(0, 0)) + bar(0, b, 6, '6', 'k0', on(1)))
-        + G(on(2, 3), [0, 1, 2].map(k => bar(k * 4, a, 4, x, 'k1', k ? on(0, 2) : '')).join('') + bar(0, b, 12, '12', 'k0', on(0, 2)) + bar(0, b, 4, '4', 'k0', on(3)))
-        + G(on(4, 5), bar(0, a, 13, x, 'k1', on(5)) + G(on(0, 4), box(X, a, 8 * u, H, 'k1') + box(X + 8 * u, a, 5 * u, H, 'gone') + say(X + 4 * u, a + 28, `${x} − 5`) + say(X + 10.5 * u, a + 28, '5')) + bar(0, b, 8, '8', 'k0') + bar(8, b, 5, '5', 'k2', on(5)))
-        + G(on(6), bar(0, a, 6, x, 'k1') + bar(6, a, 9, '9', 'k2') + bar(0, b, 15, '15', 'k0')), 'Two bars of the same length, one for each side of the equation'); },
+      return les(158, eq(`${x} + 9 = 15`, 0, 0) + eq(`${x} = 6`, 1, 1) + eq(`3${x} = 12`, 2, 2) + eq(`${x} = 4`, 3, 3) + eq(`${x} − 5 = 8`, 4, 4) + eq(`${x} = 13`, 5, 5) + eq(`${x} + 9 <tspan class="t2">− 9</tspan> = 15 <tspan class="t2">− 9</tspan>`, 6, 99)
+        + [on(0, 1), on(6)].map((at, k) => G(at, bar(0, a, 6, x, 'k1') + G(on(k, 0), bar(6, a, 9, '9', 'k2') + bar(0, b, 15, '15', 'k0')) + G(on(1), bar(6, a, 9, '9', 'gone') + bar(0, b, 6, '6', 'k0') + bar(6, b, 9, '9', 'gone')))).join('')
+        + G(on(2, 3), [0, 1, 2].map(k => bar(k * 4, a, 4, x, 'k1', k ? on(0, 2) : '') + (k ? bar(k * 4, a, 4, x, 'gone', on(3)) : '') + bar(k * 4, b, 4, '4', k ? 'gone' : 'k0', on(3))).join('') + bar(0, b, 12, '12', 'k0', on(0, 2)))
+        + G(on(4, 5), bar(0, a, 13, x, 'k1', on(5)) + G(on(0, 4), box(X, a, 8 * u, H, 'k1') + box(X + 8 * u, a, 5 * u, H, 'gone') + say(X + 4 * u, a + 28, `${x} − 5`) + say(X + 10.5 * u, a + 28, '5')) + bar(0, b, 8, '8', 'k0') + bar(8, b, 5, '5', 'k2', on(5))), 'Two bars of the same length, one for each side of the equation'); },
     beats: [
       { q: `The two bars are the same length. What do you take off both, so that only ${V('x')} is left on top?`, pick: ['6', '9', '15'], a: 1,
         no: { 0: `Take 6 off the top and you still have some of the 9 next to ${V('x')}.`, 2: 'That takes away the whole bottom bar.' },
@@ -136,16 +142,17 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 1: 'That cuts off another 5. You want to put it back.', 2: '8 is what is left. What was cut off?' },
         yes: `Put the 5 back on both. So ${V('x')} is 13. You undid − 5 with + 5.` },
     ],
-    end: 'Opposite means + and −, or × and ÷. Do it to both sides, so that they stay equal.',
+    end: `The opposite of + is −, and the opposite of × is ÷. Do it to both sides, so that they stay equal. Here that leaves ${V('x')} = 6.`,
   }),
   negneg: lesson({
     v: {},
     draw: () => { const Z = 396, u = 25, Y = 106, R = 31, neg = (n: number) => n < 0 ? `(−${-n})` : n, m = (n: number) => n < 0 ? '−' + -n : n;
       let ticks = `M24 ${Y}H440`; for (let n = -14; n <= 1; n++) ticks += `M${Z + n * u} ${Y - 5}v10`;
       const jump = (j: number) => { const x = Z - 4 * u * j; return line(`M${x} ${Y - 8}Q${x - 2 * u} ${Y - 74} ${x - 4 * u + 5} ${Y - 12}m-1 -11v12l11 -4`, 'w1', on(1, 1)) + say(x - 2 * u, Y - 54, '−4', 't1', on(1, 1)); };
-      const row = (n: number, k: number, q: number, a: number) => { const y = 24 + k * R; return G(on(q), say(214, y, `${neg(n)} × (−4) =`, 'end big2') + say(222, y, '?', 'st big2', on(0, a - 1)) + say(222, y, m(-4 * n), 'st big2 ' + (n < 0 ? 't1' : ''), on(a))) + (k ? say(300, y - R / 2 + 4, '+ 4', 'st sm t2', on(Math.max(3, a))) : ''); };
+      const row = (n: number, k: number, q: number, a: number) => { const y = 24 + k * R; return G(on(q), say(214, y, `${neg(n)} × (−4) =`, 'end big2') + say(222, y, '?', 'st big2', on(0, a - 1)) + say(222, y, m(-4 * n), 'st big2 ' + (n < 0 ? 't1' : ''), on(a))) + (k ? say(300, y - R / 2 + 4, '+ 4', 'st sm t2', on(Math.max(3, a), 5)) : ''); };
+      const group = (from: number, to: number, s: string, k: string) => line(`M290 ${8 + from * R}V${28 + to * R}`, k === 't1' ? 'w1' : 'w2') + say(304, 24 + (from + to) / 2 * R, s, 'st sm ' + k);
       return les(192, G(on(0, 1), line(ticks, 'thin2') + [-12, -8, -4, 0].map(n => say(Z + n * u, Y + 28, m(n), n === -12 ? 'end12' : '', n === -12 ? on(1) : '')).join('') + jump(0) + jump(1) + jump(2) + `<circle cx="${Z}" cy="${Y}" r="5.5" class="dot1"/>`)
-        + row(3, 0, 2, 2) + row(2, 1, 2, 2) + row(1, 2, 2, 2) + row(0, 3, 2, 2) + row(-1, 4, 4, 5) + row(-2, 5, 5, 5), 'A number line, then a list of multiplications by negative 4'); },
+        + row(3, 0, 2, 2) + row(2, 1, 2, 2) + row(1, 2, 2, 2) + row(0, 3, 2, 2) + row(-1, 4, 4, 5) + row(-2, 5, 5, 5) + G(on(6), group(0, 2, 'different signs', 't2') + group(4, 5, 'same signs', 't1')), 'A number line, then a list of multiplications by negative 4'); },
     beats: [
       { q: '3 × (−4) means three jumps of −4, starting at 0. Where do you land?', pick: ['−12', '−7', '12'], a: 0,
         no: { 1: 'Each jump is 4 long, and you make three of them.', 2: 'Jumps of −4 go left, below 0.' },
@@ -157,7 +164,7 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: 'The answers went up by 4 at every step. Don’t turn around now.', 1: 'It went up by 4 at every step. Do it once more.' },
         yes: 'Up 4 again. So a negative times a negative is positive.' },
     ],
-    end: 'It is the same when you divide.',
+    rule: `${c1('Same signs')} give a positive. ${c2('Different signs')} give a negative.`, end: 'Dividing works the same way. (−8) ÷ (−4) = 2, and 8 ÷ (−4) = −2.',
   }),
   acirc: lesson({
     v: { n: 4 },
@@ -180,7 +187,7 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: 'That is the whole edge. Only half of it is along the bottom.', 2: `That is straight across the circle. You want half of 2π${V('r')}.` },
         yes: `Half of 2π${V('r')} is ${c2('π<i>r</i>')}. Now multiply: ${c2('π<i>r</i>')} wide times ${V('r')} tall.` },
     ],
-    rule: `${V('A')} = ${c2('π' + V('r'))} × ${V('r')} = π${V('r')}²`, end: 'The circle has the same area as the rectangle.',
+    rule: `${V('A')} = ${c2('π' + V('r'))} × ${V('r')} = π${V('r')}²`, end: `The rectangle is ${c2('π' + V('r'))} wide and ${V('r')} tall, and the circle has the same area. ${V('r')} × ${V('r')} is ${V('r')}².`,
   }),
   parl: lesson({
     v: { x: 0, t: '' },
@@ -190,35 +197,37 @@ export const LESSONS: Record<string, Lesson> = {
       const at = (P: Point, a: number, d: number): Point => [P[0] + d * Math.cos(a * Math.PI / 180), P[1] - d * Math.sin(a * Math.PI / 180) + 6], e = dir(th);
       return les(200, line(`M40 ${A[1]}H420M40 ${D[1]}H420M${px(D[0] - 58 * e[0])} ${px(D[1] - 58 * e[1])}L${px(A[0] + 58 * e[0])} ${px(A[1] + 58 * e[1])}`, 'w0')
         + cross(A) + G(on(1), cross(D, 1)) + G(`${on(0, 0)} ${drag('x', D[0] - A[0], D[1] - A[1])} style="transform:translate(${px(v.x * (D[0] - A[0]))}px,${px(v.x * (D[1] - A[1]))}px)"`, cross(A))
-        + G(on(2, 3), wedge(A, 'ur', 'ring') + say(...at(A, 27, 54), '55°')) + say(...at(D, 27, 54), '55°', '', on(3, 3))
+        + [on(2, 3), on(6)].map(t => G(t, wedge(A, 'ur', 'ring') + say(...at(A, 27, 54), '55°'))).join('') + G(on(6), wedge(D, 'ur', 'ring')) + [on(3, 3), on(6)].map(t => say(...at(D, 27, 54), '55°', '', t)).join('')
         + G(on(4), wedge(A, 'lr', 'ring') + say(...at(A, 300, 52), '125°')) + say(...at(D, 120, 52), '125°', '', on(5))
         + line(`M400 ${A[1]}H${A[0]}L${px(D[0])} ${D[1]}H60`, 'w9', on(5)), 'A slanted line crossing two parallel lines'); },
     beats: [
-      { q: 'The two flat lines are parallel. Slide the four angles down the slanted line to the other crossing.', slide: [['x', 'Move the angles', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
+      { q: 'The two flat lines are parallel, so they never meet. Slide the four angles down the slanted line to the other crossing.', slide: [['x', 'Move the angles', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
         yes: 'They fit exactly. Both crossings have the same angles, because the flat lines never tilt toward each other.' },
       { q: 'The marked angle is 55°. Tap the angle in the same spot at the bottom crossing.', tap: (v, t) => { v.t = t; return t === 'ur' ? '' : t === 'll' ? 'That one is 55° too, but it is in the opposite spot. Look above the flat line, on the right.' : 'That is the wide angle. Look above the flat line, on the right.'; }, ok: v => v.t === 'ur', goal: { t: 'ur' },
         yes: 'Same spot, same size. These are called corresponding angles.' },
-      { q: 'This one is 125°. Tap the matching angle that is also between the flat lines, but on the other side of the slanted line.', start: { t: '' }, tap: (v, t) => { v.t = t; return t === 'ul' ? '' : t === 'lr' ? 'That is in the same spot. Look between the two flat lines.' : 'That one is 55°. You want a wide one.'; }, ok: v => v.t === 'ul', goal: { t: 'ul' },
+      { q: 'Now a 125° angle is marked. Tap the matching angle that is also between the flat lines, but on the other side of the slanted line.', start: { t: '' }, tap: (v, t) => { v.t = t; return t === 'ul' ? '' : t === 'lr' ? 'That is in the same spot. Look between the two flat lines.' : 'That one is 55°. You want a wide one.'; }, ok: v => v.t === 'ul', goal: { t: 'ul' },
         yes: 'These are called alternate interior angles. The dark line makes a Z, and they sit in its corners.' },
     ],
-    end: 'Same spot or Z shape, they are equal. The ones next to them make 180° together.',
+    end: 'Two angles side by side on a straight line add up to 180°. Here that is 55° and 125°.',
   }),
   fdiv: lesson({
     v: {},
-    draw: () => { const W = 124, X = 28, Y = 40, H = 62, gap = 16, q = (k: number) => X + Math.floor(k / 4) * (W + gap) + (k % 4) * (W / 4);
-      return les(142, [0, 1, 2].map(k => box(X + k * (W + gap), Y, W, H, 'k0') + say(X + k * (W + gap) + W / 2, Y + 38, '1', '', on(0, 0))).join('') + [...Array(12)].map((_, k) => box(q(k), Y, W / 4, H, 'none cut', on(1)) + box(q(k), Y, W / 4, H, Math.floor(k / 3) % 2 ? 'k2' : 'k1', on(3)) + say(q(k) + W / 8, Y + 38, '¼', '', on(1, 2)) + say(q(k) + W / 8, Y + 38, Math.floor(k / 3) + 1, '', on(3))).join('') + say(230, 24, '3 cups', '', on(0, 0)) + say(230, 24, '12 quarters', '', on(1, 2)) + say(230, 24, '4 servings', '', on(3)), 'Three cups, each cut into quarters'); },
+    draw: () => { const W = 124, X = 28, Y = 40, H = 62, gap = 16, q = (k: number) => X + Math.floor(k / 4) * (W + gap) + (k % 4) * (W / 4), Z = 140;
+      const part = (x: number, a: number, b: number) => say(x, Z - 11, a) + line(`M${x - 8} ${Z - 6}h16`, 'thin2') + say(x, Z + 11, b), eq = (s: Html, from: number, to: number) => say(230, Z, s, 'big2', on(from, to));
+      return les(158, [0, 1, 2].map(k => box(X + k * (W + gap), Y, W, H, 'k0') + say(X + k * (W + gap) + W / 2, Y + 38, '1', '', on(0, 0))).join('') + [...Array(12)].map((_, k) => box(q(k), Y, W / 4, H, 'none cut', on(1)) + box(q(k), Y, W / 4, H, Math.floor(k / 3) % 2 ? 'k2' : 'k1', on(3)) + say(q(k) + W / 8, Y + 38, '¼', '', on(1, 2)) + say(q(k) + W / 8, Y + 38, Math.floor(k / 3) + 1, '', on(3))).join('') + say(230, 24, '3 cups', '', on(0, 0)) + say(230, 24, '12 quarters', '', on(1, 2)) + say(230, 24, '4 servings', '', on(3))
+        + eq('3 × 4 = 12', 1, 2) + eq('3 × 4 ÷ 3 = 4', 3, 4) + G(on(5, 5), say(212, Z, '3 ×', 'big2 end') + part(228, 4, 3) + say(244, Z, '= 4', 'big2 st')) + G(on(6), say(170, Z, '3 ÷', 'big2 end') + part(186, 3, 4) + say(202, Z, '= 3 ×', 'big2 st') + part(272, 4, 3) + say(288, Z, '= 4', 'big2 st')), 'Three cups, each cut into quarters'); },
     beats: [
-      { q: `You have 3 cups of rice. One serving is ${F(3, 4)} of a cup. First cut every cup into quarters. How many quarters are there?`, pick: ['4', '7', '12'], a: 2,
+      { q: `How many servings of ${F(3, 4)} cup can you make from 3 cups of rice? That is 3 ÷ ${F(3, 4)}. First cut every cup into quarters. How many quarters are there?`, pick: ['4', '7', '12'], a: 2,
         no: { 0: 'That is just one cup. You have 3 of them.', 1: 'That adds 3 and 4. Each of the 3 cups gives 4 quarters.' },
-        yes: '3 cups with 4 quarters each: 3 × 4 = 12 quarters.' },
+        yes: '3 cups with 4 quarters each make 3 × 4 = 12 quarters.' },
       { q: 'One serving is 3 quarters. How many servings can you make from 12 quarters?', pick: ['4', '9', '36'], a: 0,
         no: { 1: 'That takes away 3 just once. Keep making servings until it is all used.', 2: 'That multiplies. You are splitting 12 into groups of 3.' },
         yes: `12 ÷ 3 = 4 servings. So 3 ÷ ${F(3, 4)} = 4.` },
-      { q: 'You multiplied by 4, then divided by 3. Which one step does the same?', pick: [`× ${F(3, 4)}`, `× ${F(4, 3)}`], a: 1,
+      { q: 'You multiplied the 3 cups by 4, then divided by 3. Which single step does the same?', pick: [`× ${F(3, 4)}`, `× ${F(4, 3)}`], a: 1,
         no: { 0: 'That multiplies by 3 and divides by 4. It is the other way around.' },
         yes: `${F(4, 3)} is ${F(3, 4)} turned upside down. That is called its reciprocal.` },
     ],
-    end: `3 ÷ ${F(3, 4)} = 3 × ${F(4, 3)} = ${F(12, 3)} = 4`,
+    end: 'The × 4 cuts the cups into quarters. The ÷ 3 puts 3 quarters in each serving. The flipped fraction does both.',
   }),
   trisum: lesson({
     v: { x: 0, w: 0 },
@@ -249,8 +258,8 @@ export const LESSONS: Record<string, Lesson> = {
       return les(212, shape([[X, B], [R, B], [P, T]], 'k1') + corner(X, -1) + corner(R, 1) + line(grid, 'thin', on(2)) + line(`M${X} ${B}H${R}L${P} ${T}Z`, 'w1')
         + line(`M${P} ${T}V${B}`, 'w0 dash', on(4)) + arrow(P, 26, 60, on(4, 4)) + say((X + R) / 2, B + 27, '8', 't1', on(2, 5)) + say(X - 18, m + 6, '5', '', on(2, 5)) + say((X + R) / 2, B + 27, 'b', 'v t1', on(6)) + say(X - 18, m + 6, 'h', 'v', on(6)), 'A triangle in a box that is 8 wide and 5 tall'); },
     beats: [
-      { q: 'This triangle sits in a box. Turn the two empty corners inward. Do they cover it?', slide: [['x', 'Turn the corners', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
-        yes: 'They cover it exactly. So the triangle is as big as the two empty corners together.' },
+      { q: 'This triangle sits in a box. Turn the two leftover corners inward. Do they cover the triangle?', slide: [['x', 'Turn the corners', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
+        yes: 'They cover it exactly. So the triangle is as big as the two leftover corners together.' },
       { q: 'The box is 8 wide and 5 tall. What is the area of the triangle?', pick: ['20', '40', '13'], a: 0,
         no: { 1: 'That is the whole box. How much of it is the triangle?', 2: 'That adds the sides. Multiply them to get the area of the box first.' },
         yes: 'The box is 8 × 5 = 40. The triangle is half of it, and that is 20.' },
@@ -263,14 +272,15 @@ export const LESSONS: Record<string, Lesson> = {
   dist: lesson({
     v: {},
     draw: () => { const X = 104, h = 30, n = [0, 1, 2, 3], y = (k: number) => 34 + k * 36, x = '<tspan class="v">x</tspan>', foot = (x: number, s: Html, k: string, a = '') => say(x, 206, s, 'big2 ' + k, a);
-      const meals = (a: string, t: number) => G(a, say(X + 72, 22, 'pizza', 'sm') + n.map(k => box(X, y(k), 144, h, 'k1') + say(X + 72, y(k) + 21, x)).join('') + foot(X + 72, '4' + x, 't1', on(2))
-        + G(mv({ [t]: 'translateX(38px)' }), say(X + 178, 22, 'drink', 'sm') + n.map(k => box(X + 144, y(k), 68, h, 'k2') + say(X + 178, y(k) + 21, '3')).join('') + foot(X + 178, '?', 't2', on(2, 2)) + foot(X + 178, '12', 't2', on(3))) + say(X + 163, 206, '+', 'big2', on(2)));
-      return les(216, meals(on(0, 3), 2) + meals(on(6), 0)
+      const meals = (a: string, t: number, [b, c, sum1, sum2]: Html[]) => G(a, say(X + 72, 22, 'pizza', 'sm') + n.map(k => box(X, y(k), 144, h, 'k1') + say(X + 72, y(k) + 21, b)).join('') + foot(X + 72, sum1, 't1', on(2))
+        + G(mv({ [t]: 'translateX(38px)' }), say(X + 178, 22, 'drink', 'sm') + n.map(k => box(X + 144, y(k), 68, h, 'k2') + say(X + 178, y(k) + 21, c)).join('') + foot(X + 178, '?', 't2', on(2, 2)) + foot(X + 178, sum2, 't2', on(3))) + say(X + 163, 206, '+', 'big2', on(2)));
+      return les(216, meals(on(0, 3), 2, [x, '3', '4' + x, '12'])
+        + G(on(6), line(`M${X - 10} ${y(0)}h-8V${y(3) + h}h8`, 'w0') + say(X - 32, y(2) + 2, 'a', 'v')) + meals(on(6), 0, ['b', 'c', 'ab', 'ac'].map(s => `<tspan class="v">${s}</tspan>`))
         + G(on(4, 5), say(X + 50, 22, 'pizza', 'sm') + say(X + 122, 22, 'off', 'sm') + n.map(k => box(X, y(k), 100, h, 'k1') + box(X + 100, y(k), 44, h, 'gone') + say(X + 50, y(k) + 21, x + ' − 2') + say(X + 122, y(k) + 21, '2', 't2')).join('') + G(on(5), foot(X + 50, '4' + x, 't1') + foot(X + 86, '−', '') + foot(X + 122, '8', 't2'))), 'Four rows, one for each lunch'); },
     beats: [
       { q: `One lunch is a pizza for ${c1('<i>x</i>')} dollars and a drink for ${c2('$3')}. You buy 4 lunches. What do you pay for?`, pick: ['4 pizzas and 1 drink', '4 pizzas and 4 drinks', '1 pizza and 4 drinks'], a: 1,
         no: { 0: 'Every lunch comes with its own drink.', 2: 'Every lunch comes with its own pizza.' },
-        yes: `4(${V('x')} + 3) means 4 of everything inside the parentheses.` },
+        yes: `One lunch is ${c1(V('x'))} + ${c2('3')}, so 4 lunches are 4(${V('x')} + 3). That means 4 of everything inside the parentheses.` },
       { q: `The pizzas cost ${c1('4<i>x</i>')} together. How much do the drinks cost?`, pick: ['$3', '$7', '$12'], a: 2,
         no: { 0: 'That is one drink. You bought 4.', 1: 'That adds 4 and 3. You pay $3, four times.' },
         yes: `4 × 3 = 12. So 4(${V('x')} + 3) = ${c1('4<i>x</i>')} + ${c2('12')}.` },
@@ -297,7 +307,7 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 1: 'The 20 lost points cancel 20 of the won ones. They don’t add to them.', 2: 'This time you won more than you lost. Which kind is left over?' },
         yes: `35 − 20 = 15 are left over, and they are won points. So the answer is ${c1('15')}.` },
     ],
-    end: 'The number farther from 0 has more points, so some of them are left over.',
+    end: 'The points cancel in pairs, so only the difference is left. Here it is 35 − 20 = 15. It is positive, because 35 is farther from 0 than −20.',
   }),
   vcone: lesson({
     v: { n: 0, f: 0 },
@@ -310,7 +320,7 @@ export const LESSONS: Record<string, Lesson> = {
     beats: [
       { q: 'The cone is as wide and as tall as the can. Guess how many cones of water fill the can. Then tap the cone to find out.', tap: v => { v.n++; v.f = 1; }, ok: v => v.n === 3, goal: { n: 3 },
         yes: 'It takes 3. So the cone holds a third of what the can holds.' },
-      { q: 'Why so little? Halfway down, the cone is half as wide as the can. How much of the can’s circle does it cover there?', pick: [F(1, 2), F(1, 3), F(1, 4)], a: 2, start: { f: 0 },
+      { q: 'Why so little? Cut both halfway down. There the cone is half as wide as the can. How much of the can’s circle does it cover?', pick: [F(1, 2), F(1, 3), F(1, 4)], a: 2, start: { f: 0 },
         no: { 0: 'It is half as wide from left to right, and also from front to back. Look at it from above.', 1: 'A third is for the whole cone. Here, compare just the two circles.' },
         yes: 'It fits in one of the four squares, so it covers a quarter. The cone gets narrow in two directions, and that is why it holds so little.' },
       { q: `The can has radius ${c2('3')} and height ${c2('10')}. It holds π × 3² × 10 = 90π. How much does the cone hold?`, pick: ['30π', '45π', '270π'], a: 0,

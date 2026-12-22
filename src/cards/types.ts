@@ -137,7 +137,7 @@ export interface Lesson<V = Values> {
   beats: Beat<V>[];
   /** The card's rule, colored to match the picture. */
   rule?: Html;
-  /** One sentence under the rule. */
+  /** What is said under the rule. */
   end: Html;
 }
 

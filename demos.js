@@ -60,7 +60,7 @@ const DEMOS = {
   eprod: {
     start: { a: 2, b: 3 }, sliders: [['a', 'First exponent', 1, 6], ['b', 'Second exponent', 1, 6]],
     steps: v => [`What is <i>x</i><sup>${v.a}</sup> · <i>x</i><sup>${v.b}</sup>?`, `An exponent counts how many <i>x</i>’s are multiplied. Here are ${v.a}, and here are ${v.b}.`, 'It is all multiplying, so push them together.', `Now count: ${v.a} + ${v.b} = ${v.a + v.b}. That is why you add.`],
-    draw: v => `<div class="pows join"><span class="grp"><span>${pw(v.a)}</span><span class="in1">${tiles(v.a)}</span></span><span class="grp"><span>${pw(v.b)}</span><span class="in1">${tiles(v.b)}</span></span></div><div class="line in3">= ${pw(v.a + v.b, 'ok')}</div>`,
+    draw: v => `<div class="pows join"><span class="grp"><span>${pw(v.a)}</span><span class="in1 l">${tiles(v.a)}</span></span><span class="dot">·</span><span class="grp"><span>${pw(v.b)}</span><span class="in1 r">${tiles(v.b)}</span></span></div><div class="line in3">= ${pw(v.a + v.b, 'ok')}</div>`,
     tip: 'Change the exponents and count the tiles.',
   },
   equot: {

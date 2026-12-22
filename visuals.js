@@ -1,5 +1,7 @@
 // Pictures, card types and list labels.
 const T = (x, y, s) => `<text x="${x}" y="${y}">${s}</text>`;
+// A lowered number after a letter, where <sub> does not work.
+const LOW = n => `<tspan dy="4" font-size="12">${n}</tspan>`;
 const DOTS = (xs, r) => xs.map(([x, y, on]) => `<circle class="${on ? 'f' : ''}" cx="${x}" cy="${y}" r="${r}"/>`).join('');
 const BARS = (x, y, n, on) => [...Array(n)].map((_, k) => `<rect class="${k < on ? 's' : ''}" x="${x + k * 180 / n}" y="${y}" width="${180 / n}" height="28"/>`).join('');
 const TICKS = (x, y, r) => [...Array(12)].map((_, k) => { const c = Math.cos(k * Math.PI / 6), s = Math.sin(k * Math.PI / 6); return `<path d="M${(x + c * r).toFixed(1)} ${(y + s * r).toFixed(1)}L${(x + c * (r - 7)).toFixed(1)} ${(y + s * (r - 7)).toFixed(1)}"/>`; }).join('');
@@ -10,7 +12,7 @@ const FIG = {
   par: '<path d="M20 120H170L210 30H60Z"/><path class="p" d="M60 30V120"/>' + T(95, 140, 'b') + T(73, 82, 'h'),
   circ: '<circle cx="115" cy="75" r="62"/><path class="p" d="M115 75H177"/><circle cx="115" cy="75" r="2"/>' + T(146, 68, 'r'),
   right: '<path d="M40 120H200L40 20Z"/><path d="M40 106H54V120"/>' + T(26, 76, 'a') + T(118, 140, 'b') + T(134, 62, 'c'),
-  trap: '<path d="M20 120H210L160 30H70Z"/><path class="p" d="M70 30V120"/>' + T(115, 22, 'b₁') + T(115, 140, 'b₂') + T(83, 82, 'h'),
+  trap: '<path d="M20 120H210L160 30H70Z"/><path class="p" d="M70 30V120"/>' + T(115, 22, 'b' + LOW(1)) + T(115, 140, 'b' + LOW(2)) + T(83, 82, 'h'),
   line: '<path d="M15 110H215M115 110L165 25"/><path class="a" d="M137 110A22 22 0 0 0 126 91"/>' + T(80, 98, '110°') + T(160, 98, '70°'),
   vert: '<path d="M25 115L205 35M25 35L205 115"/>' + T(60, 80, '40°') + T(172, 80, '40°') + T(115, 52, '140°') + T(115, 112, '140°'),
   triang: '<path d="M20 125H210L125 20Z"/>' + T(52, 117, 'A') + T(180, 117, 'B') + T(125, 58, 'C'),
@@ -57,7 +59,7 @@ const FIG = {
   ymxb: AX + '<path stroke-width="3" d="M20 105L205 28"/><circle class="f" cx="45" cy="94.600" r="6"/>' + T(32, 90, 'b').replace('32', '30'),
   ykx: AX + '<path stroke-width="3" d="M45 120L195 25"/><circle class="f" cx="45" cy="120" r="6"/>',
   mid: '<path d="M30 120L200 30"/><circle cx="30" cy="120" r="5"/><circle cx="200" cy="30" r="5"/><circle class="f" cx="115" cy="75" r="7"/>',
-  distf: '<path stroke-width="3" d="M40 120L190 30"/><path class="p" d="M40 120H190V30"/>' + T(115, 140, '<tspan>x₂ − x₁</tspan>') + T(212, 80, 'Δy'),
+  distf: '<path stroke-width="3" d="M40 120L190 30"/><path class="p" d="M40 120H190V30"/>' + T(115, 140, `x${LOW(2)}<tspan dy="-4"> − x</tspan>${LOW(1)}`) + T(212, 80, 'Δy'),
   perp: '<path d="M30 118L200 34M82 18L142 138"/><path class="a" d="M125 71L132 85L118 92"/>',
   vertex: '<path stroke-width="3" d="M50 20Q115 220 180 20"/><path class="p" d="M115 12V140"/><circle class="f" cx="115" cy="120" r="7"/>',
   quad: '<path d="M15 88H215"/><path stroke-width="3" d="M50 20Q115 220 180 20"/><circle class="f" cx="80" cy="88" r="6"/><circle class="f" cx="150" cy="88" r="6"/>',
@@ -111,8 +113,8 @@ const SYM = {
   x11: '43×11 = 4<u>7</u>3', x5: '86×5 = 43×10', x9: '47×9 = 470−47', sq5: '65² = 42<u>25</u>', swap: '16% of 25 = 25% of 16', x25: '36×25 = 9×100', x99: '23×99 = 2,300−23', nbrs: '18×22 = 20²−2²', from1000: '1,000 − 368',
   fdiv: `${F('a', 'b')} × ${F('d', 'c')}`, fadd: `${F(1, 3)} + ${F(1, 4)}`, cross: '<i>ad</i> = <i>bc</i>', pchange: F('new − old', 'old'), pmult: '×1.2 or ×0.8', eighth: `${F(1, 8)} = 12.5%`, third: `${F(1, 3)} = 33⅓%`, fcomp: `${F(5, 8)} ? ${F(3, 5)}`,
   eprod: `${P('x', 'a')}·${P('x', 'b')} = ${P('x', 'a+b')}`, equot: `${F(P('x', 'a'), P('x', 'b'))} = ${P('x', 'a−b')}`, epow: `(${P('x', 'a')})<sup>b</sup> = ${P('x', 'ab')}`, ezero: `${P('x', 0)} = 1`, eneg: `${P('x', '−a')} = ${F(1, P('x', 'a'))}`, eprodpow: `(<i>xy</i>)<sup>a</sup> = ${P('x', 'a')}${P('y', 'a')}`, rootprod: '√50 = 5√2',
-  dist: '<i>a</i>(<i>b</i>+<i>c</i>)', drt: '<i>d</i> = <i>rt</i>', slope: F('rise', 'run'), ymxb: '<i>y</i> = <i>mx</i>+<i>b</i>', interest: '<i>I</i> = <i>Prt</i>', mid: F('<i>x</i>₁+<i>x</i>₂', 2), distf: '√(Δ<i>x</i>²+Δ<i>y</i>²)', dos: '<i>a</i>²−<i>b</i>²', psq: '(<i>a</i>+<i>b</i>)²', perp: `3 ⟂ −${F(1, 3)}`, quad: F('−<i>b</i>±√…', '2<i>a</i>'),
-  atri: `${F(1, 2)}<i>bh</i>`, apar: '<i>bh</i>', circ: '2π<i>r</i>', acirc: 'π<i>r</i>²', pyth: '<i>a</i>²+<i>b</i>²=<i>c</i>²', atrap: `${F(1, 2)}(<i>b</i>₁+<i>b</i>₂)<i>h</i>`, triples: '3-4-5', scale: '×<i>k</i> → ×<i>k</i>²',
+  dist: '<i>a</i>(<i>b</i>+<i>c</i>)', drt: '<i>d</i> = <i>rt</i>', slope: F('rise', 'run'), ymxb: '<i>y</i> = <i>mx</i>+<i>b</i>', interest: '<i>I</i> = <i>Prt</i>', mid: F('<i>x</i><sub>1</sub>+<i>x</i><sub>2</sub>', 2), distf: '√(Δ<i>x</i>²+Δ<i>y</i>²)', dos: '<i>a</i>²−<i>b</i>²', psq: '(<i>a</i>+<i>b</i>)²', perp: `3 ⟂ −${F(1, 3)}`, quad: F('−<i>b</i>±√…', '2<i>a</i>'),
+  atri: `${F(1, 2)}<i>bh</i>`, apar: '<i>bh</i>', circ: '2π<i>r</i>', acirc: 'π<i>r</i>²', pyth: '<i>a</i>²+<i>b</i>²=<i>c</i>²', atrap: `${F(1, 2)}(<i>b</i><sub>1</sub>+<i>b</i><sub>2</sub>)<i>h</i>`, triples: '3-4-5', scale: '×<i>k</i> → ×<i>k</i>²',
   suppl: '180°', vert: '<i>a</i> = <i>a</i>', trisum: '180°', extang: '<i>A</i> + <i>B</i>', parl: 'Z angles', polysum: '(<i>n</i>−2)180°', extpoly: '360° ÷ <i>n</i>',
   vprism: '<i>Bh</i>', sabox: '2<i>lw</i>+2<i>lh</i>+2<i>wh</i>', vcyl: 'π<i>r</i>²<i>h</i>', vcone: `${F(1, 3)}π<i>r</i>²<i>h</i>`, vpyr: `${F(1, 3)}<i>Bh</i>`, vsph: `${F(4, 3)}π<i>r</i>³`,
   mean: F('sum', 'count'), median: 'middle', prob: F('want', 'all'), comp: '1 − <i>P</i>', indep: '<i>P</i> × <i>P</i>',
@@ -123,10 +125,10 @@ const SYM = {
   eqfrac: `${F(2, 5)} = ${F(4, 10)}`, mixed: `2${F(3, 4)} = ${F(11, 4)}`, fsame: `${F(2, 7)}+${F(3, 7)}`, xwhole: `${F(3, 4)} of 20`, right90: '90° 180° 360°', kilo: 'kilo = 1,000', pounds: '16 oz = 1 lb',
   fmul: `${F('a', 'b')} × ${F('c', 'd')}`, fisdiv: `${F('a', 'b')} = <i>a</i>÷<i>b</i>`, pow10: '4.27 → 427', decmul: '0.3 × 0.04', xy: '(<i>x</i>, <i>y</i>)',
   abs: '|−7| = 7', unitrate: '$ ÷ how many', inverse: '<i>x</i>+9−9', subneg: '−(−) = +', addneg: '−9 + 4', ykx: '<i>y</i> = <i>kx</i>', ineq: '&lt; flips to &gt;', sci: `4.5 × ${X(10, 4)}`,
-  ptslope: '<i>y</i>−<i>y</i>₁ = <i>m</i>(<i>x</i>−<i>x</i>₁)', zprod: '<i>ab</i> = 0', sumprod: '(<i>x</i>+3)(<i>x</i>+4)', vertex: `−${F('<i>b</i>', '2<i>a</i>')}`, disc: '<i>b</i>²−4<i>ac</i>', aseq: '+<i>d</i> +<i>d</i>', gseq: '×<i>r</i> ×<i>r</i>', expgrow: `<i>a</i>(1+<i>r</i>)<sup>t</sup>`, ratexp: `${X(8, '2/3')} = 4`,
+  ptslope: '<i>y</i>−<i>y</i><sub>1</sub> = <i>m</i>(<i>x</i>−<i>x</i><sub>1</sub>)', zprod: '<i>ab</i> = 0', sumprod: '(<i>x</i>+3)(<i>x</i>+4)', vertex: `−${F('<i>b</i>', '2<i>a</i>')}`, disc: '<i>b</i>²−4<i>ac</i>', aseq: '+<i>d</i> +<i>d</i>', gseq: '×<i>r</i> ×<i>r</i>', expgrow: `<i>a</i>(1+<i>r</i>)<sup>t</sup>`, ratexp: `${X(8, '2/3')} = 4`,
   t45: '1 : 1 : √2', t30: '1 : √3 : 2', soh: 'SOH CAH TOA', inscr: '½ arc', sector: F('angle', '360°'), circeq: '(<i>x</i>−<i>h</i>)²+…', scale3: '×<i>k</i> → ×<i>k</i>³', triineq: '<i>a</i>+<i>b</i> &gt; <i>c</i>', cong: 'SSS SAS ASA', tangent: '90°', cond: '<i>P</i>(<i>A</i>|<i>B</i>)',
-  logdef: 'log₂ 8 = 3', logprod: 'log <i>M</i> + log <i>N</i>', logpow: '<i>p</i> · log <i>M</i>', chbase: F('log <i>x</i>', 'log <i>b</i>'), ipow: '<i>i</i>² = −1', remain: '<i>p</i>(<i>a</i>)', cubes: '<i>a</i>³ ± <i>b</i>³', asum: `${F('<i>n</i>', 2)}(first+last)`, gsum: F(`1−${P('r', 'n')}`, '1−<i>r</i>'), radian: '180° = π', sin2: 'sin²+cos² = 1', perm: F('<i>n</i>!', '(<i>n</i>−<i>r</i>)!'), comb: F('<i>n</i>!', '<i>r</i>!(<i>n</i>−<i>r</i>)!'),
-  exact: `sin 30° = ${F(1, 2)}`, lsin: `${F('<i>a</i>', 'sin <i>A</i>')} = ${F('<i>b</i>', 'sin <i>B</i>')}`, lcos: '<i>c</i>² = <i>a</i>²+<i>b</i>²−…', dblang: 'sin 2θ', angadd: 'sin(<i>A</i>+<i>B</i>)', infgeo: F('<i>a</i>₁', '1−<i>r</i>'), binom: '1 4 6 4 1', dot: '<b>a</b> · <b>b</b>',
+  logdef: 'log<sub>2</sub> 8 = 3', logprod: 'log <i>M</i> + log <i>N</i>', logpow: '<i>p</i> · log <i>M</i>', chbase: F('log <i>x</i>', 'log <i>b</i>'), ipow: '<i>i</i>² = −1', remain: '<i>p</i>(<i>a</i>)', cubes: '<i>a</i>³ ± <i>b</i>³', asum: `${F('<i>n</i>', 2)}(first+last)`, gsum: F(`1−${P('r', 'n')}`, '1−<i>r</i>'), radian: '180° = π', sin2: 'sin²+cos² = 1', perm: F('<i>n</i>!', '(<i>n</i>−<i>r</i>)!'), comb: F('<i>n</i>!', '<i>r</i>!(<i>n</i>−<i>r</i>)!'),
+  exact: `sin 30° = ${F(1, 2)}`, lsin: `${F('<i>a</i>', 'sin <i>A</i>')} = ${F('<i>b</i>', 'sin <i>B</i>')}`, lcos: '<i>c</i>² = <i>a</i>²+<i>b</i>²−…', dblang: 'sin 2θ', angadd: 'sin(<i>A</i>+<i>B</i>)', infgeo: F('<i>a</i><sub>1</sub>', '1−<i>r</i>'), binom: '1 4 6 4 1', dot: '<b>a</b> · <b>b</b>',
   dpow: P('nx', 'n−1'), dprod: '<i>f</i>′<i>g</i> + <i>fg</i>′', dquot: F('<i>f</i>′<i>g</i> − <i>fg</i>′', '<i>g</i>²'), chain: '<i>f</i>′(<i>g</i>) · <i>g</i>′', dtrig: 'sin → cos', intpow: `∫ ${P('x', 'n')} d<i>x</i>`,
 };
 for (const k in KIND) for (const id of KIND[k].split(' ')) RULES.find(r => r.id === id).kind = k;

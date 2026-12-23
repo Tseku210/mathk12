@@ -2,10 +2,8 @@ import { box, dot, each, line, polar, px, range, say, shape } from '../draw';
 import type { Point } from '../draw';
 import { pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, Html, Make, Stop } from '../types';
-import { digits, one } from './parts';
-
-/** Someone's work: its lines, the index of the wrong one, and what went wrong. */
-export type Work = [lines: Html[], a: number, why: Html];
+import { WHICH, aNumber, digits, drawing, list, one } from './parts';
+import type { Work } from './parts';
 
 const sum = (ns: number[]) => ns.reduce((s, n) => s + n, 0);
 /** The n numbers that are said after `from` when counting. */
@@ -13,12 +11,8 @@ const after = (from: number, n: number) => range(n).map(k => from + k + 1).join(
 const are = (n: number) => n === 1 ? '1 is' : `${n} are`;
 /** "1 dime", "2 dimes". */
 const things = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
-/** "2 + 8, 5 + 5 and 9 + 1" */
-export const list = (xs: (string | number)[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : `${xs[0]}`;
 const isOdd = (n: number) => n % 2 === 1, parity = (n: number) => isOdd(n) ? 'odd' : 'even';
 
-/** A figure that figures.ts does not have. */
-export const drawing = (h: number, words: string, inside: Html) => `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}">${inside}</svg>`;
 /** n blocks in rows of 5, u wide. empty: the class of the boxes that are left in the frame of 10. */
 const tenFrame = (n: number, x: number, u: number, full = 'k1', empty = '') => each(10, i => i < n || empty ? box(x + u * (i % 5), 8 + u * Math.floor(i / 5), u, u, i < n ? full : empty) : '');
 
@@ -63,7 +57,6 @@ const TEN_STORIES = [
 
 const teenSlips = (k: number): [number, string][] => slips(10 + k, [[1 + k, `That is 1 + ${k}. But this is 10, and not 1.`], [100 + k, `That is more than 100. Put the ${k} on top of the 0.`], [k, `That is only the ${k}. Put the ten with it.`], [11 + k, 'That is one too many. Do not count the 10. The next number is 11.']]);
 const teenSteps = (k: number, say: Html): Stop[] => [{ say, line: `<u>10 + ${k}</u>` }, { say: `Put the ${k} on top of the 0. It is ${10 + k}.`, line: `= <b>${10 + k}</b>` }];
-
 
 /** One more or one less than k. */
 const nextSteps = (k: number, up: boolean): Stop[] => [
@@ -341,8 +334,6 @@ const MEASURED: [q: string, right: string, wrong: [length: string, why: string, 
   ['How long is a baseball bat?', '30 inches', [['30 feet', '30 feet is as long as a bus.', 'long'], ['30 meters', '30 meters is as long as a big pool.', 'long']]],
 ];
 
-export const MISTAKE = 'Which line has the mistake?';
-
 export const GRADEK2: Record<string, Make[]> = {
   ten: [
     () => {
@@ -381,7 +372,7 @@ export const GRADEK2: Record<string, Make[]> = {
       const p = rnd(1, 5), q = rnd(1, 4), two = p + q;
       return {
         q: `${p} + ${q} + ? = 10`, a: 10 - two,
-        miss: slips(10 - two, [[10 - p, `${p} and ${10 - p} make 10. But there is a ${q} too.`], [10 - q, `${q} and ${10 - q} make 10. But there is a ${p} too.`], [10, '10 is all of them together.']]), tip: `First put ${p} and ${q} together.`,
+        miss: slips(10 - two, [[10 - p, `${p} and ${10 - p} make 10. But there is ${aNumber(q)} too.`], [10 - q, `${q} and ${10 - q} make 10. But there is ${aNumber(p)} too.`], [10, '10 is all of them together.']]), tip: `First put ${p} and ${q} together.`,
         how: `${p} and ${q} make ${two}. ${two} and ${10 - two} make 10.`,
         steps: [
           { say: `First put ${p} and ${q} together.`, line: `<u>${p} + ${q}</u> + ? = 10` },
@@ -607,10 +598,10 @@ export const GRADEK2: Record<string, Make[]> = {
       const { p, q, a } = littleAndBig(), first = pick([true, false]), [gap, there] = first ? [q, p] : [p, q], other = (x: Html) => first ? `${x} + ${there}` : `${there} + ${x}`;
       return {
         q: `${p} + ${q} = ${other('?')}`, a: gap,
-        miss: slips(gap, [[a, `That is ${p} + ${q}. But there is a ${there} on the other side too.`], [there, `The ${there} is there already. Which number is missing?`]]), tip: 'Both sides have the same two numbers.',
+        miss: slips(gap, [[a, `That is ${p} + ${q}. But there is ${aNumber(there)} on the other side too.`], [there, `The ${there} is there already. Which number is missing?`]]), tip: 'Both sides have the same two numbers.',
         how: `${p} + ${q} is the same as ${other(`${gap}`)}. The numbers only changed places.`,
         steps: [
-          { say: `Both sides have a ${there}.`, line: `${p} + ${q} = ${other('<u>?</u>')}` },
+          { say: `Both sides have ${aNumber(there)}.`, line: `${p} + ${q} = ${other('<u>?</u>')}` },
           { say: `The ${gap} is missing on this side. Put it there.`, line: `${p} + ${q} = ${other(`<b>${gap}</b>`)}` },
         ],
       };
@@ -672,7 +663,7 @@ export const GRADEK2: Record<string, Make[]> = {
         [[start, split, `= 9 + ${left}`, `= ${9 + left}`], 2, `${big} and ${need} make 10, not 9.`],
         [[start, split, `= 10 + ${left}`, `= ${a - 1}`], 3, `10 and ${left} more is ${a}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a: wrong, why, how: makeTenHow(v), steps: makeTen({ ...v, p: big, q: small }) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: makeTenHow(v), steps: makeTen({ ...v, p: big, q: small }) };
     },
     () => {
       const p = rnd(1, 9), r = 10 - p, m = pick(range(9).map(i => i + 1).filter(n => n !== p && n !== r)), at = rnd(0, 2), a = 10 + m;
@@ -747,7 +738,7 @@ export const GRADEK2: Record<string, Make[]> = {
         [[start, `= ${p} + ${p} + 1`, `= ${two - 1} + 1`, `= ${two}`], 2, `${p} + ${p} is ${two}, not ${two - 1}.`],
         [[start, `= ${p} + ${p} + 1`, `= ${two} + 1`, `= ${two - 1}`], 3, `Add the 1. Do not take it away. ${two} + 1 is ${two + 1}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: `${p} + ${p} = ${two}, and 1 more is ${two + 1}.`, steps: doubleSteps(p) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${p} + ${p} = ${two}, and 1 more is ${two + 1}.`, steps: doubleSteps(p) };
     },
     () => {
       const p = rnd(4, 9);
@@ -843,7 +834,7 @@ export const GRADEK2: Record<string, Make[]> = {
         [[start, split, `= ${10 * (t - up)} + ${o}`, `= ${k - 10 * up}`], 2, up > 0 ? `You add 10. ${10 * t} and 10 is ${to}.` : `You take 10 away. ${10 * t} − 10 is ${to}.`],
         [[start, split, `= ${to} + ${o}`, `= ${10 * o + t + up}`], 3, `The digits changed places. ${to} and ${o} is ${to + o}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: `Only the tens change. ${k} ${sign} 10 = ${k + 10 * up}.`, steps: tenMoreSteps(k, up) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `Only the tens change. ${k} ${sign} 10 = ${k + 10 * up}.`, steps: tenMoreSteps(k, up) };
     },
     () => {
       const k = rnd(12, 88), [up, ask] = pick(TEN_MORE);
@@ -890,7 +881,7 @@ export const GRADEK2: Record<string, Make[]> = {
         [[start, `${all + 1} = ${s} + ?`, `? = ${a + 1}`], 1, `${p} + ${q} is ${all}, not ${all + 1}.`],
         [[start, `${all} = ${s} + ?`, `? = ${a + 1}`], 2, `${s} + ${a + 1} is ${all + 1}. But both sides have to be ${all}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a: wrong, why, how: `The left side is ${all}. And ${s} + ${a} = ${all} too.`, steps: balanceSteps(v) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `The left side is ${all}. And ${s} + ${a} = ${all} too.`, steps: balanceSteps(v) };
     },
     () => {
       const v = balance(), { p, q, s, all, a } = v;
@@ -964,7 +955,7 @@ export const GRADEK2: Record<string, Make[]> = {
       const works: Work[] = [[[start, `= ${parity(p)} + ${parity(q)}`, `= ${parity(p + q + 1)}`], 2, `${leftOvers(p, q)} So it is ${parity(p + q)}.`]];
       if (!same(first, p)) works.push([[start, `= ${parity(first)} + ${parity(q)}`, `= ${parity(first + q)}`], 1, `Look at the last digit, not the first one. ${lastDigit(p)}`]);
       const [lines, a, why] = pick(works);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: `${p} is ${parity(p)}, and ${q} is ${parity(q)}. ${sameRule(p, q)}`, steps: oddSteps(p, q) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${p} is ${parity(p)}, and ${q} is ${parity(q)}. ${sameRule(p, q)}`, steps: oddSteps(p, q) };
     },
     () => {
       const p = rnd(6, 19), q = rnd(6, 19), alone = isOdd(p + q);
@@ -1040,7 +1031,7 @@ export const GRADEK2: Record<string, Make[]> = {
         [[start, split, `= ${k + 1} − 1`, `= ${k}`], 2, `${k} + 10 is ${k + 10}. You added only 1.`],
         [[start, split, `= ${k + 10} − 1`, `= ${k + 11}`], 3, `Take 1 away from ${k + 10}. That is ${k + 9}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: `${k} + 10 = ${k + 10}, and 1 less is ${k + 9}.`, steps: nineSteps(k) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${k} + 10 = ${k + 10}, and 1 less is ${k + 9}.`, steps: nineSteps(k) };
     },
   ],
   coins: [
@@ -1088,7 +1079,7 @@ export const GRADEK2: Record<string, Make[]> = {
         [show([...right.slice(0, -1), 10]), 1, 'A nickel is 5¢, not 10¢. A dime is 10¢.'],
         [show(right, a + 5), 3, `${a - 5} and 5 is ${a}. A nickel is only 5¢.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a: wrong, why, how: `Count: ${countCoins(purse)}. That is ${a}¢.`, steps: coinSteps(purse) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `Count: ${countCoins(purse)}. That is ${a}¢.`, steps: coinSteps(purse) };
     },
   ],
   clock: [

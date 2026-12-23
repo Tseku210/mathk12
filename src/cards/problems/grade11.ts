@@ -1,23 +1,14 @@
 import { arc, dot, each, line, polar, say } from '../draw';
 import { F, X, c, gcd, i, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, Html, Make, NumberProblem, Stop } from '../types';
-import { TRIPLES, fact, fr, one, sg } from './parts';
+import { TRIPLES, WHICH, fact, fr, one, sg, sift } from './parts';
+import type { Option } from './parts';
 
 const x = i('x'), y = i('y'), I = i('i'), k_ = i('k');
-const WHICH = 'Which line has the mistake?';
 
 type Miss = NonNullable<NumberProblem['miss']>;
 /** Someone's work: its lines, which one is wrong, what went wrong there, and the right solution, all of it and in short. */
 type Worked = [lines: Html[], a: number, why: Html, steps: Stop[], how?: Html];
-/** Something to pick or to leave: what it says, why it fits or does not, and the math that shows it. */
-type Option = [x: Html, why: Html, line: Html];
-
-/** 4 or 5 of these, and 1 to 3 of them fit. The solution goes through them one by one. */
-function sift(fit: Option[], not: Option[]): Pick<AllProblem, 'all' | 'steps'> {
-  const n = rnd(4, 5), k = rnd(1, Math.min(3, fit.length)), take = (from: Option[], many: number, fits: boolean) => shuffle(from).slice(0, many).map(([x, why, line]) => ({ x, why, line, fits }));
-  const picked = shuffle([...take(fit, k, true), ...take(not, n - k, false)]);
-  return { all: picked.map(({ x, why, fits }) => ({ x, fits, why })), steps: picked.map(({ why, line }) => ({ say: why, line })) };
-}
 
 const copies = (v: number, e: number) => Array<number>(e).fill(v).join(' × ');
 /** 5 × 4 × 3, and the 3 numbers in it. */

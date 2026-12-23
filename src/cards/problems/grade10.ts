@@ -1,32 +1,23 @@
 import { arc, box, dot, line, polar, px, range, say, shape } from '../draw';
 import type { Point } from '../draw';
-import { plane, pyramid } from '../figures';
+import { heard, letters, plane, pyramid } from '../figures';
 import { F, X, c, gcd, i, nb, neg, par, pick, rnd, shuffle, slips } from '../helpers';
-import type { AllProblem, ChoiceProblem, Html, Make, NumberProblem, Stop } from '../types';
-import { TRIPLES, fr, one, sg } from './parts';
+import type { ChoiceProblem, Html, Make, NumberProblem, Stop } from '../types';
+import { TRIPLES, WHICH, fr, one, point, sg, sift } from './parts';
+import type { Option } from './parts';
 
 const x = i('x'), y = i('y'), h = i('h');
-const WHICH = 'Which line has the mistake?';
 const T45 = nb('45-45-90'), T30 = nb('30-60-90');
 
 /** Someone's work: its lines, which one is wrong, and what went wrong there. */
 type Slip = [lines: Html[], at: number, why: Html];
 /** The same, with its own solution. */
 type Worked = [lines: Html[], at: number, why: Html, how: Html, steps: Stop[]];
-/** Something to pick or to leave: what it says, why it fits or does not, and the math that shows it. */
-type Option = [x: Html, why: Html, line: Html];
 
-/** 4 or 5 of these, and 1 to 3 of them fit. The solution goes through them one by one. */
-function sift(fit: Option[], not: Option[]): Pick<AllProblem, 'all' | 'steps'> {
-  const n = rnd(4, 5), k = rnd(1, Math.min(3, fit.length)), take = (from: Option[], many: number, fits: boolean) => shuffle(from).slice(0, many).map(([x, why, line]) => ({ x, why, line, fits }));
-  const picked = shuffle([...take(fit, k, true), ...take(not, n - k, false)]);
-  return { all: picked.map(({ x, why, fits }) => ({ x, fits, why })), steps: picked.map(({ why, line }) => ({ say: why, line })) };
-}
 /** Keeps what belongs together on one line, so that an answer that is too long breaks between its parts. */
 const tight = (s: Html) => s.replace(/\([^()]*\)/g, part => part.replaceAll(' ', '\u00a0')).replace(/([+−×]) /g, '$1\u00a0');
 /** A choice from the right answer and the wrong ones, each with what to say about it. */
 const choose = (right: Html, wrong: [x: Html, why: Html][]): Pick<ChoiceProblem, 'a' | 'choices' | 'no'> => ({ ...one(tight(right), wrong.map(([s]) => tight(s))), no: Object.fromEntries(wrong.map(([s, why]) => [tight(s), why])) });
-const point = (px: number | Html, py: number | Html) => `(${typeof px === 'number' ? neg(px) : px},\u00a0${typeof py === 'number' ? neg(py) : py})`;
 /** The first step of a second calculation clears the lines of the first one. */
 const anew = ([first, ...rest]: Stop[]): Stop[] => [{ ...first, clear: true }, ...rest];
 const nonzero = (from: number, to: number) => { let n: number; do n = rnd(from, to); while (!n); return n; };
@@ -36,8 +27,6 @@ const SIDES = TRIPLES.flatMap(([p, q, z]) => [1, 2, 3, 4, 5].map(k => [p * k, q 
 
 // ---- Figures. figures.ts has the others.
 
-const letters = (s: Html) => s.replace(/<i>(.*?)<\/i>/g, '<tspan class="v">$1</tspan>');
-const heard = (s: Html) => s === '?' ? 'unknown' : s.replace(/<[^>]+>/g, '');
 const mark = (px: number, py: number, s: Html, k = '') => say(px, py, letters(s), `${k} ${s === '?' ? 't2' : ''}`);
 /** words: what the figure is. parts: the name of each thing written on it. */
 const figure = (high: number, words: string, parts: Record<string, Html | undefined>, s: Html) =>

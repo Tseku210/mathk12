@@ -2,12 +2,10 @@ import { arc, bar, dot, each, grid, line, polar, px, say } from '../draw';
 import { inCorner, onLine, solidBox } from '../figures';
 import { F, c, gcd, i, pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, ChoiceProblem, Make, MistakeProblem, NumberProblem, Stop } from '../types';
-import { by4, digits, divQ, dsum, fr, mult, one } from './parts';
+import { WHICH, aNumber, by4, digits, divQ, drawing, dsum, fr, mult, one } from './parts';
+import type { Work } from './parts';
 
 const x = i('x'), y = i('y');
-
-/** Someone's work: its lines, the index of the wrong one, and what went wrong. */
-type Work = [lines: string[], a: number, why: string];
 
 /** As many different things as asked for. */
 const some = <T,>(n: number, make: () => T): T[] => { const all = new Set<T>(); while (all.size < n) all.add(make()); return [...all]; };
@@ -18,8 +16,6 @@ const mix = (): [fits: number, not: number] => { const fits = rnd(1, 3); return 
 const plural = (n: number, one: string, many = `${one}s`) => `${c(n)} ${n === 1 ? one : many}`;
 /** 1, 2, 3 and so on. */
 const upTo = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
-/** A figure that figures.ts does not have. */
-const drawing = (h: number, words: string, inside: string) => `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}">${inside}</svg>`;
 
 // ---- Divisible by
 
@@ -119,7 +115,7 @@ function whichAll(t: Test): AllProblem {
 }
 /** Someone tested x. lines: what comes after the question. */
 const wrongTest = (t: Test, x: number, [lines, a, why]: Work): MistakeProblem => ({
-  kind: 'mistake', q: 'Which line has the mistake?', lines: [`Is ${c(x)} divisible by ${t.n}?`, ...lines], a, why, how: `${t.says(x)} So ${goes(x, t.n)}.`, steps: t.steps(x),
+  kind: 'mistake', q: WHICH, lines: [`Is ${c(x)} divisible by ${t.n}?`, ...lines], a, why, how: `${t.says(x)} So ${goes(x, t.n)}.`, steps: t.steps(x),
 });
 const yes = (x: number, n: number) => `So ${c(x)} is divisible by ${n}.`, no = (x: number, n: number) => `So ${c(x)} is not divisible by ${n}.`;
 /** The test for 10, 5 or 2 with the sum of the digits, and that is the wrong test. */
@@ -249,7 +245,7 @@ function almostWrong(round: number, n: number): MistakeProblem {
     [[first, start, `${c(all)} + ${n} = ${c(all + n)}`, `The answer is ${c(all + n)}.`], 2, `${less} is less than ${round}. So ${n} is subtracted, not added.`],
     [[first, `${c(round * 10)} × ${n} = ${c(all * 10)}`, `${c(all * 10)} − ${n} = ${c(all * 10 - n)}`, `The answer is ${c(all * 10 - n)}.`], 1, `${less} is one less than ${round}. So start with ${round} × ${n}, and that is ${c(all)}.`],
   ]);
-  return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how, steps };
+  return { kind: 'mistake', q: WHICH, lines, a, why, how, steps };
 }
 
 const quarterHow = (n: number) => `${n} ÷ 4 = ${n / 4}, and ${n / 4} × 100 = ${c(25 * n)}.`;
@@ -263,7 +259,7 @@ const quarterSlips = (n: number): [number, string][] => [[100 * n, `That is 100 
 
 /** Bars of the same length, cut into equal parts. The blue parts come first, then the orange ones. */
 const strips = (...rows: [parts: number, blue: number, orange?: number][]) => drawing(58 * rows.length + 4,
-  rows.map(([n, blue, orange = 0], k) => `${rows.length > 1 ? `Bar ${k + 1}` : 'A bar'}: ${n} equal parts, ${blue ? `${blue} blue` : 'none filled'}${orange ? ` and ${orange} orange` : ''}.`).join(' '),
+  rows.map(([n, blue, orange = 0], k) => `${rows.length > 1 ? `Bar ${k + 1}` : 'A bar'}: ${n} equal parts, ${[blue && `${blue} blue`, orange && `${orange} orange`].filter(Boolean).join(' and ') || 'none filled'}.`).join(' '),
   rows.map(([n, blue, orange = 0], k) => bar(8 + 58 * k, n, blue + orange, { k: 'k2' }) + (blue ? bar(8 + 58 * k, blue, blue, { w: 280 * blue / n, k: 'k1 hi' }) : '')).join(''));
 /** The top of a fraction that is less than 1 and in lowest terms. */
 const topOf = (bottom: number) => find(() => rnd(1, bottom - 1), t => gcd(t, bottom) === 1);
@@ -466,7 +462,7 @@ function wrongUnit(u: Unit): MistakeProblem {
       [[down, `1 ${u.big} is ${low} ${u.small}s.`, `${k} × ${low} = ${c(k * low)}`, `So it is ${c(k * low)} ${u.small}s.`], 1, why],
       [[down, fact, `${c(u.per)} + ${k} = ${c(u.per + k)}`, `So it is ${c(u.per + k)} ${u.small}s.`], 2, `Each ${u.big} has ${c(u.per)} ${u.small}s, and there are ${k} of them. So multiply: ${k} × ${c(u.per)}.`],
     ]);
-  return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why: says, how: back ? `${c(n)} ÷ ${c(u.per)} = ${k}.` : `${k} × ${c(u.per)} = ${c(n)}.`, steps: (back ? toBigSteps : toSmallSteps)(u, k) };
+  return { kind: 'mistake', q: WHICH, lines, a, why: says, how: back ? `${c(n)} ÷ ${c(u.per)} = ${k}.` : `${k} × ${c(u.per)} = ${c(n)}.`, steps: (back ? toBigSteps : toSmallSteps)(u, k) };
 }
 
 // ---- Decimals and points
@@ -639,7 +635,7 @@ export const GRADE45: Record<string, Make[]> = {
       ] : [
         [[first, `${a} × ${b} = ${a * b}`, `Put the ${a * b} between the ${a} and the ${b}.`, `The answer is ${c(+`${a}${a * b}${b}`)}.`], 1, `Add the two digits. Do not multiply them: ${sum}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: elevenHow(a, b), steps: elevenSteps(a, b) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: elevenHow(a, b), steps: elevenSteps(a, b) };
     },
     () => {
       const a = rnd(2, 8), b = rnd(1, 9), n = 10 * a + b;
@@ -674,7 +670,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${n} ÷ 2 = ${h}`, `${h} × 5 = ${5 * h}`, `The answer is ${5 * h}.`], 2, `Half of the number goes with 10, not with 5: ${h} × 10 = ${5 * n}.`],
         [[first, `2 × ${n} = ${2 * n}`, `${2 * n} × 10 = ${c(20 * n)}`, `The answer is ${c(20 * n)}.`], 1, `5 is half of 10. So take half of ${n}, and that is ${h}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: fiveHow(n), steps: fiveSteps(n) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: fiveHow(n), steps: fiveSteps(n) };
     },
     () => {
       const n = rnd(24, 98), q = pick([`A bus ticket costs $5. How many dollars do ${n} tickets cost?`, `Each table has 5 chairs. How many chairs do ${n} tables have?`, `A runner runs 5 miles every day. How many miles is that in ${n} days?`, `There are 5 rolls in each bag. How many rolls are in ${n} bags?`]);
@@ -719,7 +715,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${n} ÷ 2 = ${2 * h}`, `${2 * h} × 100 = ${c(200 * h)}`, `The answer is ${c(200 * h)}.`], 1, `Half of 100 is 50. 25 is a quarter of 100, so divide by 4: ${n} ÷ 4 = ${h}.`],
         [[first, `${n} ÷ 4 = ${h}`, `${h} × 25 = ${25 * h}`, `The answer is ${25 * h}.`], 2, `The 25 has become a 100. So multiply by 100: ${right}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: quarterHow(n), steps: quarterSteps(n) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: quarterHow(n), steps: quarterSteps(n) };
     },
     () => {
       const n = 4 * rnd(3, 16);
@@ -757,7 +753,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `= ${F(a, D)} + ${F(e, D)}`, `= ${F(a + e, D)}`], 1, `Only the bottoms changed. The tops have to change too: ${one} is ${F(a * d, D)}, and ${two} is ${F(e * b, D)}.`],
         [[first, `= ${F(a * d, D)} + ${F(e * b, D)}`, `= ${F(n, 2 * D)}`], 2, `The bottoms were added too. The pieces stay the same size, so the bottom stays ${D}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: addAnswer(t).how, steps: addSteps(t) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: addAnswer(t).how, steps: addSteps(t) };
     },
     () => {
       const t = twoParts([[2, 3], [3, 4], [2, 5], [3, 5]]), ask = pick([
@@ -799,7 +795,7 @@ export const GRADE45: Record<string, Make[]> = {
         ...a * b === p * q ? [] : [[[ask, `${a} × ${b} = ${a * b} goes above ${one}.`, `${p} × ${q} = ${p * q} goes above ${two}.`, `So ${a * b > p * q ? one : two} is bigger.`], 1, `Multiply the top by the bottom of the other fraction. That is ${a} × ${q} = ${over1}.`] satisfies Work],
         ...S > B ? [[[ask, `The bottom ${S} is more than ${B}.`, `So ${small} is bigger.`], 2, `A bigger bottom means smaller pieces. Multiply upward: ${high} is above ${big}, and ${low} is above ${small}.`] satisfies Work] : [],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: crossHow(t), steps: crossSteps(t) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: crossHow(t), steps: crossSteps(t) };
     },
     () => {
       const t = closeTwo(), ask = pick([
@@ -838,7 +834,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${a} + ${b} = ${a + b}`, `${a + b} × ${h} = ${(a + b) * h}`, `The volume is ${(a + b) * h}.`], 1, `One layer has ${a} rows of ${b} cubes. So multiply: ${a} × ${b} = ${base}.`],
         [[first, `${a} × ${b} = ${base}`, `${base} + ${h} = ${base + h}`, `The volume is ${base + h}.`], 2, `There are ${h} layers, and each one holds ${base} cubes. So multiply: ${base} × ${h} = ${all}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: boxAnswer(a, b, h).how, steps: boxSteps(a, b, h) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: boxAnswer(a, b, h).how, steps: boxSteps(a, b, h) };
     },
     () => {
       const { ask, unit, size: [l, w, h] } = pick([
@@ -907,7 +903,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${q} × ${k} = ${Q}`, `The top stays ${p}.`, `The missing top is ${p}.`], 2, `When only the bottom changes, the fraction gets smaller. Multiply the top by ${k} too: ${p} × ${k} = ${P}.`],
       ]);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${q} × ${k} = ${Q}, so ${p} × ${k} = ${P}.`,
+        kind: 'mistake', q: WHICH, lines, a, why, how: `${q} × ${k} = ${Q}, so ${p} × ${k} = ${P}.`,
         steps: [{ say: `Look at the bottoms. ${q} times what is ${Q}?`, line: `${Q} ÷ ${q} = <b>${k}</b>` }, { say: `Multiply the top by ${k} too. The missing top is ${P}.`, line: `${p} × ${k} = <b>${P}</b>` }],
       };
     },
@@ -944,7 +940,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${w} × ${p} = ${w * p}`, `${w * p} + ${q} = ${w * p + q}`, `So it is ${F(w * p + q, q)}.`], 1, `Every whole has ${q} parts. So multiply ${w} by the bottom: ${w} × ${q} = ${w * q}.`],
         [[first, `${w} × ${q} = ${w * q}`, `${w * q} + ${p} = ${n}`, `So it is ${F(n, w * q)}.`], 3, `The pieces do not change their size. The bottom stays ${q}: ${F(n, q)}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${w} × ${q} = ${w * q}, and ${w * q} + ${p} = ${n}. So it is ${F(n, q)}.`, steps: [...mixedSteps(t), { say: `The bottom stays ${q}.`, line: `${first} = ${F(`<b>${n}</b>`, q)}` }] };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${w} × ${q} = ${w * q}, and ${w * q} + ${p} = ${n}. So it is ${F(n, q)}.`, steps: [...mixedSteps(t), { say: `The bottom stays ${q}.`, line: `${first} = ${F(`<b>${n}</b>`, q)}` }] };
     },
     () => {
       const { ask, bottoms, whole, part, thing } = pick([
@@ -980,7 +976,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `Tops: ${p} + ${s} = ${sum}`, `Bottoms: ${q} + ${q} = ${2 * q}`, `So it is ${F(sum, 2 * q)}.`], 2, bottom],
         [[first, `= ${F(`${p} × ${s}`, q)}`, `= ${F(p * s, q)}`], 1, `You have ${p} pieces and ${s} more. So add the tops: ${p} + ${s} = ${sum}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: sameAnswer(t).how, steps: sameSteps(t) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: sameAnswer(t).how, steps: sameSteps(t) };
     },
     () => {
       const { ask, bottoms } = pick([
@@ -1013,7 +1009,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${whole} ÷ ${q} = ${one}`, `The answer is ${one}.`], 2, `${one} is only ${F(1, q)} of ${whole}. Take ${p} of those: ${one} × ${p} = ${part}.`],
         ...whole % p ? [] : [[[first, `${whole} ÷ ${p} = ${whole / p}`, `${whole / p} × ${q} = ${whole / p * q}`, `The answer is ${whole / p * q}.`], 1, `The bottom tells how many equal parts there are. So divide by ${q}: ${whole} ÷ ${q} = ${one}.`] satisfies Work],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: partAnswer(t).how, steps: partSteps(t) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: partAnswer(t).how, steps: partSteps(t) };
     },
     () => {
       const t = partOf([3, 9]), { whole } = t, part = F(t.p, t.q), ask = pick([
@@ -1057,7 +1053,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${Name} is ${wrong}°.`, `${wrong}° − ${k}° = ${wrong - k}°`, `The other angle is ${wrong - k}°.`], 1, `${wrong}° is ${TURNS.find(([z]) => z === wrong)?.[1]}. ${Name} is ${size}°.`],
         [[first, `${Name} is ${size}°.`, `${size}° + ${k}° = ${size + k}°`, `The other angle is ${size + k}°.`], 2, `The two angles make ${size}° together. So take the ${k}° away: ${size}° − ${k}° = ${a}°.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: line, why, how, steps };
+      return { kind: 'mistake', q: WHICH, lines, a: line, why, how, steps };
     },
     () => {
       const { ask, size, k, part } = pick([
@@ -1143,7 +1139,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `= ${F(`${p} × ${s}`, `${q} × ${t}`)}`, `= ${F(p * s, q * t)}`], 1, `Each top was multiplied by the other bottom. Multiply top by top, ${p} × ${t}, and bottom by bottom, ${q} × ${s}.`],
         [[first, `Tops: ${p} × ${t} = ${top}`, `Bottoms: ${q} + ${s} = ${q + s}`, `So it is ${F(top, q + s)}.`], 2, `The bottoms are multiplied too: ${q} × ${s} = ${bottom}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: timesAnswer(z).how, steps: timesSteps(z) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: timesAnswer(z).how, steps: timesSteps(z) };
     },
     () => {
       const z = partOfPart(5), { one, two } = z, [first, ...rest] = timesSteps(z), ask = pick([
@@ -1194,7 +1190,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `Each person gets ${p} ÷ ${s} ${one}s.`, `That is ${F(s, p)} ${one}.`], 2, `The number that is divided goes on top. So ${p} ÷ ${s} is ${F(p, s)}.`],
         [[first, `Each person gets ${p} ÷ ${s} ${one}s.`, `That is ${F(1, s)} ${one}.`], 2, `${F(1, s)} is the share of 1 ${one}. There are ${p} ${one}s, so it is ${F(p, s)}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${p} ${one}s are shared by ${s} people: ${p} ÷ ${s} = ${F(p, s)}.`, steps: [{ say: `The ${p} ${one}s are shared. So ${p} is divided by ${s}.`, line: `<u>${p} ÷ ${s}</u>` }, { say: 'The number that is divided goes on top.', line: `= <b>${F(p, s)}</b>` }] };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${p} ${one}s are shared by ${s} people: ${p} ÷ ${s} = ${F(p, s)}.`, steps: [{ say: `The ${p} ${one}s are shared. So ${p} is divided by ${s}.`, line: `<u>${p} ÷ ${s}</u>` }, { say: 'The number that is divided goes on top.', line: `= <b>${F(p, s)}</b>` }] };
     },
     () => {
       const { p, s } = find(() => sharing(7), ({ p, s }) => p < s), [thing, one] = pick([['pizzas', 'a pizza'], ['sandwiches', 'a sandwich'], ['apple pies', 'a pie']]);
@@ -1235,7 +1231,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[sum, `${c(p)} has ${zeros(z + 1)}.`, `Move the point ${places(z + 1)} ${side}.`, `The answer is ${off}.`], 1, `Count only the zeros. ${zerosLine} So the answer is ${dec(right)}.`],
         ...times ? [[[sum, zerosLine, `Write ${zeros(z)} at the end.`, `The answer is ${x}${'0'.repeat(z)}.`], 2, `Zeros at the end of a decimal change nothing: ${x}${'0'.repeat(z)} is still ${x}. Move the point ${places(z)} right.`] satisfies Work] : [],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${zerosLine} So the point moves ${places(z)} ${side}: ${dec(right)}.`, steps: moveSteps(x, z, times) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${zerosLine} So the point moves ${places(z)} ${side}: ${dec(right)}.`, steps: moveSteps(x, z, times) };
     },
     () => {
       const [fits, not] = mix(), v = find(() => rnd(12, 98), n => n % 10 > 0) / 10, sums = new Map<string, number>();
@@ -1280,7 +1276,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[first, `${p} + ${q} = ${p + q}`, `There are ${all} decimal places.`, `The answer is ${dec(+((p + q) / 10 ** all).toFixed(6))}.`], 1, `The digits are multiplied, not added: ${p} × ${q} = ${d}.`],
         [[first, `${p} × ${q} = ${d}`, count, `Together that is ${all}, so the answer is ${by(all + 1)}.`], 3, `${by(all + 1)} has ${all + 1} decimal places. With ${all} it is ${dec(right)}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: pointHow(t), steps: pointSteps(t) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: pointHow(t), steps: pointSteps(t) };
     },
     () => {
       const t = shortDecimals(), { p, q, i1, i2, all, A, B, digits: d, right } = t;
@@ -1290,7 +1286,7 @@ export const GRADE45: Record<string, Make[]> = {
         steps: [
           { say: `Leave out the points first. ${p} times what is ${d}?`, line: `${d} ÷ ${p} = <b>${q}</b>` },
           { say: `Now count the decimal places. ${right} has ${all}, and ${A} has ${i1}. The other ${i2 > 1 ? 'ones are' : 'one is'} in the missing number.`, line: `${all} − ${i1} = <b>${i2}</b>` },
-          { say: `So the missing number is a ${q} with ${plural(i2, 'decimal place')}.`, line: `${A} × <b>${B}</b> = ${right}` },
+          { say: `So the missing number is ${aNumber(q)} with ${plural(i2, 'decimal place')}.`, line: `${A} × <b>${B}</b> = ${right}` },
         ],
       };
     },
@@ -1329,7 +1325,7 @@ export const GRADE45: Record<string, Make[]> = {
         [[`Start at (0, 0). Go ${p} right and ${q} up.`, `Across is ${x}: ${p}.`, `Up is ${y}: ${q}.`, `The point is ${back}.`], 3, `Across comes first: ${x}, then ${y}. So the point is ${right}.`],
         [[`Start at (0, 0). Go ${p} right and ${q} up.`, `Across is ${y}: ${p}.`, `Up is ${x}: ${q}.`, `The point is ${back}.`], 1, `Across is ${x}, and up is ${y}. The point is ${right}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `Go ${p} right, then ${q} up. That is ${right}.`, steps: walkTo(p, q) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `Go ${p} right, then ${q} up. That is ${right}.`, steps: walkTo(p, q) };
     },
     () => {
       const n = rnd(1, 9), across = pick([true, false]), name = across ? x : y, other = () => find(() => rnd(0, 9), z => z !== n), [fits, not] = mix();

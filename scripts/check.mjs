@@ -39,6 +39,7 @@ function checkText(where, all, sample) {
     if (/NaN|undefined|Infinity|\[object/.test(text)) add(faults, where, 'says NaN or undefined', text);
     if (/[1-9]\d*\.\d{8,}|\d\.\d{12,}/.test(text.replace(/<svg.*?<\/svg>/gs, '').replace(/\w+="[^"]*"/g, ''))) add(faults, where, 'has a number that is not rounded', text);
     if (/—/.test(text)) add(faults, where, 'has a long dash', text);
+    if (/\ba (8\d*|11|18)(?![\d,.]*\d)|\ban (?!8|11\b|18\b)\d/i.test(plain(text))) add(faults, where, 'says a for an, or an for a', text);
     if (/(^|[^\d.])-\d/.test(text.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]*>/g, ''))) add(faults, where, 'has a hyphen for a minus sign (use neg)', text);
     if (/\+ −\d|− −\d/.test(plain(text))) add(faults, where, 'has two signs in a row (use par)', text);
     const wrong = falseSum(text); if (wrong) add(faults, where, 'has a sum that is not true', `${wrong}   in   ${text}`);

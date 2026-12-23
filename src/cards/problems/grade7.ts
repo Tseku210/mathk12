@@ -1,9 +1,9 @@
 import { arc, box, each, line, polar, px, say } from '../draw';
-import { bars, circle, crossing, inCorner, onLine, plane, twoTriangles } from '../figures';
+import { bars, circle, crossing, inCorner, letters, onLine, plane, twoTriangles } from '../figures';
 import type { Size } from '../figures';
 import { F, X, c, gcd, i, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, Html, Make, MistakeProblem, NumberProblem, Stop } from '../types';
-import { fr, one } from './parts';
+import { WHICH, aNumber, fr, list, one } from './parts';
 
 const x = i('x'), y = i('y'), k = i('k'), LESS = '&lt;', MORE = '&gt;';
 
@@ -286,10 +286,9 @@ const pairMistake = (whole: Whole, start: (a: number) => Html): MistakeProblem =
   const { lines, a: at, why }: Wrong = slip
     ? { lines: [start(a), `Together they make ${whole}°.`, `${whole} − ${a} = ${off}`, `The other one is ${off}°.`], a: 2, why: `Check it: ${a} + ${off} is ${whole + 10}, not ${whole}. ${whole} − ${a} is ${whole - a}.` }
     : { lines: [start(a), `Together they make ${other}°.`, `${other} − ${a} = ${other - a}`, `The other one is ${other - a}°.`], a: 1, why: `${other}° is ${other === 360 ? 'a full turn' : other === 90 ? 'a square corner' : 'a straight line'}. Here ${PAIR[whole].whole}.` };
-  return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: at, why, how: `${whole} − ${a} = ${whole - a}.`, steps: restSteps(whole, a) };
+  return { kind: 'mistake', q: WHICH, lines, a: at, why, how: `${whole} − ${a} = ${whole - a}.`, steps: restSteps(whole, a) };
 };
 
-const letters = (s: Html) => s.replace(/<i>(.*?)<\/i>/g, '<tspan class="v">$1</tspan>');
 /** Three lines through one point, so six angles. The first angle starts at `turn`, and the names go around from there. */
 function threeLines(sizes: number[], names: (Html | undefined)[], turn: number): Html {
   const all = [...sizes, ...sizes], starts = all.map((_, j) => all.slice(0, j).reduce((a, b) => a + b, turn)), heard = (s?: Html) => s === undefined ? 'no label' : s === '?' ? 'unknown' : s.replace(/<[^>]+>/g, '');
@@ -328,7 +327,6 @@ const DIE: [name: string, on: number[]][] = [
 const CARDS20: [name: string, on: number[]][] = [
   ['less than 5', [1, 2, 3, 4]], ['less than 6', [1, 2, 3, 4, 5]], ['more than 15', [16, 17, 18, 19, 20]], ['more than 17', [18, 19, 20]], ['a multiple of 5', [5, 10, 15, 20]], ['a multiple of 4', [4, 8, 12, 16, 20]], ['a multiple of 3', [3, 6, 9, 12, 15, 18]], ['a multiple of 6', [6, 12, 18]], ['a multiple of 10', [10, 20]],
 ];
-const listed = (xs: number[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}` : `${xs[0]}`;
 
 /** Something that happens or does not. no: how a sentence about the opposite goes on after "The chance". */
 const OPPOSITES = [
@@ -366,7 +364,6 @@ const TWICE: Tried[] = [
 
 /** Something with equal chances. Only one thing of `all` is wanted. */
 interface Event { act: string; get: string; all: number; of: string }
-const aNumber = (n: number) => `${n === 8 ? 'an' : 'a'} ${n}`;
 const coin = (): Event => ({ act: 'flip a coin', get: pick(['heads', 'tails']), all: 2, of: 'A coin has 2 sides' });
 const die = (): Event => ({ act: 'roll a die', get: aNumber(rnd(1, 6)), all: 6, of: 'A die has 6 numbers' });
 const wheel = (): Event => { const all = pick([3, 4, 5, 8]), color = pick(['red', 'blue', 'green']); return { act: `spin a wheel with ${all} equal parts, one of them ${color}`, get: color, all, of: `The wheel has ${all} equal parts` }; };
@@ -480,7 +477,7 @@ export const GRADE7: Record<string, Make[]> = {
       if (pick([true, false, false])) {
         const a = rnd(2, 6), b = rnd(2, 6), d = rnd(2, 9), z = -a * b - d;
         return {
-          kind: 'mistake', q: 'Which line has the mistake?', lines: [`(−${a}) × ${b} + (−${d})`, `= −${a * b} + (−${d})`, `= ${-z}`], a: 2,
+          kind: 'mistake', q: WHICH, lines: [`(−${a}) × ${b} + (−${d})`, `= −${a * b} + (−${d})`, `= ${-z}`], a: 2,
           why: `“Same signs give a positive” is only for × and ÷. Adding −${d} to −${a * b} goes further down: ${neg(z)}.`, how: `(−${a}) × ${b} = −${a * b}, and −${a * b} + (−${d}) = ${neg(z)}.`,
           steps: [
             { say: '× comes before +. The signs are different, so it is negative.', line: `<u>(−${a}) × ${b}</u> + (−${d})` },
@@ -491,7 +488,7 @@ export const GRADE7: Record<string, Make[]> = {
       }
       const p = rnd(2, 4), q = rnd(2, 5), r = rnd(2, 4), d = pick([2, 3, 4].filter(n => p * q * r % n === 0)), right = [-p * q, p * q * r, -p * q * r / d], at = rnd(1, 3), shown = right.map((n, j) => j + 1 < at ? n : -n);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines: [`(−${p}) × ${q} × (−${r}) ÷ (−${d})`, `= ${par(shown[0])} × (−${r}) ÷ (−${d})`, `= ${par(shown[1])} ÷ (−${d})`, `= ${neg(shown[2])}`], a: at,
+        kind: 'mistake', q: WHICH, lines: [`(−${p}) × ${q} × (−${r}) ÷ (−${d})`, `= ${par(shown[0])} × (−${r}) ÷ (−${d})`, `= ${par(shown[1])} ÷ (−${d})`, `= ${neg(shown[2])}`], a: at,
         why: [`(−${p}) × ${q} has different signs, so it is negative: ${neg(right[0])}.`, `${par(right[0])} × (−${r}) has the same signs, so it is positive: ${right[1]}.`, `${right[1]} ÷ (−${d}) has different signs, so it is negative: ${neg(right[2])}.`][at - 1],
         how: `(−${p}) × ${q} = ${neg(right[0])}, then ${par(right[0])} × (−${r}) = ${right[1]}, and ${right[1]} ÷ (−${d}) = ${neg(right[2])}.`,
         steps: [
@@ -561,7 +558,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, `${n} × ${n} = ${c(n * n)}`, `${c(n * n)} ÷ 2 = ${c(n * n / 2)}`, `The sum is ${c(n * n / 2)}.`], a: 1, why: use },
         { lines: [start, `${n} × ${n - 1} = ${c(n * (n - 1))}`, `${c(n * (n - 1))} ÷ 2 = ${c(n * (n - 1) / 2)}`, `The sum is ${c(n * (n - 1) / 2)}.`], a: 1, why: use },
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: sumHow(n), steps: sumSteps(n) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: sumHow(n), steps: sumSteps(n) };
     },
   ],
   sumodd: [
@@ -616,7 +613,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, `The last number is ${last}, so there are ${last} numbers.`, `${last} × ${last} = ${last * last}`], a: 1, why: `The even numbers are not in the sum. Up to ${2 * n}, half of the numbers are odd. That is ${n} numbers.` },
         { lines: [start, `There are ${n} numbers.`, `${n} × 2 = ${2 * n}`, `The sum is ${2 * n}.`], a: 2, why: `${n} odd numbers make a square with ${n} on each side. So it is ${n} × ${n} = ${n * n}.` },
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `There are ${n} odd numbers, and ${n} × ${n} = ${n * n}.`, steps: [oddCount(n), oddSquare(n)] };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `There are ${n} odd numbers, and ${n} × ${n} = ${n * n}.`, steps: [oddCount(n), oddSquare(n)] };
     },
   ],
   cross: [
@@ -647,7 +644,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, `${b} × ${x} = ${a} × ${d}`, `${b} × ${x} = ${top}`, `${x} = ${top} − ${b}`, `${x} = ${top - b}`], a: 3, why: `${b} × ${x} means ${b} times ${x}. To undo ×, divide: ${top} ÷ ${b} = ${all[2]}.` },
         { lines: [start, bigger > 0 ? `${d} is ${bigger} more than ${b}.` : `${d} is ${-bigger} less than ${b}.`, `So ${x} is ${Math.abs(bigger)} ${bigger > 0 ? 'more' : 'less'} than ${a}.`, `${x} = ${a + bigger}`], a: 2, why: 'Adding the same number to the top and the bottom changes the fraction. Multiply across the X.' },
       ].filter(w => a + bigger > 0 || w.a !== 2));
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: at, why, how: crossHow(all, 2), steps: crossSteps(all, 2) };
+      return { kind: 'mistake', q: WHICH, lines, a: at, why, how: crossHow(all, 2), steps: crossSteps(all, 2) };
     },
     () => {
       const [p, q] = pick([[2, 3], [3, 4], [3, 5], [2, 5], [4, 5], [5, 6]]), by = rnd(2, 3), a = p * by, b = q * by;
@@ -693,7 +690,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, diff, `${d} ÷ ${old} = ${part}`, `${part} = ${round(part * 10)}%`], a: 3, why: `Multiply by 100% to get a percent, not by 10%. ${part} × 100% = ${percent}%.` },
       ], byNew = d / now;
       if (Number.isInteger(byNew * 100)) wrong.push({ lines: [start, diff, `${d} ÷ ${now} = ${byNew}`, `The ${kind} is ${byNew * 100}%.`], a: 2, why: `Divide by the old price, where it started. ${d} ÷ ${old} = ${part}, so it is ${percent}%.` });
-      return { kind: 'mistake', q: 'Which line has the mistake?', ...pick(wrong), how: changeHow(old, now), steps: changeSteps(old, now, 'price') };
+      return { kind: 'mistake', q: WHICH, ...pick(wrong), how: changeHow(old, now), steps: changeSteps(old, now, 'price') };
     },
     () => {
       const p = pick([10, 20, 25, 50]), olds = [20, 30, 40, 50, 60, 80, 90, 120, 160, 200], fitting = olds.filter(n => n * p % 100 === 0);
@@ -764,7 +761,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, `${p}% = ${p / 100}`, `${old} × ${p / 100} = $${old * p / 100}`, `The new price is $${old * p / 100}.`], a: 3, why: `$${old * p / 100} is only the ${p}%. ${up ? 'Add it to' : 'Take it away from'} $${old}. The new price is $${now}.` },
       ]);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${all}% is ${all / 100}, and ${old} × ${all / 100} = $${now}.`,
+        kind: 'mistake', q: WHICH, lines, a, why, how: `${all}% is ${all / 100}, and ${old} × ${all / 100} = $${now}.`,
         steps: [...multiplierSteps(p, up), { say: `Multiply the old price by ${all / 100}.`, line: `${old} × ${all / 100} = <b>$${now}</b>` }],
       };
     },
@@ -876,7 +873,7 @@ export const GRADE7: Record<string, Make[]> = {
           { lines: [start, `The circumference is π × ${X(r, 2)}.`, `That is ${r * r}π.`], a: 1, why: `π × radius² is the area. The distance around is 2 × π × ${r} = ${2 * r}π.` },
           { lines: [start, `The circumference is 2 × π × ${r}.`, `That is ${r + 2}π.`], a: 2, why: `Multiply 2 and ${r}. Do not add them. 2 × ${r} = ${2 * r}, so it is ${2 * r}π.` },
         ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: circHow(r, across), steps: circSteps(r, across) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: circHow(r, across), steps: circSteps(r, across) };
     },
   ],
   acirc: [
@@ -931,7 +928,7 @@ export const GRADE7: Record<string, Make[]> = {
           { lines: [start, `The area is π × ${X(r, 2)}.`, `${X(r, 2)} = ${2 * r}`, `So the area is ${2 * r}π.`], a: 2, why: `${X(r, 2)} is ${r} × ${r}, not ${r} × 2. That is ${r * r}, so the area is ${r * r}π.` },
           { lines: [start, `The area is 2 × π × ${r}.`, `So the area is ${2 * r}π.`], a: 1, why: `2 × π × ${r} is the distance around. The area is π × ${X(r, 2)} = ${r * r}π.` },
         ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: acircHow(r, across), steps: acircSteps(r, across) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: acircHow(r, across), steps: acircSteps(r, across) };
     },
   ],
   scale: [
@@ -982,7 +979,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, `The area gets ${times} × 2 = ${2 * times} times as big.`, `${area} × ${2 * times} = ${area * 2 * times}`], a: 1, why: `Multiply by ${times} for the length and by ${times} for the width. That is ${times} × ${times} = ${more}, not ${times} × 2.` },
         { lines: [start, `${times} × ${times} = ${more}`, `${area} + ${more} = ${area + more}`], a: 2, why: `The new area is ${more} times as big. So multiply: ${area} × ${more} = ${area * more}.` },
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: scaleHow(area, times), steps: scaleSteps(area, times) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: scaleHow(area, times), steps: scaleSteps(area, times) };
     },
   ],
   suppl: [
@@ -1055,7 +1052,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, 'The angle across and this one make 180°.', `180 − ${a} = ${180 - a}`, `The angle across is ${180 - a}°.`], a: 1, why: `Neighbors make 180°. Angles across from each other are equal, so it is ${a}°.` },
         { lines: [start, `The angle across is ${a}° too.`, 'The angle next to it and this one make 90°.', `90 − ${a} = ${90 - a}`], a: 2, why: `Neighbors make a straight line, and that is 180°. 180 − ${a} = ${180 - a}.` },
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: at, why, how: `Angles across from each other are equal: ${a}°. Neighbors make 180°: 180 − ${a} = ${180 - a}.`, steps: acrossSteps(a) };
+      return { kind: 'mistake', q: WHICH, lines, a: at, why, how: `Angles across from each other are equal: ${a}°. Neighbors make 180°: 180 − ${a} = ${180 - a}.`, steps: acrossSteps(a) };
     },
   ],
   prob: [
@@ -1073,8 +1070,8 @@ export const GRADE7: Record<string, Make[]> = {
       return {
         q: cards ? `You pick one of 20 cards, numbered 1 to 20, without looking. What is the chance that the number is ${name}?` : `You roll a die. What is the chance that you get ${name}?`, ...fr(n, all),
         miss: slips(n / all, [[n, `That is how many numbers fit. Put it over all ${all}.`], [n / (all - n), `The bottom counts all ${all} numbers, also the ones that fit.`], [1 / all, `That is the chance of one number. Count all the numbers that fit.`]]),
-        tip: `Which of the numbers from 1 to ${all} fit? Count them for the top.`, how: `${listed(on)} ${n > 1 ? 'fit' : 'fits'}. That is ${n} of ${all}: ${F(n, all)}${gcd(n, all) > 1 ? ` = ${fr(n, all).show}` : ''}.`,
-        steps: outOf(n, all, `${n > 1 ? `The numbers that fit are ${listed(on)}` : `Only ${on[0]} fits`}. That is ${n} of the ${all} numbers.`),
+        tip: `Which of the numbers from 1 to ${all} fit? Count them for the top.`, how: `${list(on)} ${n > 1 ? 'fit' : 'fits'}. That is ${n} of ${all}: ${F(n, all)}${gcd(n, all) > 1 ? ` = ${fr(n, all).show}` : ''}.`,
+        steps: outOf(n, all, `${n > 1 ? `The numbers that fit are ${list(on)}` : `Only ${on[0]} fits`}. That is ${n} of the ${all} numbers.`),
       };
     },
     () => {
@@ -1091,7 +1088,7 @@ export const GRADE7: Record<string, Make[]> = {
     },
     () => {
       const n = pick([1, 2, 3, 4]), want = fr(n, 6).show;
-      const item = ([name, on]: [string, number[]]): Tried => ({ x: cap(name), fits: on.length === n, why: `${on.length > 1 ? `${listed(on)} fit, and that is` : `Only ${on[0]} fits, and that is`} ${on.length} of 6 numbers.`, steps: [{ say: `${cap(name)}: ${on.length > 1 ? `${listed(on)} fit` : `only ${on[0]} fits`}.`, line: on.length > 1 ? `${F(on.length, 6)} = <b>${fr(on.length, 6).show}</b>` : `<b>${F(1, 6)}</b>` }] });
+      const item = ([name, on]: [string, number[]]): Tried => ({ x: cap(name), fits: on.length === n, why: `${on.length > 1 ? `${list(on)} fit, and that is` : `Only ${on[0]} fits, and that is`} ${on.length} of 6 numbers.`, steps: [{ say: `${cap(name)}: ${on.length > 1 ? `${list(on)} fit` : `only ${on[0]} fits`}.`, line: on.length > 1 ? `${F(on.length, 6)} = <b>${fr(on.length, 6).show}</b>` : `<b>${F(1, 6)}</b>` }] });
       return tapAll(`You roll a die. Which of these have a chance of ${want}?`, `The die has 6 numbers. ${want} of them ${n > 1 ? 'are' : 'is'} ${n} ${n > 1 ? 'numbers' : 'number'}.`, mixed(() => item(pick(DIE.filter(([, on]) => on.length === n))), () => item(pick(DIE.filter(([, on]) => on.length !== n))), n === 4 ? 4 : rnd(4, 5)));
     },
     () => {
@@ -1101,7 +1098,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, 'There are 3 colors.', `The chance of red is ${F(1, 3)}.`], a: 2, why: `The colors do not have the same number of marbles. ${right}` },
         { lines: [start, `${r} + ${b} + ${g} = ${all}`, `The chance of red is ${F(all, r)}.`], a: 2, why: `A chance is never more than 1. The red ones go on top, and all of them go below: ${F(r, all)}.` },
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: right, steps: [{ say: 'Count all the marbles.', line: `${r} + ${b} + ${g} = <b>${all}</b>` }, ...outOf(r, all, `${r} of them are red.`)] };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: right, steps: [{ say: 'Count all the marbles.', line: `${r} + ${b} + ${g} = <b>${all}</b>` }, ...outOf(r, all, `${r} of them are red.`)] };
     },
   ],
   comp: [
@@ -1157,7 +1154,7 @@ export const GRADE7: Record<string, Make[]> = {
         ? { lines: [start, `${p}% = 0.${p}`, `1 − 0.${p} = ${round(1 - p / 10)}`, `The chance ${no} is ${round(1 - p / 10)}.`], a: 1, why: `${p}% is ${p} out of 100. That is ${d}, so the answer is 1 − ${d} = ${right}.` }
         : { lines: [start, `${both} make 100% together.`, `100% − ${p}% = ${110 - p}%`, `The chance ${no} is ${110 - p}%.`], a: 2, why: `Check it: ${p}% + ${110 - p}% is 110%, not 100%. 100% − ${p}% is ${100 - p}%.` };
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${both} make 100% together: 100% − ${p}% = ${100 - p}%.`,
+        kind: 'mistake', q: WHICH, lines, a, why, how: `${both} make 100% together: 100% − ${p}% = ${100 - p}%.`,
         steps: [{ say: 'One of the two has to happen. So they make 100% together. Take away the chance you know.', line: `100% − ${p}% = <b>${100 - p}%</b>` }, ...small ? [{ say: 'As a decimal, that is out of 1.', line: `${100 - p}% = <b>${right}</b>` }] : []],
       };
     },
@@ -1208,7 +1205,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, `Heads is ${half}, and a ${g} is ${F(g, 6)}.`, `${half} × ${F(g, 6)} = ${F(g, 12)}`, `The chance is ${F(g, 12)}.`], a: 1, why: `Only one of the 6 numbers is a ${g}. So the chance of a ${g} is ${sixth}.`, how: product, steps: two },
         { lines: [`Flip a coin ${n} times. You want ${side} every time.`, `Each flip is ${side} with a chance of ${half}.`, `${half} × ${n} = ${F(n, 2)}`], a: 2, why: `A chance is never more than 1. Multiply one ${half} for each flip: ${powers} = ${F(1, last)}.`, how: `${powers} = ${F(1, last)}.`, steps: [{ say: `A coin has 2 sides, and 1 of them is ${side}. That is the same every time.`, line: `${side}: <b>${half}</b>` }, { say: `There are ${n} flips. So multiply ${n} of them.`, line: `<u>${powers}</u>` }, { say: 'Multiply the tops, and multiply the bottoms.', line: `= <b>${F(1, last)}</b>` }] },
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how, steps };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how, steps };
     },
   ],
   subneg: [
@@ -1252,7 +1249,7 @@ export const GRADE7: Record<string, Make[]> = {
     () => {
       const [p, q, r] = find(() => [rnd(2, 9), rnd(2, 9), rnd(2, 6)], ([p, q]) => p !== q), v = q - p, at = rnd(1, 2), slip = pick([-p - q, -v]), start = `−${p} − (−${q}) − ${r}`;
       return {
-        kind: 'mistake', q: 'Which line has the mistake?',
+        kind: 'mistake', q: WHICH,
         lines: at === 1 ? [start, `= −${p} − ${q} − ${r}`, `= −${p + q} − ${r}`, `= −${p + q + r}`] : [start, `= −${p} + ${q} − ${r}`, `= ${neg(slip)} − ${r}`, `= ${neg(slip - r)}`], a: at,
         why: at === 1 ? `Taking away −${q} is the same as adding ${q}. So − (−${q}) turns into + ${q}.` : `Start at −${p} and go up ${q}. That makes ${neg(v)}, not ${neg(slip)}.`,
         how: `−${p} + ${q} − ${r} = ${neg(v)} − ${r} = ${neg(v - r)}.`,
@@ -1310,7 +1307,7 @@ export const GRADE7: Record<string, Make[]> = {
       const [p, q, r] = find(() => [rnd(4, 15), rnd(2, 9), rnd(2, 9)], ([p, q, r]) => p > q && p !== q + r), first = q - p, z = first + r, at = rnd(1, 2);
       const bad = at === 1 ? pick([-p - q, -first]) : pick([first - r, -z]), shown = at === 1 ? bad : first, last = at === 1 ? bad + r : bad, [a, b, right] = at === 1 ? [-p, q, first] : [first, r, z], big = Math.abs(a) > b ? a : b;
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines: [`−${p} + ${q} + ${r}`, `= ${neg(shown)} + ${r}`, `= ${neg(last)}`], a: at,
+        kind: 'mistake', q: WHICH, lines: [`−${p} + ${q} + ${r}`, `= ${neg(shown)} + ${r}`, `= ${neg(last)}`], a: at,
         why: `${neg(a)} + ${b} pulls in two directions, so subtract: ${Math.max(-a, b)} − ${Math.min(-a, b)} = ${Math.abs(right)}. ${neg(big)} is farther from 0, so it is ${neg(right)}.`, how: `−${p} + ${q} = ${neg(first)}, and ${neg(first)} + ${r} = ${neg(z)}.`,
         steps: [
           { say: `Go from left to right. −${p} and ${q} pull in different directions.`, line: `<u>−${p} + ${q}</u> + ${r}` },
@@ -1363,7 +1360,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [start, `${p} ÷ ${all} = ${1 / n}, so one ${each} costs $${(1 / n).toFixed(2)}.`, `${q} ${things} cost ${q} × $${(1 / n).toFixed(2)} = $${(q / n).toFixed(2)}.`], a: 1, why: `Divide the money by the ${things}: $${all} ÷ ${p} = $${n} for one ${each}.` },
       ]);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `One ${each} costs $${all} ÷ ${p} = $${n}. So ${q} ${things} cost ${q} × $${n} = $${n * q}.`,
+        kind: 'mistake', q: WHICH, lines, a, why, how: `One ${each} costs $${all} ÷ ${p} = $${n}. So ${q} ${things} cost ${q} × $${n} = $${n * q}.`,
         steps: [{ say: `Find the cost of one ${each}. It is the same for every ${each}.`, line: `$${all} ÷ ${p} = <b>$${n}</b>` }, { say: `Now there are ${q} ${things}. Multiply.`, line: `${q} × $${n} = <b>$${n * q}</b>` }],
       };
     },
@@ -1425,7 +1422,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [long, `${times(-n)} ${f} ${neg(-n * z)}`, than(s, z)], a: 1, why: `Here ${b} is subtracted from both sides, and that does not flip the sign. It is ${times(-n)} ${s} ${neg(-n * z)}.`, how: `Subtract ${b}, and the sign stays. Then divide by −${n}, and the sign flips: ${than(f, z)}.`, steps: longSteps },
         { lines: [long, minus, than(s, z)], a: 2, why: `The sign has to flip here. ${flips}`, how: `Subtract ${b}, and the sign stays. Then divide by −${n}, and the sign flips: ${than(f, z)}.`, steps: longSteps },
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: right, steps };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: right, steps };
     },
   ],
   compl: [
@@ -1499,7 +1496,7 @@ export const GRADE7: Record<string, Make[]> = {
         { lines: [...start, `${to} ÷ ${a} = ${n}, so the scale factor is ${n}.`, `The long side is ${b} + ${n} = ${b + n}.`], a: 3, why: `A scale factor multiplies. The long side is ${b} × ${n} = ${b * n}.` },
         ...to % b ? [] : [{ lines: [...start, `${to} ÷ ${b} = ${to / b}, so the scale factor is ${to / b}.`, `The long side is ${b} × ${to / b} = ${to}.`], a: 2, why: `${to} is a short side, so compare it with the other short side, ${a}. ${right}` }],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: at, why, how: right, steps: similarSteps(a, to, b) };
+      return { kind: 'mistake', q: WHICH, lines, a: at, why, how: right, steps: similarSteps(a, to, b) };
     },
   ],
 };

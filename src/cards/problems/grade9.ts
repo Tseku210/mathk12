@@ -1,32 +1,22 @@
 import { box, say } from '../draw';
-import { plane } from '../figures';
+import { letters, plane } from '../figures';
 import { F, X, c, i, nb, neg, par, pick, rnd, shuffle, slips } from '../helpers';
-import type { AllProblem, ChoiceProblem, Html, Make, Stop } from '../types';
-import { one, sg } from './parts';
+import type { ChoiceProblem, Html, Make, Stop } from '../types';
+import { WHICH, one, point, sg, sift } from './parts';
+import type { Option } from './parts';
 
 const x = i('x'), y = i('y'), a = i('a'), b = i('b'), C = i('c'), AC = i('ac');
-const WHICH = 'Which line has the mistake?';
 
 /** Someone's work: its lines, which one is wrong, and what went wrong there. */
 type Slip = [lines: Html[], at: number, why: Html];
 /** The same, with its own solution. */
 type Worked = [lines: Html[], at: number, why: Html, how: Html, steps: Stop[]];
-/** Something to pick or to leave: what it says, why it fits or does not, and the math that shows it. */
-type Option = [x: Html, why: Html, line: Html];
-
-/** 4 or 5 of these, and 1 to 3 of them fit. The solution goes through them one by one. */
-function sift(fit: Option[], not: Option[]): Pick<AllProblem, 'all' | 'steps'> {
-  const n = Math.min(rnd(4, 5), not.length + 1), k = rnd(1, Math.min(3, fit.length)), take = (from: Option[], many: number, fits: boolean) => shuffle(from).slice(0, many).map(([x, why, line]) => ({ x, why, line, fits }));
-  const picked = shuffle([...take(fit, k, true), ...take(not, n - k, false)]);
-  return { all: picked.map(({ x, why, fits }) => ({ x, fits, why })), steps: picked.map(({ why, line }) => ({ say: why, line })) };
-}
 
 /** Keeps what belongs together on one line, so that an answer that is too long breaks between its parts. */
 const tight = (s: Html) => s.replace(/\([^()]*\)/g, part => part.replaceAll(' ', '\u00a0')).replace(/([+−]) /g, '$1\u00a0').replaceAll(')(', ')<wbr>(');
 /** A choice from the right answer and the wrong ones, each with what to say about it. */
 const choose = (right: Html, wrong: [x: Html, why: Html][]): Pick<ChoiceProblem, 'a' | 'choices' | 'no'> => ({ ...one(tight(right), wrong.map(([s]) => tight(s))), no: Object.fromEntries(wrong.map(([s, why]) => [tight(s), why])) });
 const copies = (v: number | Html, many: number) => Array<number | Html>(many).fill(v).join(' × ');
-const point = (px: number | Html, py: number | Html) => `(${typeof px === 'number' ? neg(px) : px},\u00a0${typeof py === 'number' ? neg(py) : py})`;
 /** 1st, 2nd, 3rd, 11th. */
 const long = (n: number) => c(n).replace('-', '−');
 const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
@@ -100,7 +90,6 @@ const partSteps = (p: number, q: number): Stop[] => [
   { say: 'Then the corner.', line: `${c(p * p + 2 * p * q)} + ${q * q} = <b>${c((p + q) ** 2)}</b>` },
 ];
 
-const letters = (s: Html) => s.replace(/<i>(.*?)<\/i>/g, '<tspan class="v">$1</tspan>');
 /** A rectangle cut in four. Its top is x and `top` long, and its side is x and `side` long. areas: the big part, the strip on the right, the one at the bottom, the corner. */
 function fourParts(top: Html, side: Html, areas: [Html, Html, Html, Html], wide = 56) {
   const x0 = 84, y0 = 28, heard = (s: Html) => s === '?' ? 'unknown' : s.replace(/<[^>]+>/g, '') || 'not given';

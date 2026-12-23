@@ -3,32 +3,21 @@ import type { Point } from '../draw';
 import { angles, ball, cone, cylinder, parallels, plane, rectangle, rightTriangle, solidBox } from '../figures';
 import type { Size } from '../figures';
 import { F, X, c, gcd, i, neg, par, pick, rnd, shuffle, slips } from '../helpers';
-import type { AllProblem, Html, Make, NumberProblem, Stop } from '../types';
-import { TRIPLES, fr, isPrime, one, sg } from './parts';
+import type { Html, Make, NumberProblem, Stop } from '../types';
+import { TRIPLES, WHICH, fr, isPrime, list, one, point, sg, sift } from './parts';
+import type { Option } from './parts';
 
 const x = i('x'), y = i('y');
-const WHICH = 'Which line has the mistake?';
 
 type Miss = NonNullable<NumberProblem['miss']>;
 /** Someone's work: its lines, which one is wrong, and what went wrong there. */
 type Slip = [lines: Html[], a: number, why: Html];
 /** The same, with its own solution. */
 type Worked = [lines: Html[], a: number, why: Html, steps: Stop[]];
-/** Something to pick or to leave: what it says, why it fits or does not, and the math that shows it. */
-type Option = [x: Html, why: Html, line: Html];
 
-/** 4 or 5 of these, and 1 to 3 of them fit. The solution goes through them one by one. */
-function sift(fit: Option[], not: Option[]): Pick<AllProblem, 'all' | 'steps'> {
-  const n = rnd(4, 5), k = rnd(1, Math.min(3, fit.length)), take = (from: Option[], many: number, fits: boolean) => shuffle(from).slice(0, many).map(([x, why, line]) => ({ x, why, line, fits }));
-  const picked = shuffle([...take(fit, k, true), ...take(not, n - k, false)]);
-  return { all: picked.map(({ x, why, fits }) => ({ x, fits, why })), steps: picked.map(({ why, line }) => ({ say: why, line })) };
-}
-
-const list = (all: (Html | number)[]) => all.length < 2 ? `${all[0]}` : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
 /** x³, and x for x¹. */
 const pw = (v: Html | number, e: number) => e === 1 ? `${v}` : X(v, e);
 const copies = (v: number, e: number) => Array<number>(e).fill(v).join(' × ');
-const point = (px: number | Html, py: number | Html) => `(${typeof px === 'number' ? neg(px) : px},\u00a0${typeof py === 'number' ? neg(py) : py})`;
 const deg = (n: number): Size => [n, `${n}°`];
 
 // ---- Primes and factors

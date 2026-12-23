@@ -2,9 +2,10 @@ import { box, each } from '../draw';
 import { rectangle } from '../figures';
 import { F, c, pick, rnd, shuffle, slips } from '../helpers';
 import type { Html, Make, Stop } from '../types';
-import { MISTAKE, drawing, list, only, pickAll, sumOption } from './gradek2';
-import type { Option, Work } from './gradek2';
-import { digits, one } from './parts';
+import { only, pickAll, sumOption } from './gradek2';
+import type { Option } from './gradek2';
+import { WHICH, digits, drawing, list, one } from './parts';
+import type { Work } from './parts';
 
 const PLACES = ['Hundreds', 'Tens', 'Ones'];
 /** What each digit of a number below 1,000 is taken from. A 0 at the end needs nothing, and then the tens are last. */
@@ -176,7 +177,7 @@ export const GRADE3: Record<string, Make[]> = {
       const n = 100 * rnd(1, 8) + 10 * rnd(1, 8) + rnd(1, 8), ds = digits(n), right = ds.map((d, k) => tops(n)[k] - d), k = rnd(0, 2), slip = pick([0, 0, 1]);
       const top = tops(n).map((t, at) => at === k && !slip ? 19 - t : t), shown = ds.map((d, at) => `${PLACES[at].toLowerCase()}: ${top[at]} − ${d} = ${at === k && slip ? right[k] + 1 : top[at] - d}`);
       const why = slip ? `${top[k]} − ${ds[k]} is ${right[k]}, not ${right[k] + 1}.` : k === 2 ? `The ones come from 10. 10 − ${ds[2]} is ${right[2]}.` : `The ${PLACES[k].toLowerCase()} come from 9. Only the last digit comes from 10.`;
-      return { kind: 'mistake', q: MISTAKE, lines: [`1,000 − ${n}`, ...shown], a: k + 1, why, how: fromHow(n), steps: fromSteps(n) };
+      return { kind: 'mistake', q: WHICH, lines: [`1,000 − ${n}`, ...shown], a: k + 1, why, how: fromHow(n), steps: fromSteps(n) };
     },
   ],
   x01: [
@@ -213,14 +214,14 @@ export const GRADE3: Record<string, Make[]> = {
           [[`${k} × 0 + ${m}`, `= ${k} + ${m}`, `= ${k + m}`], 1, `${k} × 0 is 0 groups of ${k}. That is 0, not ${k}.`],
           [[`${k} × 0 + ${m}`, `= 0 + ${m}`, '= 0'], 2, `0 + ${m} is ${m}. Only times 0 makes 0.`],
         ]);
-        return { kind: 'mistake', q: MISTAKE, lines, a, why, how: `${k} × 0 = 0, and 0 + ${m} = ${m}.`, steps: [{ say: `First ${k} × 0. That is 0 groups of ${k}.`, line: `<u>${k} × 0</u> + ${m}` }, { say: 'It is 0.', line: `= <u><b>0</b> + ${m}</u>` }, { say: `0 and ${m} is ${m}.`, line: `= <b>${m}</b>` }] };
+        return { kind: 'mistake', q: WHICH, lines, a, why, how: `${k} × 0 = 0, and 0 + ${m} = ${m}.`, steps: [{ say: `First ${k} × 0. That is 0 groups of ${k}.`, line: `<u>${k} × 0</u> + ${m}` }, { say: 'It is 0.', line: `= <u><b>0</b> + ${m}</u>` }, { say: `0 and ${m} is ${m}.`, line: `= <b>${m}</b>` }] };
       }
       const [lines, a, why] = pick<Work>([
         [[`${k} × 1 + ${m} × 0`, `= ${k} + ${m} × 0`, `= ${k} + ${m}`, `= ${k + m}`], 2, `${m} × 0 is 0 groups of ${m}. That is 0, not ${m}.`],
         [[`${k} × 1 + ${m} × 0`, `= 1 + ${m} × 0`, '= 1 + 0', '= 1'], 1, `${k} × 1 is 1 group of ${k}. That is ${k}, not 1.`],
         [[`${k} × 1 + ${m} × 0`, `= ${k} + ${m} × 0`, `= ${k} + 0`, '= 0'], 3, `${k} + 0 is ${k}. Only times 0 makes 0.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: `${k} × 1 = ${k} and ${m} × 0 = 0. ${k} + 0 = ${k}.`, steps: [{ say: `First ${k} × 1. That is 1 group of ${k}.`, line: `<u>${k} × 1</u> + ${m} × 0` }, { say: `It is ${k}. Next is ${m} × 0.`, line: `= <b>${k}</b> + <u>${m} × 0</u>` }, { say: `That is 0 groups of ${m}, so 0.`, line: `= <u>${k} + <b>0</b></u>` }, { say: `${k} and 0 is ${k}.`, line: `= <b>${k}</b>` }] };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${k} × 1 = ${k} and ${m} × 0 = 0. ${k} + 0 = ${k}.`, steps: [{ say: `First ${k} × 1. That is 1 group of ${k}.`, line: `<u>${k} × 1</u> + ${m} × 0` }, { say: `It is ${k}. Next is ${m} × 0.`, line: `= <b>${k}</b> + <u>${m} × 0</u>` }, { say: `That is 0 groups of ${m}, so 0.`, line: `= <u>${k} + <b>0</b></u>` }, { say: `${k} and 0 is ${k}.`, line: `= <b>${k}</b>` }] };
     },
     () => {
       const k = rnd(3, 30), [z, ask] = pick(GROUP_STORIES);
@@ -263,7 +264,7 @@ export const GRADE3: Record<string, Make[]> = {
         [[`4 × ${k}`, `${k} + ${k} = ${2 * k}`, `${2 * k} + 4 = ${2 * k + 4}`], 2, `This adds 4. Double the ${2 * k} instead.`],
         [[`4 × ${k}`, `${k} + 2 = ${k + 2}`, `${k + 2} + 2 = ${k + 4}`], 1, `This adds 2. To double ${k}, add ${k}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: doubleHow(k), steps: doubleSteps(k) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: doubleHow(k), steps: doubleSteps(k) };
     },
   ],
   nine: [
@@ -301,7 +302,7 @@ export const GRADE3: Record<string, Make[]> = {
         [work(`${k} − 1 = ${t}`, `9 − ${k} = ${9 - k}`, `${t}${9 - k}`), 2, `Take away the tens digit. It is ${t}, not ${k}. 9 − ${t} is ${o}.`],
         [work(`${k} − 1 = ${t}`, `9 − ${t} = ${o}`, `${o}${t}`), 3, `${t} is the tens digit. So it comes first: ${9 * k}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: nineHow(k), steps: nineSteps(k) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: nineHow(k), steps: nineSteps(k) };
     },
   ],
   arect: [
@@ -342,7 +343,7 @@ export const GRADE3: Record<string, Make[]> = {
         [[start, `1 row: ${p} squares`, `${q} rows: ${p} × ${q} = ${p * (q - 1)}`], 2, `${p * (q - 1)} is only ${q - 1} rows. One more row of ${p} makes ${p * q}.`],
         [[start, `5 rows: 5 × ${p} = ${5 * p}`, `${rest} more: ${rest} × ${p} = ${rest * p}`, `all: ${5 * p} − ${rest * p} = ${5 * p - rest * p}`], 3, `The ${rest} more ${rest > 1 ? 'rows come' : 'row comes'} to the 5 rows. So add: ${5 * p} + ${rest * p} = ${p * q}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: `${q} rows of ${p} squares: ${p} × ${q} = ${p * q}.`, steps: rows(p, q) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${q} rows of ${p} squares: ${p} × ${q} = ${p * q}.`, steps: rows(p, q) };
     },
   ],
   perim: [
@@ -378,7 +379,7 @@ export const GRADE3: Record<string, Make[]> = {
         [[start, `${p} + ${q} = ${s}`, `${s} + 2 = ${s + 2}`], 2, `This adds 2. To double ${s}, add ${s}.`],
         [[start, `${p} + ${p} = ${2 * p}`, `${q} + ${q} = ${2 * q}`, `${2 * p} + ${q} = ${2 * p + q}`], 3, `Both short sides count. Together they are ${2 * q}, not ${q}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: aroundHow(p, q), steps: aroundSteps(p, q) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: aroundHow(p, q), steps: aroundSteps(p, q) };
     },
   ],
   unitf: [
@@ -468,7 +469,7 @@ export const GRADE3: Record<string, Make[]> = {
         { k: of(5), lines: [first(of(5)), 'look at the 5', '5 is the middle: stay', `answer: ${of(0)}`], a: 2, why: '5 is in the middle. People agreed that it goes up.' },
         { k: of(any), lines: [first(of(any)), `look at the ${any}`, any > 4 ? `${any} is 5 or more: go up` : `${any} is 4 or less: stay`, `answer: ${100 * (h + (t > 4 ? 1 : 0))}`], a: 3, why: `That is the nearest hundred. The nearest ten is ${rounding(of(any), 10).a}.` },
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: roundHow(k, 10), steps: roundSteps(k, 10) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: roundHow(k, 10), steps: roundSteps(k, 10) };
     },
     () => {
       const to = pick([10, 100] as const), t = to * rnd(2, 9), smallest = pick([true, false]), half = to / 2, a = smallest ? t - half : t + half - 1, word = rounding(t, to).word;
@@ -538,7 +539,7 @@ export const GRADE3: Record<string, Make[]> = {
         [[start, known, `${each} + ${k} = ${each + k}`], 2, `Every one of the ${k} ${bigs} has ${each} ${small}. So multiply: ${k} × ${each}.`],
         each === 24 ? [[start, known, `${k} × 20 = ${20 * k}`, `${k} × 4 = ${4 * k + 4}`], 3, `${k} × 4 is ${4 * k}, not ${4 * k + 4}.`] : [[start, known, `${k} × 60 = ${6 * k}`], 2, `${k} × 6 is ${6 * k}. But 60 is 6 tens. So it is ${6 * k} tens, and that is ${60 * k}.`],
       ]);
-      return { kind: 'mistake', q: MISTAKE, lines, a, why, how: timeHow(unit, k), steps: timeSteps(unit, k) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: timeHow(unit, k), steps: timeSteps(unit, k) };
     },
   ],
 };

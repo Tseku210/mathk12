@@ -9,9 +9,10 @@ export type Size = number | [size: number, label: Html];
 const size = (s: Size) => Array.isArray(s) ? s[0] : s;
 const label = (s: Size) => Array.isArray(s) ? s[1] : `${s}`.replace('-', '−');
 
-const letters = (s: Html) => s.replace(/<i>(.*?)<\/i>/g, '<tspan class="v">$1</tspan>');
+/** A label can have <i>x</i> in it. In a picture that is a tspan. */
+export const letters = (s: Html) => s.replace(/<i>(.*?)<\/i>/g, '<tspan class="v">$1</tspan>');
 const put = (x: number, y: number, s: Html, k = '') => say(x, y, letters(s), `${k} ${s === '?' ? 't2' : ''}`);
-const heard = (s: Html) => s === '?' ? 'unknown' : s.replace(/<[^>]+>/g, '');
+export const heard = (s: Html) => s === '?' ? 'unknown' : s.replace(/<[^>]+>/g, '');
 /** words: what the figure is. parts: the name of each number on it. */
 const figure = (h: number, words: string, parts: Record<string, Size | undefined>, s: Html) =>
   `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}. ${Object.entries(parts).flatMap(([name, part]) => part === undefined ? [] : `${name}: ${heard(label(part))}.`).join(' ')}">${s}</svg>`;

@@ -1,6 +1,6 @@
 // What several problem files use.
 import { F, c, gcd, neg, rnd, shuffle } from '../helpers';
-import type { ChoiceProblem, NumberProblem } from '../types';
+import type { AllProblem, ChoiceProblem, Html, NumberProblem } from '../types';
 
 // "Which of these is divisible by n?" with exactly one right choice. test: the test for n on one of the numbers. near: also offer look-alikes.
 export function divQ(n: number, test: (x: number) => string, near: (x: number) => boolean = () => true): ChoiceProblem {
@@ -30,3 +30,24 @@ export const one = (a: string | number, others: Iterable<string | number>): Pick
 export const fr = (n: number, d: number): Pick<NumberProblem, 'a' | 'show' | 'frac'> => { const k = gcd(n, d); if (d < 0) { n = -n; d = -d; } n /= k; d /= k; return d === 1 ? { a: n } : { a: n / d, show: (n < 0 ? '−' : '') + F(Math.abs(n), d), frac: 1 }; };
 export const sg = (n: number) => (n < 0 ? '− ' : '+ ') + Math.abs(n);
 export const fact = (k: number): number => k < 2 ? 1 : k * fact(k - 1);
+
+export const WHICH = 'Which line has the mistake?';
+/** Someone's work: its lines, the index of the wrong one, and what went wrong. */
+export type Work = [lines: Html[], a: number, why: Html];
+
+/** Something to pick or to leave: what it says, why it fits or does not, and the math that shows it. */
+export type Option = [x: Html, why: Html, line: Html];
+/** 4 or 5 of these, and 1 to 3 of them fit. The solution goes through them one by one. */
+export function sift(fit: Option[], not: Option[]): Pick<AllProblem, 'all' | 'steps'> {
+  const n = Math.min(rnd(4, 5), not.length + 1), k = rnd(1, Math.min(3, fit.length)), take = (from: Option[], many: number, fits: boolean) => shuffle(from).slice(0, many).map(([x, why, line]) => ({ x, why, line, fits }));
+  const picked = shuffle([...take(fit, k, true), ...take(not, n - k, false)]);
+  return { all: picked.map(({ x, why, fits }) => ({ x, fits, why })), steps: picked.map(({ why, line }) => ({ say: why, line })) };
+}
+
+/** "2 + 8, 5 + 5 and 9 + 1" */
+export const list = (all: (Html | number)[]) => all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : `${all[0]}`;
+/** "a 7", "an 8" */
+export const aNumber = (n: number) => `${/^(8|11$|18$)/.test(`${n}`) ? 'an' : 'a'} ${n}`;
+export const point = (x: number | Html, y: number | Html) => `(${typeof x === 'number' ? neg(x) : x},\u00a0${typeof y === 'number' ? neg(y) : y})`;
+/** A figure that figures.ts does not have. */
+export const drawing = (h: number, words: string, inside: Html) => `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}">${inside}</svg>`;

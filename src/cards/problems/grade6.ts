@@ -3,7 +3,8 @@ import { halfLine, parallelogram, parts, solidBox, trapezoid, triangle } from '.
 import { F, X, c, gcd, i, neg, pick, rnd, shuffle, slips } from '../helpers';
 import { metric } from './metric';
 import type { ChoiceProblem, Make, NumberProblem, Stop } from '../types';
-import { PARTS, digits, divQ, dsum, one } from './parts';
+import { PARTS, WHICH, digits, divQ, drawing, dsum, list, one } from './parts';
+import type { Work } from './parts';
 
 const x = i('x');
 
@@ -19,15 +20,10 @@ const SIGNS = ['&lt;', '&gt;', '≤', '≥'];
 /** The picture of an inequality: a circle at n, and an arrow to one side. */
 const ray = (n: number, open: boolean, right?: boolean) => halfLine(n - 5, n + 5, n, open, right);
 
-/** Someone's work: its lines, the index of the wrong one, and what went wrong. */
-type Work = [lines: string[], a: number, why: string];
-
 /** As many different things as asked for. */
 const some = <T,>(n: number, make: () => T): T[] => { const all = new Set<T>(); while (all.size < n) all.add(make()); return [...all]; };
 /** Of 4 or 5 things, how many fit and how many do not. */
 const mix = (): [fits: number, not: number] => { const fits = rnd(1, 3); return [fits, rnd(4, 5) - fits]; };
-/** "2, 2 and 3" */
-const list = (xs: (string | number)[]) => xs.length > 1 ? `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}` : `${xs[0]}`;
 
 const eightTest = (n: number) => { const t = n % 1000; return t ? `The last three digits make ${t}. ${t} ÷ 8 = ${Math.floor(t / 8)}, with ${t % 8 ? `${t % 8} left over` : 'nothing left over'}.` : `${c(n)} is only thousands, and 8 goes into every thousand.`; };
 const eightQ = (): ChoiceProblem => {
@@ -123,9 +119,6 @@ const thirdSteps = (n: number, two: number): Stop[] => [
   { say: `Share ${n} equally between 3 parts. One part is ${n / 3}.`, line: `${n} ÷ 3 = <b>${n / 3}</b>` },
   ...two ? [{ say: 'Two thirds is two of those parts.', line: `2 × ${n / 3} = <b>${2 * n / 3}</b>` }] : [],
 ];
-
-/** A figure that figures.ts does not have. */
-const drawing = (h: number, words: string, inside: string) => `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}">${inside}</svg>`;
 
 const expandSteps = (a: number, b: number, s: string): Stop[] => [
   { say: `The ${a} multiplies each thing in the parentheses.`, line: `<u>${a}(${x} ${s} ${b})</u>` },
@@ -349,7 +342,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[`Is ${c(n)} divisible by 8?`, `The last three digits make ${t}.`, `${t} ÷ 8 = ${times}, with nothing left over.`, `So ${c(n)} is divisible by 8.`], 2, `8 × ${times} is ${8 * times}, not ${t}. So 4 is left over.`],
       ]);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${t} ÷ 8 is ${times}, with 4 left over. So 8 does not go into ${c(n)}.`,
+        kind: 'mistake', q: WHICH, lines, a, why, how: `${t} ÷ 8 is ${times}, with 4 left over. So 8 does not go into ${c(n)}.`,
         steps: [
           { say: '8 goes into every thousand. So look at the last three digits.', line: `${c(n).slice(0, 2)}<b>${t}</b>` },
           { say: 'Halve them three times. This is the first time.', line: `${t} ÷ 2 = <b>${t / 2}</b>` },
@@ -401,7 +394,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[`Is ${c(n)} divisible by 11?`, sums, `${w.big} − ${w.small} = 11`, '11 is not 0, so no.'], 3, '11 is fine too. The result has to be 0 or a multiple of 11.'],
         ...(high - low) % 11 ? [[[`Is ${c(n)} divisible by 11?`, `${p} + ${q} = ${p + q} and ${r} + ${s} = ${r + s}`, `${high} − ${low} = ${high - low}`, `${high - low} is not a multiple of 11, so no.`], 1, `Those digits are next to each other. Take every other digit: ${p} + ${r} and ${q} + ${s}.`] satisfies Work] : [],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `${sums}. Then ${w.big} − ${w.small} = 11, so 11 goes into ${c(n)}.`, steps: elevenSteps(n) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `${sums}. Then ${w.big} − ${w.small} = 11, so 11 goes into ${c(n)}.`, steps: elevenSteps(n) };
     },
     () => {
       const good = 11 * rnd(11, 60), bad = some(3, () => { let n; do n = rnd(121, 660); while (n % 11 === 0); return n; });
@@ -447,7 +440,7 @@ export const GRADE6: Record<string, Make[]> = {
         ? [[`${p} + ${n} ÷ ${b} × ${c}`, `= ${p} + ${n} ÷ ${b * c}`, `= ${p} + ${k}`, `= ${p + k}`], 1, `÷ and × go from left to right. ${n} ÷ ${b} comes first, and that is ${c * k}.`] as const
         : [[`${p} + ${n} ÷ ${b} × ${c}`, `= ${p} + ${c * k} × ${c}`, `= ${p + c * k} × ${c}`, `= ${(p + c * k) * c}`], 2, `× comes before +. ${c * k} × ${c} is ${c * k * c}, and the ${p} is added last.`] as const;
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines: [...lines], a, why,
+        kind: 'mistake', q: WHICH, lines: [...lines], a, why,
         how: `${n} ÷ ${b} = ${c * k}, then ${c * k} × ${c} = ${c * k * c}, and ${p} + ${c * k * c} = ${p + c * k * c}.`,
         steps: [
           { say: '÷ and × come before +. Go from left to right.', line: `${p} + <u>${n} ÷ ${b}</u> × ${c}` },
@@ -518,7 +511,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[first, `${a} + ${b} = ${a + b}`, `${a + b} ÷ ${g} = ${(a + b) / g}`, `The LCM is ${(a + b) / g}.`], 1, `The two numbers are multiplied, not added: ${a} × ${b} = ${c(product)}.`],
       ]);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: `${a} × ${b} = ${c(product)}, and ${c(product)} ÷ ${g} = ${lcm}.`,
+        kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `${a} × ${b} = ${c(product)}, and ${c(product)} ÷ ${g} = ${lcm}.`,
         steps: [
           { say: 'GCF × LCM is the same as the two numbers multiplied.', line: `${a} × ${b} = <b>${c(product)}</b>` },
           { say: `Divide by the GCF. The LCM is ${lcm}.`, line: `${c(product)} ÷ ${g} = <b>${lcm}</b>` },
@@ -561,7 +554,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[X(n, 2), `${a} × ${a + 1} = ${up}`, `${up} + 25 = ${up + 25}`, `The answer is ${up + 25}.`], 2, `The 25 is written after the ${up}, not added to it. That makes ${c(n * n)}.`],
         [[X(n, 2), `The next number up from ${a} is ${a + 1}.`, `${a} + ${a + 1} = ${2 * a + 1}`, `Write 25 after it: ${c(100 * (2 * a + 1) + 25)}`], 2, `The two numbers are multiplied, not added: ${a} × ${a + 1} = ${up}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: `${a} × ${a + 1} = ${up}. Write 25 after it: ${c(n * n)}.`, steps: squareSteps(a) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `${a} × ${a + 1} = ${up}. Write 25 after it: ${c(n * n)}.`, steps: squareSteps(a) };
     },
   ],
   swap: [
@@ -588,7 +581,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[`${a}% of ${b}`, `= ${b}% of ${a}`, `= ${a} ÷ ${b}`, `= ${a / b}`], 2, `${b}% is ${part}. So divide by ${by}, not by ${b}.`],
         [[`${a}% of ${b}`, `= ${a} × ${b}`, `= ${c(a * b)}`], 1, `A percent is out of 100. So it is ${a} × ${b} ÷ 100.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: `Swap it: ${b}% of ${a}. ${b}% is ${part}, and ${a} ÷ ${by} = ${is}.`, steps: swapSteps(e) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `Swap it: ${b}% of ${a}. ${b}% is ${part}, and ${a} ÷ ${by} = ${is}.`, steps: swapSteps(e) };
     },
     () => {
       const e = easyPercent([25, 50]), { a, b, part, by, is } = e;
@@ -626,7 +619,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[`${one} ÷ ${two}`, `= ${F(b, a)} × ${two}`, `= ${F(b * p, a * q)}`], 1, `The wrong fraction was flipped. Keep ${one} and flip ${two}.`],
         [[`${one} ÷ ${two}`, `= ${one} × ${F(q, p)}`, `= ${F(a + q, b + p)}`], 2, `The tops and the bottoms were added. Multiply them: ${a} × ${q} = ${a * q} and ${b} × ${p} = ${b * p}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: `Keep ${one}, flip ${two} and multiply: ${one} × ${F(q, p)} = ${F(a * q, b * p)}.`, steps: divideSteps(a, b, p, q) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `Keep ${one}, flip ${two} and multiply: ${one} × ${F(q, p)} = ${F(a * q, b * p)}.`, steps: divideSteps(a, b, p, q) };
     },
     () => {
       let a, b, p, q; do { [a, b] = pick(PARTS); [p, q] = pick(PARTS); } while (a * q === b * p || a === 1 || p === 1);
@@ -758,7 +751,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[`66⅔% of ${n}`, `66⅔% is ${F(2, 3)}`, `${n} ÷ 2 = ${n / 2}`, `The answer is ${n / 2}.`], 2, `Divide by 3 to get one third: ${n} ÷ 3 = ${third}. Then take two of those.`],
         [[`66⅔% of ${n}`, `66⅔% is ${F(1, 3)}`, `${n} ÷ 3 = ${third}`, `The answer is ${third}.`], 1, `33⅓% is ${F(1, 3)}. 66⅔% is two of those, so it is ${F(2, 3)}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `66⅔% is two thirds. ${n} ÷ 3 = ${third}, and 2 × ${third} = ${2 * third}.`, steps: thirdSteps(n, 1) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `66⅔% is two thirds. ${n} ÷ 3 = ${third}, and 2 × ${third} = ${2 * third}.`, steps: thirdSteps(n, 1) };
     },
     () => {
       const [unit, low, high, ask] = pick<[string, number, number, (n: number, percent: string) => string]>([
@@ -803,7 +796,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[first, right, `= ${a}${x} + ${a + b}`], 2, `${a} × ${b} is ${a * b}. Here ${a} and ${b} were added.`],
         [[first, right, `= ${a}${x} + ${a * b}`, `= ${a + a * b}${x}`], 3, `${a}${x} and ${a * b} cannot be put together. The ${a * b} has no ${x}, so it stays ${a}${x} + ${a * b}.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: `${a} × ${x} = ${a}${x} and ${a} × ${b} = ${a * b}, so it is ${a}${x} + ${a * b}.`, steps: expandSteps(a, b, '+') };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `${a} × ${x} = ${a}${x} and ${a} × ${b} = ${a * b}, so it is ${a}${x} + ${a * b}.`, steps: expandSteps(a, b, '+') };
     },
     () => {
       const a = rnd(2, 6); let b; do b = rnd(2, 9); while (b === a);
@@ -875,7 +868,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[howFar, `Every hour adds ${t} miles.`, `${t} × ${t} = ${t * t}`, `It is ${t * t} miles.`], 1, `Every hour adds ${r} miles. The ${t} is the number of hours.`],
       ]);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: time ? `${far} ÷ ${r} = ${t}, so it takes ${t} hours.` : `${r} × ${t} = ${far}, so it is ${far} miles.`,
+        kind: 'mistake', q: WHICH, lines, a, why, how: time ? `${far} ÷ ${r} = ${t}, so it takes ${t} hours.` : `${r} × ${t} = ${far}, so it is ${far} miles.`,
         steps: time ? [{ say: `Every hour covers ${r} miles. All the hours together cover ${far} miles.`, line: `${r} × ? = ${far}` }, { say: `Count how many times ${r} fits in ${far}. It takes ${t} hours.`, line: `${far} ÷ ${r} = <b>${t}</b> hours` }]
           : [{ say: `The distance is the rate times the time. Every hour adds ${r} miles.`, line: 'distance = rate × time' }, { say: `That happens ${t} times. It is ${far} miles.`, line: `${r} × ${t} = <b>${far}</b> miles` }],
       };
@@ -1152,7 +1145,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[first, `In order: ${o.join(', ')}`, `The one in the middle is ${high}.`, `The median is ${high}.`], 2, `Two numbers are in the middle, ${low} and ${high}. Go halfway between them. That is ${m}.`],
         [[first, `In order: ${lost.join(', ')}`, `${lost[1]} and ${lost[2]} are in the middle.`, `The median is ${middle(lost)}.`], 1, `${o[1]} is in the list twice. So write it twice: ${o.join(', ')}.`],
       ] satisfies Work[])[kind];
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `In order: ${o.join(', ')}. ${xs.length % 2 ? `The middle is ${m}.` : `Halfway between ${low} and ${high} is ${m}.`}`, steps: medianSteps(xs) };
+      return { kind: 'mistake', q: WHICH, lines, a, why, how: `In order: ${o.join(', ')}. ${xs.length % 2 ? `The middle is ${m}.` : `Halfway between ${low} and ${high} is ${m}.`}`, steps: medianSteps(xs) };
     },
     () => {
       const o = inOrder(some(5, () => rnd(2, 20))), m = o[2], change = rnd(0, 2), [from, to] = [[o[4], o[4] + 10 * rnd(3, 8)], [o[4], 1], [o[0], o[4] + rnd(1, 9)]][change], xs = o.map(n => n === from ? to : n), now = middle(inOrder(xs));
@@ -1253,7 +1246,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[`${first} How much do ${n} ${many} cost?`, `${n} is ${n - k} more than ${k}.`, `${total} + ${n - k} = ${total + n - k}`, `${n} ${many} cost $${total + n - k}.`], 2, `Each extra ${one} adds $${u}, not $1.`],
       ]);
       return {
-        kind: 'mistake', q: 'Which line has the mistake?', lines, a, why, how: `One ${one} costs $${total} ÷ ${k} = $${u}.${a === 1 ? '' : ` So ${n} cost ${n} × $${u} = $${n * u}.`}`,
+        kind: 'mistake', q: WHICH, lines, a, why, how: `One ${one} costs $${total} ÷ ${k} = $${u}.${a === 1 ? '' : ` So ${n} cost ${n} × $${u} = $${n * u}.`}`,
         steps: [
           { say: `First find the price of one ${one}. Share the money equally.`, line: `<u>$${total} ÷ ${k}</u>` },
           { say: `One ${one} costs $${u}.`, line: `= <b>$${u}</b>` },
@@ -1289,7 +1282,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[equation, `${left} ${back} ${k} = ${right} ${back} ${k}`, `${x} = ${off}`], 2, `${sum} is ${a}, not ${off}.`],
         [[equation, `${left} ${back} ${k} = ${right}`, `${x} = ${right}`], 1, `Only the left side changed. Do ${back} ${k} on the right side too.`],
       ]);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: `Do ${back} ${k} on both sides: ${x} = ${sum} = ${a}.`, steps: undoSteps(e) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `Do ${back} ${k} on both sides: ${x} = ${sum} = ${a}.`, steps: undoSteps(e) };
     },
     () => {
       const e = oneStep(), { n, k, a, right, equation, undo, sum } = e;
@@ -1343,7 +1336,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[`${a} is ${p}% of what number?`, `${F(p, 100)} = ${F('?', a)}`, `${a} ÷ 100 × ${p} = ${a * p / 100}`, `The number is ${a * p / 100}.`], 1, `${a} is the part, so it goes at the top. The whole comes after the word “of”, and it is missing.`, 'whole'],
       ] satisfies [...Work, Missing][])[k];
       const { how, steps } = findShare(ask, s);
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how, steps };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how, steps };
     },
     () => {
       const { p, w, a } = share(), ask = pick<Missing>(['percent', 'whole', 'part']);
@@ -1456,7 +1449,7 @@ export const GRADE6: Record<string, Make[]> = {
         [[ask('LCM'), first, second, `The LCM is ${m} × ${n} = ${m * n}.`], 3, `That is only the bottom. The LCM needs the side too: ${all} = ${c(lcm)}.`, true],
         [[ask('LCM'), first, `Divide both by ${z}: ${m} and ${two}`, `The LCM is ${y} × ${z} × ${m} × ${two} = ${c(lcm * z)}.`], 2, `Only one number was divided. ${two} ÷ ${z} is ${n}.`, true],
       ] satisfies [...Work, boolean][])[k];
-      return { kind: 'mistake', q: 'Which line has the mistake?', lines, a: wrong, why, how: both ? `Side and bottom: ${all} = ${c(lcm)}.` : `Side: ${y} × ${z} = ${g}.`, steps: ladderSteps(l, both) };
+      return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: both ? `Side and bottom: ${all} = ${c(lcm)}.` : `Side: ${y} × ${z} = ${g}.`, steps: ladderSteps(l, both) };
     },
     () => {
       const l = ladderOf([4, 6, 6, 9, 10]), { m, n, g, side, a, b, lcm } = l, [most, least] = [Math.max(m, n), Math.min(m, n)], big = Math.max(a, b);

@@ -26,8 +26,9 @@ export function parse(text: string) {
 const TERM = String.raw`(?:</?(?:i|sup|sub)>|(?<=<i>)\w|[\d.,()²³$%°√πθ])+`, SUM = new RegExp(`(?<![\\wθ])${TERM}(?: [×÷+−·] ${TERM})+`, 'g');
 /** Keeps a fraction and the comma or period behind it on one line. */
 export const nb = (s: Html): Html => `<span class="nb">${s}</span>`;
-/** Keeps a short sum such as "2 × 6", "sin θ", and a fraction with the comma or period behind it on one line. */
+/** Keeps a short sum such as "2 × 6", "sin θ", a number with its unit, and a fraction with the comma or period behind it on one line. */
 export const whole = (s: Html): Html => s.replace(/\b(sin|cos|tan|log|ln)(²|<sub>\w+<\/sub>)? (?=(<i>)?[\wθ])/g, '$1$2\u00a0')
+  .replace(/(\d) (?=(?:k|h|da|d|c|m)?[mgL]\b)/g, '$1\u00a0')
   .replace(SUM, sum => sum.replace(/<[^>]+>/g, '').length > 16 ? sum : sum.replaceAll(' ', '\u00a0'))
   .replace(/(<span class="fr"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)([,.;:?])/g, '<span class="nb">$1$2</span>');
 // A label in a picture.

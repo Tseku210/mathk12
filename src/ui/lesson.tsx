@@ -177,7 +177,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
         <div id="pic" ref={el => { pic.current = el; if (el) paint(el); }} className={live ? 'live' : undefined}
           onClick={tap} onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}
           onKeyDown={e => { if (beat?.tap && isMain(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tap(e); } }} />
-        {atRule && <p id="end" {...text(lesson.end)} />}
+        {atRule && !more && <p id="end" {...text(lesson.end)} />}
         <div id="reply" ref={reply}>
           {beat?.slide && <div className="play" key={`slide ${k}`}>{beat.slide.map(([key, label, min, max, step]) => (
             <label key={key}><span>{label}</span><input type="range" min={min} max={max} step={step} value={Number(v[key])} disabled={still} onChange={e => slide({ [key]: e.target.valueAsNumber })} /><output>{step < 1 ? '' : Number(v[key])}</output></label>

@@ -53,7 +53,7 @@ function Which({ card, problem, alike, onMixUp, onFound }: { card: Card; problem
         <Figure problem={problem} />
         <p className="new which">Which rule do you need?</p>
         <div className="choices rules">{ids.map(id => (
-          <button key={id} className={!tried.includes(id) ? undefined : id === card.id ? 'yes' : 'no'} disabled={over || tried.includes(id)} onClick={() => choose(id)} {...html(rules[id][0])} />
+          <button key={id} className={!tried.includes(id) ? undefined : id === card.id ? 'yes' : 'no'} disabled={over || tried.includes(id)} onClick={() => choose(id)}><span {...html(rules[id][0])} /></button>
         ))}</div>
       </main>
       <Dock tone={last === undefined ? undefined : over ? 'good' : 'bad'} said={last && `<b class="${over ? 'ok">Right' : 'bad">Not this one'}.</b> ${rules[last][1]}`}>

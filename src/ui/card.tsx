@@ -48,7 +48,7 @@ export function FreePractice({ card }: { card: Card }) {
   const onAnswer = (result: Result) => { if (result !== 'missed') setRound({ problems, at, right: right + 1 }); };
   return (
     <>
-      <Top exit={exit}><span className="name">{card.name}</span>{!over && <span className="count">Question {at + 1} of {total}</span>}</Top>
+      <Top exit={exit}><span className="name">{card.name}</span>{!over && <span className="count"><span>Question </span>{at + 1} of {total}</span>}</Top>
       {over ? <>
         <main className="play-area ask"><Title text={`${right} of ${total} right.`} />{right < total && <Rule card={card} />}</main>
         <Dock><button id="again" onClick={() => setRound(begin())}>Practice more</button><span className="gap" /><Link {...exit} id="done" className="btn main">Done</Link></Dock>

@@ -72,7 +72,7 @@ export function Choices({ problem: { a, choices, no }, over, onEnd }: Props<Choi
   return (
     <div className="choices">{choices.map((x, k) => {
       const [top, bottom] = x.split('/');
-      return <button key={k} className={!over ? undefined : x === a ? 'yes' : k === picked ? 'no' : undefined} disabled={!!over} onClick={() => choose(k)} {...html(/^\d+\/\d+$/.test(x) ? F(top, bottom) : x)} />;
+      return <button key={k} className={!over ? undefined : x === a ? 'yes' : k === picked ? 'no' : undefined} disabled={!!over} onClick={() => choose(k)}><span {...html(/^\d+\/\d+$/.test(x) ? F(top, bottom) : x)} /></button>;
     })}</div>
   );
 }
@@ -85,10 +85,10 @@ export function Mistake({ problem: { lines, a, why }, over, onEnd }: Props<Mista
     setPicked(k);
     if (k === a) onEnd('first'); else onEnd('missed', `${k < a ? 'That line is right. The mistake comes later.' : 'That line follows from the one above it. The mistake came earlier.'} ${why}`);
   };
-  useKeys(over ? {} : Object.fromEntries(lines.slice(1).map((_, k) => [k + 1, () => choose(k + 1)])));
+  useKeys(over ? {} : Object.fromEntries(lines.slice(1).map((_, k) => [k + 2, () => choose(k + 1)])));
   return (
     <ol className="work">{lines.map((line, k) => (
-      <li key={k}>{k ? <button className={!over ? undefined : k === a ? 'wrong' : k === picked ? 'no' : undefined} disabled={!!over} onClick={() => choose(k)} {...html(line)} /> : <span {...html(line)} />}</li>
+      <li key={k}>{k ? <button className={!over ? undefined : k === a ? 'wrong' : k === picked ? 'no' : undefined} disabled={!!over} onClick={() => choose(k)}><span {...html(line)} /></button> : <span><span {...html(line)} /></span>}</li>
     ))}</ol>
   );
 }
@@ -140,7 +140,7 @@ export function All({ problem: { all }, ...rest }: Props<AllProblem>) {
   const look = (k: number) => over === 'missed' ? all[k].fits ? 'yes' : on.includes(k) ? 'no' : undefined : over ? on.includes(k) ? 'yes' : undefined : checked && on.includes(k) && !all[k].fits ? 'no' : undefined;
   return (
     <Form onSubmit={submit}>
-      <div className="choices all">{all.map((o, k) => <button key={k} type="button" className={look(k)} aria-pressed={on.includes(k)} disabled={!!over} onClick={() => flip(k)} {...html(o.x)} />)}</div>
+      <div className="choices all">{all.map((o, k) => <button key={k} type="button" className={look(k)} aria-pressed={on.includes(k)} disabled={!!over} onClick={() => flip(k)}><span {...html(o.x)} /></button>)}</div>
     </Form>
   );
 }

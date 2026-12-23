@@ -102,6 +102,7 @@ h1+.meter{height:14px;margin-top:22px}
 /* A full screen activity: a bar on top, the activity, and a dock with the buttons. */
 .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;height:60px;padding:0 var(--side) 0 calc(var(--side) - 12px);background:var(--bg)}
 .count{flex:none;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}.top .name{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.count span{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}}
 #bar{flex:1;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}#bar i{display:block;height:100%;background:var(--pen);border-radius:99px;transform-origin:0;transition:transform .28s var(--ease-out)}
 .steps{display:flex;flex:1;gap:5px;max-width:720px;margin:0 auto}.steps button{flex:1;min-height:44px;padding:0;border:0}.steps button::before{content:"";width:100%;height:8px;border-radius:99px;background:color-mix(in srgb,var(--pen) 42%,var(--bg))}.steps button:disabled{cursor:default}.steps button:disabled::before{background:var(--line)}.steps [aria-current]::before{height:12px;background:var(--pen)}
 .play-area{flex:1;width:100%;max-width:760px;margin:0 auto;padding:clamp(14px,3.5vh,40px) var(--side) 28px}.play-area.ask{padding-top:clamp(20px,9vh,96px)}
@@ -130,9 +131,9 @@ h1+.meter{height:14px;margin-top:22px}
 .place:has(input:focus-visible) .pin:last-child{outline:2px solid var(--pen);outline-offset:5px}.place:has(input:disabled){cursor:default}
 .all{flex:1}.all button{justify-content:flex-start;gap:14px;text-align:left}.all button::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--soft);border-radius:6px}.all [aria-pressed=true]{border-color:var(--pen);background:var(--tint)}.all [aria-pressed=true]::before{border-color:currentColor;background:currentColor;box-shadow:inset 0 0 0 4px var(--bg)}
 /* Someone's work, with a mistake in it. */
-.work{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;font:500 24px/1.3 var(--serif)}.work li{display:grid}.work li>*{min-height:54px;padding:8px 18px}.work li>span{display:flex;align-items:center}.work button{justify-content:flex-start;font:inherit;text-align:left;border-radius:12px}
+.work{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;counter-reset:line;font:500 24px/1.3 var(--serif)}.work li{display:grid;grid-template-columns:1.4em minmax(0,1fr);align-items:center;counter-increment:line}.work li::before{content:counter(line);font-size:.75em;color:var(--soft)}.work li>*{min-height:54px;padding:8px 18px}.work li>span{display:flex;align-items:center}.work button{justify-content:flex-start;font:inherit;text-align:left;border-radius:12px}
 .work .wrong{color:var(--red);border-color:var(--red);background:var(--bad-bg)}.work .no{border-color:var(--ink)}
-.figure{margin-top:22px}.figure svg{margin:0}.figure svg.les{width:360px}
+.figure{margin-top:22px}.figure svg{margin:0}.figure svg.les{width:360px;max-width:100%}
 .which{margin:30px 0 0}.which+.choices{margin-top:10px}.rules button{font-size:20px;line-height:1.25;padding:10px 14px}
 .working{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.now{display:flex;align-items:flex-start;gap:12px;min-height:58px}.now p{flex:1;margin:0;font-size:20px;line-height:1.45}.now p b{font-weight:600}.now .icon{margin-top:-8px}.working .walk{margin-top:12px}
 .tell{display:grid;gap:16px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.tell dt{font:500 21px/1.35 var(--serif);color:var(--pen)}

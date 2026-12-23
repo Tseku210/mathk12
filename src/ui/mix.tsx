@@ -40,7 +40,7 @@ export function MixPractice({ group }: { group: Alike }) {
   const total = questions.length, over = at === total, ids = Object.keys(group.rules), change = (to: Partial<ReturnType<typeof begin>>) => setRound(now => ({ ...now, ...to }));
   return (
     <>
-      <Top exit={EXIT}><span className="name">{group.name}</span>{!over && <span className="count">Question {at + 1} of {total}</span>}</Top>
+      <Top exit={EXIT}><span className="name">{group.name}</span>{!over && <span className="count"><span>Question </span>{at + 1} of {total}</span>}</Top>
       {over ? <>
         <main className="play-area ask">
           <Title text={`You knew the rule for ${total - mixedUp} of ${total}.`} />

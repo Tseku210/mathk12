@@ -170,7 +170,7 @@ export function halfLine(from: number, to: number, n: number, open: boolean, rig
 }
 
 /** A bar cut into equal parts, with some of them filled. */
-export const parts = (n: number, filled: number) => figure(64, `A bar cut into ${n} equal parts, and ${filled} of them are filled`, {}, each(n, i => box(20 + 280 * i / n, 8, 280 / n, 46, i < filled ? 'k1 hi' : 'k0')));
+export const parts = (n: number, filled: number) => figure(64, `A bar cut into ${n} equal parts, ${filled} of them filled`, {}, each(n, i => box(20 + 280 * i / n, 8, 280 / n, 46, i < filled ? 'k1 hi' : 'k0')));
 
 /** Bars of different lengths, with a name in front of each. */
 export function bars(rows: [name: string, length: number, label?: Html][]) {

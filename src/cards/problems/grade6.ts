@@ -1092,7 +1092,7 @@ export const GRADE6: Record<string, Make[]> = {
       const m = rnd(6, 20), d = shuffle([-rnd(1, 4), rnd(1, 5), rnd(-3, 3)]), xs = d.map(k => m + k), known = 3 * m + d[0] + d[1] + d[2], last = 4 * m - known;
       return {
         q: `Four numbers have mean ${m}. Three of them are ${xs.join(', ')}. What is the fourth?`, a: last,
-        miss: [[4 * m, 'That is the total of all four. Take away the three you know.'], [m, 'That is the mean. Find the total of all four numbers first.']], tip: `First find the total of all four numbers: 4 × ${m}.`,
+        miss: slips(last, [[4 * m, 'That is the total of all four. Take away the three you know.'], [m, 'That is the mean. Find the total of all four numbers first.']]), tip: `First find the total of all four numbers: 4 × ${m}.`,
         how: `The total is 4 × ${m} = ${4 * m}. The three you know: ${xs.join(' + ')} = ${known}. Then ${4 * m} − ${known} = ${last}.`,
         steps: [
           { say: `The mean is what each one gets when they share equally. So the total of all 4 is 4 × ${m}.`, line: `4 × ${m} = <b>${4 * m}</b>` },

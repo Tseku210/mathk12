@@ -3,7 +3,7 @@ import { halfLine, parallelogram, parts, solidBox, trapezoid, triangle } from '.
 import { F, X, c, gcd, i, neg, pick, rnd, shuffle, slips } from '../helpers';
 import { metric } from './metric';
 import type { ChoiceProblem, Make, NumberProblem, Stop } from '../types';
-import { PARTS, WHICH, digits, divQ, drawing, dsum, list, one } from './parts';
+import { PARTS, WHICH, digits, divQ, drawing, dsum, find, list, one } from './parts';
 import type { Work } from './parts';
 
 const x = i('x');
@@ -60,6 +60,8 @@ function pairOf() {
   return { a: g * m, b: g * n, g, lcm: g * m * n, product: g * m * g * n };
 }
 
+/** Tens digits. 25 is not there, because it has a trick of its own. */
+const NOT_25 = [1, 3, 4, 5, 6, 7, 8, 9];
 const squareSteps = (a: number): Stop[] => [
   { say: `${10 * a + 5} ends in 5. Its tens digit is ${a}, and the next number up is ${a + 1}. Multiply them.`, line: `${a} × ${a + 1} = <b>${a * (a + 1)}</b>` },
   { say: `Write 25 after the ${a * (a + 1)}.`, line: `${X(10 * a + 5, 2)} = <b>${c((10 * a + 5) ** 2)}</b>` },
@@ -156,8 +158,8 @@ const triangleSteps = (b: number, h: number, unit = ''): Stop[] => [
 const SLANTED = [[14, 12, 13, 15], [25, 12, 15, 20], [28, 24, 26, 30], [17, 24, 25, 26], [36, 20, 25, 29], [50, 24, 30, 40]];
 
 /** A parallelogram: base, height and slanted side. */
-function leaning() { const h = rnd(3, 9); return { b: rnd(5, 14), h, s: h + rnd(1, 3) }; }
-const leaningSlips = (b: number, h: number, s: number) => slips(b * h, [[b * s, 'That uses the slanted side. Use the height, which goes straight up.'], [2 * (b + s), 'That is the distance around. The area is the space inside.'], [b * h / 2, 'Halving is for triangles.']]);
+function leaning() { const h = rnd(3, 9); return { b: rnd(5, 14), h, s: h + rnd(1, Math.floor(h / 3)) }; }
+const leaningSlips = (b: number, h: number, s: number) => slips(b * h, [[b * s, 'That uses the slanted side. Use the height, which goes straight up.'], [b * h / 2, 'Halving is for triangles.'], [2 * (b + s), 'That is the distance around. The area is the space inside.']]);
 const leaningSteps = (b: number, h: number): Stop[] => [
   { say: `Cut the triangle off one end and slide it to the other. Now it is a rectangle, ${b} wide and ${h} tall.`, line: `<u>${b} × ${h}</u>` },
   { say: `${b} × ${h} is ${b * h}. The slanted side is not needed.`, line: `= <b>${b * h}</b>` },
@@ -270,7 +272,7 @@ function findShare(ask: Missing, { p, w, a }: ReturnType<typeof share>): Omit<Nu
 function percentBar(part: string, whole: string, percent: string, filled: number) {
   const w = 2.8 * filled, at = (px: number, y: number, s: string, k: string) => say(px, y, s, s === '?' ? `${k} t2` : k);
   return drawing(126, `A bar that is partly filled. Numbers are above it and percents below it. The whole bar is ${whole === '?' ? 'an unknown number' : whole}, or 100%. The filled part is ${part === '?' ? 'an unknown number' : part}, or ${percent === '?' ? 'an unknown percent' : percent}.`,
-    box(20, 40, 280, 44, 'k0') + box(20, 40, w, 44, 'k1 hi') + say(20, 28, '0', 'st mute') + at(300, 28, whole, 'end') + at(20 + w, 28, part, '') + say(20, 110, '0%', 'st mute') + say(300, 110, '100%', 'end') + at(20 + w, 110, percent, ''));
+    box(20, 40, 280, 44, 'k0') + box(20, 40, w, 44, 'k1 hi') + (filled < 20 ? '' : say(20, 28, '0', 'st mute')) + at(300, 28, whole, 'end') + at(20 + w, 28, part, '') + (filled < 20 ? '' : say(20, 110, '0%', 'st mute')) + say(300, 110, '100%', 'end') + at(20 + w, 110, percent, ''));
 }
 
 /** The numbers on the side of a ladder for two numbers, and the pairs from top to bottom. */
@@ -521,11 +523,11 @@ export const GRADE6: Record<string, Make[]> = {
   ],
   sq5: [
     () => {
-      const a = rnd(1, 9), n = 10 * a + 5;
+      const a = pick(NOT_25), n = 10 * a + 5;
       return { q: `${X(n, 2)} = ?`, a: n * n, miss: [[100 * a * a + 25, `Multiply ${a} by the next number up, not by itself.`], [2 * n, `${X(n, 2)} is ${n} × ${n}, not ${n} × 2.`], [a * (a + 1) + 25, `Write the 25 after ${a * (a + 1)}. Do not add it.`]], tip: `Multiply the tens digit, ${a}, by the next number up.`, how: `${a} × ${a + 1} = ${a * (a + 1)}. Write 25 after it: ${c(n * n)}.`, steps: squareSteps(a) };
     },
     () => {
-      const a = rnd(1, 9), n = 10 * a + 5, [what, unit] = pick([['garden', 'feet'], ['parking lot', 'meters'], ['field', 'meters'], ['courtyard', 'feet']]);
+      const a = pick(NOT_25), n = 10 * a + 5, [what, unit] = pick([['garden', 'feet'], ['parking lot', 'meters'], ['field', 'meters'], ['courtyard', 'feet']]);
       return {
         q: `A square ${what} is ${n} ${unit} long on each side. What is its area?`, a: n * n, unit: `square ${unit}`,
         miss: [[4 * n, 'That is the distance around it. The area is side × side.'], [100 * a * a + 25, `Multiply ${a} by the next number up, not by itself.`], [2 * n, `The area is ${n} × ${n}, not ${n} + ${n}.`]],
@@ -877,7 +879,7 @@ export const GRADE6: Record<string, Make[]> = {
       const { goes, r, t, far } = trip(), k = rnd(0, 2);
       const [q, a, no, how] = ([
         [`${goes} ${r} miles an hour for ${t} hours. How do you find the distance?`, `${r} × ${t}`, { [`${r} ÷ ${t}`]: `Every hour adds ${r} more miles, so the distance grows.`, [`${r} + ${t}`]: 'Miles an hour and hours cannot be added.', [`${t} ÷ ${r}`]: `Every hour adds ${r} more miles, so the distance grows.` }, `Every hour adds ${r} miles, and there are ${t} hours. So it is ${r} × ${t}.`],
-        [`${goes} ${far} miles at ${r} miles an hour. How do you find the time?`, `${far} ÷ ${r}`, { [`${far} × ${r}`]: `Every hour covers ${r} miles. Count how many times ${r} fits in ${far}.`, [`${far} − ${r}`]: `That takes away one hour. Count how many times ${r} fits in ${far}.`, [`${r} ÷ ${far}`]: `Turn it around. ${r} has to fit in ${far}.` }, `Every hour covers ${r} miles. Count how many times ${r} fits in ${far}: ${far} ÷ ${r}.`],
+        [`${goes} ${far} miles at ${r} miles an hour. How do you find the time?`, `${far} ÷ ${r}`, { [`${far} × ${r}`]: `Every hour covers ${r} miles. Count how many times ${r} fits in ${far}.`, [`${far} − ${r}`]: `That takes away the miles of one hour. Count how many times ${r} fits in ${far}.`, [`${r} ÷ ${far}`]: `Turn it around. ${r} has to fit in ${far}.` }, `Every hour covers ${r} miles. Count how many times ${r} fits in ${far}: ${far} ÷ ${r}.`],
         [`${goes} ${far} miles in ${t} hours, always at the same speed. How do you find the speed?`, `${far} ÷ ${t}`, { [`${far} × ${t}`]: `${far} miles is the whole trip. One hour is only a part of it.`, [`${far} − ${t}`]: `Share the ${far} miles equally between the ${t} hours.`, [`${t} ÷ ${far}`]: 'Turn it around. The miles are shared between the hours.' }, `Share the ${far} miles equally between the ${t} hours: ${far} ÷ ${t}.`],
       ] satisfies [string, string, Record<string, string>, string][])[k];
       return {
@@ -978,7 +980,7 @@ export const GRADE6: Record<string, Make[]> = {
       const { b, h, s } = leaning();
       return {
         q: `Four sticks make a rectangle, ${b} inches wide and ${s} inches tall. You push it so that it leans. Now it is only ${h} inches tall. What is its area now?`, a: b * h, unit: 'square inches',
-        miss: slips(b * h, [[b * s, `That was the area before the push. Now it is ${h} inches tall.`], [2 * (b + s), 'That is the distance around. The area is the space inside.'], [b * h / 2, 'Halving is for triangles.']]),
+        miss: slips(b * h, [[b * s, `That was the area before the push. Now it is ${h} inches tall.`], [b * h / 2, 'Halving is for triangles.'], [2 * (b + s), 'That is the distance around. The area is the space inside.']]),
         tip: `It is still ${b} inches wide. How tall is it now?`, how: `It is still ${b} inches wide, but only ${h} inches tall. ${b} × ${h} = ${b * h}.`,
         steps: [
           { say: `The bottom stick is still ${b} inches long. That is the base.`, line: 'base × height' },
@@ -1029,7 +1031,7 @@ export const GRADE6: Record<string, Make[]> = {
     () => {
       const [a, b, h] = [rnd(2, 6), rnd(2, 6), rnd(2, 8)], half = a * b + a * h + b * h;
       return {
-        q: `What is the surface area of a ${a} by ${b} by ${h} box?`, pic: solidBox(a, b, h), a: 2 * half, miss: slips(2 * half, [[a * b * h, 'That is the volume. The surface area is the six faces.'], [half, 'That is only three faces. A box has six, so double it.']]),
+        q: `What is the surface area of a ${a} by ${b} by ${h} box?`, pic: solidBox(a, b, h), a: 2 * half, miss: slips(2 * half, [[half, 'That is only three faces. A box has six, so double it.'], [a * b * h, 'That is the volume. The surface area is the six faces.']]),
         tip: 'First find three faces: the top, the front and one side.', how: boxHow(a, b, h), steps: boxSteps(a, b, h),
       };
     },
@@ -1037,7 +1039,7 @@ export const GRADE6: Record<string, Make[]> = {
       const e = rnd(2, 10), face = e * e;
       return {
         q: 'What is the surface area of this cube?', pic: solidBox(e, e, e), a: 6 * face,
-        miss: slips(6 * face, [[face, 'That is only one face. A cube has 6.'], [e * face, 'That is the volume. The surface area is the six faces.'], [4 * face, 'Count the top and the bottom too. A cube has 6 faces.']]),
+        miss: slips(6 * face, [[face, 'That is only one face. A cube has 6.'], [4 * face, 'Count the top and the bottom too. A cube has 6 faces.'], [e * face, 'That is the volume. The surface area is the six faces.']]),
         tip: `One face is a square. It is ${e} by ${e}.`, how: `One face is ${e} × ${e} = ${face}. A cube has 6 faces like that: 6 × ${face} = ${6 * face}.`,
         steps: [{ say: `Each face is a square. It is ${e} by ${e}.`, line: `${e} × ${e} = <b>${face}</b>` }, { say: 'A cube has 6 faces, and they are all the same.', line: `6 × ${face} = <b>${6 * face}</b>` }],
       };
@@ -1054,16 +1056,16 @@ export const GRADE6: Record<string, Make[]> = {
       let a, b, h; do { a = rnd(3, 6); b = rnd(2, 5); h = rnd(3, 8); } while (new Set([a * b, a * h, b * h, b + h]).size < 4);
       const [p, q, r] = [a * b, a * h, b * h], half = p + q + r, first = `The box is ${a} by ${b} by ${h}.`;
       const [lines, wrong, why] = pick<Work>([
-        [[first, `The faces are ${p}, ${q} and ${r}.`, `${p} + ${q} + ${r} = ${half}`, `The surface area is ${half}.`], 3, `That is only three of the six faces. Each one has a twin, so it is 2 × ${half} = ${2 * half}.`],
+        [[first, `Three of the faces are ${p}, ${q} and ${r}.`, `${p} + ${q} + ${r} = ${half}`, `The surface area is ${half}.`], 3, `That is only three of the six faces. Each one has a twin, so it is 2 × ${half} = ${2 * half}.`],
         [[first, `${a} × ${b} × ${h} = ${a * b * h}`, `The surface area is ${a * b * h}.`], 1, 'That is the volume, the space in the box. The surface area is its six faces.'],
-        [[first, `The faces are ${p}, ${q} and ${b + h}.`, `${p} + ${q} + ${b + h} = ${p + q + b + h}`, `The surface area is 2 × ${p + q + b + h} = ${2 * (p + q + b + h)}.`], 1, `The side is ${b} by ${h}. Its area is ${b} × ${h} = ${r}, not ${b} + ${h}.`],
+        [[first, `Three of the faces are ${p}, ${q} and ${b + h}.`, `${p} + ${q} + ${b + h} = ${p + q + b + h}`, `The surface area is 2 × ${p + q + b + h} = ${2 * (p + q + b + h)}.`], 1, `The side is ${b} by ${h}. Its area is ${b} × ${h} = ${r}, not ${b} + ${h}.`],
       ]);
       return { kind: 'mistake', q: 'Someone wants the surface area of this box. Which line has the mistake?', pic: solidBox(a, b, h), lines, a: wrong, why, how: boxHow(a, b, h), steps: boxSteps(a, b, h) };
     },
     () => {
       const [a, b, h] = inOrder(some(3, () => pick([5, 8, 10, 12, 15, 20]))).reverse(), half = a * b + a * h + b * h, [what, cover] = pick([['A gift box', 'How much paper covers all its faces?'], ['A wooden box', 'You paint every face of it. How big is the area you paint?']]);
       return {
-        q: `${what} is ${a} cm long, ${b} cm wide and ${h} cm tall. ${cover}`, a: 2 * half, unit: 'square cm', miss: slips(2 * half, [[a * b * h, 'That is how much fits in the box. You need the area of its six faces.'], [half, 'That is only three faces. A box has six, so double it.']]),
+        q: `${what} is ${a} cm long, ${b} cm wide and ${h} cm tall. ${cover}`, a: 2 * half, unit: 'square cm', miss: slips(2 * half, [[half, 'That is only three faces. A box has six, so double it.'], [a * b * h, 'That is how much fits in the box. You need the area of its six faces.']]),
         tip: 'First find three faces: the top, the front and one side.', how: boxHow(a, b, h), steps: boxSteps(a, b, h),
       };
     },
@@ -1082,7 +1084,7 @@ export const GRADE6: Record<string, Make[]> = {
       };
     },
     () => {
-      const m = rnd(6, 20), d = shuffle([-rnd(1, 4), rnd(1, 5), rnd(-3, 3)]), xs = d.map(k => m + k), known = 3 * m + d[0] + d[1] + d[2], last = 4 * m - known;
+      const { m, d } = find(() => ({ m: rnd(6, 20), d: shuffle([-rnd(1, 4), rnd(1, 5), rnd(-3, 3)]) }), ({ m, d }) => m > d[0] + d[1] + d[2]), xs = d.map(k => m + k), known = 3 * m + d[0] + d[1] + d[2], last = 4 * m - known;
       return {
         q: `Four numbers have mean ${m}. Three of them are ${xs.join(', ')}. What is the fourth?`, a: last,
         miss: slips(last, [[4 * m, 'That is the total of all four. Take away the three you know.'], [m, 'That is the mean. Find the total of all four numbers first.']]), tip: `First find the total of all four numbers: 4 × ${m}.`,
@@ -1179,9 +1181,10 @@ export const GRADE6: Record<string, Make[]> = {
         steps: [{ say: `The bars tell how far ${x} is from 0. It is ${n} steps.`, line: `|${x}| = ${n}` }, { say: `Two numbers are ${n} steps from 0. One is on each side.`, line: `−${n} and ${n}` }, { say: 'Negative numbers are on the left of 0.', line: `${x} = <b>−${n}</b>` }] };
     },
     () => {
-      const n = rnd(3, 9), near = n - rnd(1, 2), far = n + rnd(1, 4), all = shuffle([-far, far, -near, near, 0].slice(0, 4 + rnd(0, 1)));
-      return { kind: 'all', q: `Which numbers are more than ${n} away from 0?`, all: all.map(k => ({ x: neg(k), fits: Math.abs(k) > n, why: `${neg(k)} is ${Math.abs(k)} away from 0${Math.abs(k) > n ? '' : `, and that is not more than ${n}`}.` })), how: `−${far} and ${far} are both ${far} away from 0. The side does not matter.`,
-        steps: [{ say: 'Only the distance counts, not the side. Take the minus signs away.', line: `|−${far}| = <b>${far}</b>` }, { say: `${far} is more than ${n}. So both −${far} and ${far} fit.`, line: `${far} &gt; ${n}` }, { say: `${near} is less than ${n}. So −${near} and ${near} are too close.`, line: `${near} &lt; ${n}` }] };
+      const n = rnd(3, 9), near = n - rnd(1, 2), far = n + rnd(1, 4), many = rnd(1, 3), fits = shuffle([-far, far, pick([-1, 1]) * (far + rnd(1, 3))]).slice(0, many);
+      const all = shuffle([...fits, ...shuffle([-n, n, -near, near, 0]).slice(0, rnd(4, 5) - many)]), away = (k: number) => `${neg(k)} is ${Math.abs(k)} away from 0`;
+      return { kind: 'all', q: `Which numbers are more than ${n} away from 0?`, all: all.map(k => ({ x: neg(k), fits: fits.includes(k), why: `${away(k)}${fits.includes(k) ? '' : `, and that is not more than ${n}`}.` })), how: `Only the distance from 0 counts, not the side. ${fits.map(away).join('. ')}.`,
+        steps: all.map((k, i) => ({ say: `${i ? '' : 'Only the distance counts, not the side. '}${away(k)}. That is ${fits.includes(k) ? '' : 'not '}more than ${n}.`, line: `|${neg(k)}| = <b>${Math.abs(k)}</b>` })) };
     },
   ],
   unitrate: [
@@ -1239,7 +1242,7 @@ export const GRADE6: Record<string, Make[]> = {
       };
     },
     () => {
-      const { many, one, k } = buy(), u = pick([2, 4, 5, 10]), total = k * u, n = k + rnd(2, 4), first = `${k} ${many} cost $${total}.`;
+      const { many, one, k, u, total } = find(buy, ({ u }) => [2, 4, 5, 10].includes(u)), n = k + rnd(2, 4), first = `${k} ${many} cost $${total}.`;
       const [lines, a, why] = pick<Work>([
         [[`${first} How much is one ${one}?`, `${k} ÷ ${total} = ${1 / u}`, `One ${one} costs $${(1 / u).toFixed(2)}.`], 1, `The money is shared, so it comes first: $${total} ÷ ${k} = $${u}.`],
         [[`${first} How much do ${n} ${many} cost?`, `One costs $${total} ÷ ${k} = $${u}.`, `${u} + ${n} = ${u + n}`, `${n} ${many} cost $${u + n}.`], 2, `One costs $${u}, so ${n} cost ${n} times as much: ${n} × $${u} = $${n * u}.`],
@@ -1319,9 +1322,9 @@ export const GRADE6: Record<string, Make[]> = {
       return { q: 'What is the missing number?', pic: percentBar(show('part', `${s.a}`), show('whole', `${s.w}`), show('percent', `${s.p}%`), s.p), ...findShare(ask, s) };
     },
     () => {
-      const s = share(), { p, w, a } = s, ask = pick<Missing>(['percent', 'whole', 'part']), were = a === 1 ? 'is' : 'are';
+      const s = find(share, ({ a }) => a > 1), { p, w, a } = s, ask = pick<Missing>(['percent', 'whole', 'part']);
       const story = pick<Record<Missing, string>>([
-        { percent: `A parking lot has ${w} spaces, and ${a} of them ${were} taken. What percent is that?`, whole: `${a} spaces in a parking lot are taken. That is ${p}% of them. How many spaces does the lot have?`, part: `A parking lot has ${w} spaces, and ${p}% of them are taken. How many spaces are taken?` },
+        { percent: `A parking lot has ${w} spaces, and ${a} of them are taken. What percent is that?`, whole: `${a} spaces in a parking lot are taken. That is ${p}% of them. How many spaces does the lot have?`, part: `A parking lot has ${w} spaces, and ${p}% of them are taken. How many spaces are taken?` },
         { percent: `A test has ${w} questions. A student gets ${a} right. What percent is that?`, whole: `A student gets ${a} questions right on a test. That is ${p}% of the test. How many questions does it have?`, part: `A test has ${w} questions. A student gets ${p}% of them right. How many questions is that?` },
         { percent: `A book has ${w} pages. You have read ${a} of them. What percent is that?`, whole: `You have read ${a} pages of a book. That is ${p}% of it. How many pages does the book have?`, part: `A book has ${w} pages. You have read ${p}% of them. How many pages is that?` },
       ]);

@@ -170,7 +170,7 @@ const turnSteps = (k: number, n: number, first: Html, what: string): Stop[] => {
   ];
 };
 /** A circle cut into n equal slices, with k of them blue. */
-const pie = (n: number, k: number) => `<svg class="les wk" viewBox="0 0 320 156" role="img" aria-label="A circle cut into ${n} equal slices. ${k} of them are blue.">${dot(160, 78, 'k0', 70)}${arc(160, 78, 70, 0, 360 * k / n, 'k1 hi', '', true)}${line(each(n, j => `M160 78L${polar(160, 78, 70, 360 * j / n).map(v => v.toFixed(2)).join(' ')}`), 'thin2')}</svg>`;
+const pie = (n: number, k: number) => `<svg class="les wk" viewBox="0 0 320 156" role="img" aria-label="A circle cut into ${n} equal slices. ${k} of them ${k > 1 ? 'are' : 'is'} blue.">${dot(160, 78, 'k0', 70)}${arc(160, 78, 70, 0, 360 * k / n, 'k1 hi', '', true)}${line(each(n, j => `M160 78L${polar(160, 78, 70, 360 * j / n).map(v => v.toFixed(2)).join(' ')}`), 'thin2')}</svg>`;
 
 /** From one of sin and cos to the other. p² + q² = z². */
 const otherSteps = (have: string, want: string, p: number, q: number, z: number): Stop[] => [

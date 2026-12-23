@@ -2,7 +2,7 @@ import { box, say } from '../draw';
 import { letters, plane } from '../figures';
 import { F, X, c, i, nb, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { ChoiceProblem, Html, Make, Stop } from '../types';
-import { WHICH, one, point, sg, sift } from './parts';
+import { WHICH, find, list, one, point, sg, sift } from './parts';
 import type { Option } from './parts';
 
 const x = i('x'), y = i('y'), a = i('a'), b = i('b'), C = i('c'), AC = i('ac');
@@ -94,7 +94,7 @@ const partSteps = (p: number, q: number): Stop[] => [
 function fourParts(top: Html, side: Html, areas: [Html, Html, Html, Html], wide = 56) {
   const x0 = 84, y0 = 28, heard = (s: Html) => s === '?' ? 'unknown' : s.replace(/<[^>]+>/g, '') || 'not given';
   const put = (px: number, py: number, s: Html, k = '') => say(px, py, letters(s), `${k} ${s === '?' ? 't2' : ''}`), part = (px: number, py: number, w: number, h: number, k: string, s: Html) => box(px, py, w, h, k) + put(px + w / 2, py + h / 2 + 7, s);
-  return `<svg class="les wk" viewBox="0 0 320 178" role="img" aria-label="A rectangle cut into four parts. Top: x and ${heard(top)}. Side: x and ${heard(side)}. Areas. Big part: ${heard(areas[0])}. Right strip: ${heard(areas[1])}. Bottom strip: ${heard(areas[2])}. Corner: ${heard(areas[3])}.">`
+  return `<svg class="les wk" viewBox="0 0 320 178" role="img" aria-label="A ${wide === 44 ? 'square' : 'rectangle'} cut into four parts. Top: x and ${heard(top)}. Side: x and ${heard(side)}. Areas. Big part: ${heard(areas[0])}. Right strip: ${heard(areas[1])}. Bottom strip: ${heard(areas[2])}. Corner: ${heard(areas[3])}.">`
     + put(x0 + 48, 20, x) + put(x0 + 96 + wide / 2, 20, top) + put(x0 - 10, 82, x, 'end') + put(x0 - 10, 153, side, 'end')
     + part(x0, y0, 96, 96, 'k1', areas[0]) + part(x0 + 96, y0, wide, 96, 'k0', areas[1]) + part(x0, y0 + 96, 96, 44, 'k0', areas[2]) + part(x0 + 96, y0 + 96, wide, 44, 'k2', areas[3]) + '</svg>';
 }
@@ -158,7 +158,7 @@ const through = (m: number, p: number, q: number) => `${y} ${sg(-q)} = ${some(m,
 /** From the point (p, q) to the height at x = k. up: what one step to the right does. */
 const walkSteps = (m: number, p: number, q: number, k: number): Stop[] => [
   { say: `Count the steps to the right, from ${neg(p)} to ${k}.`, line: `${k} − ${par(p)} = <b>${k - p}</b>` },
-  { say: `Each step changes ${y} by ${neg(m)}. There are ${k - p} steps.`, line: `${neg(m)} × ${k - p} = <b>${neg(m * (k - p))}</b>` },
+  { say: `Each step changes ${y} by ${neg(m)}. There ${k - p > 1 ? `are ${k - p} steps` : 'is 1 step'}.`, line: `${neg(m)} × ${k - p} = <b>${neg(m * (k - p))}</b>` },
   { say: `Start at the point. There, ${y} is ${neg(q)}. ${m < 0 ? 'Go down' : 'Go up'} ${Math.abs(m * (k - p))}.`, line: `${neg(q)} ${sg(m * (k - p))} = <b>${neg(q + m * (k - p))}</b>` },
 ];
 
@@ -445,7 +445,7 @@ export const GRADE9: Record<string, Make[]> = {
       };
     },
     () => {
-      const [q, p] = pick([[3, 1], [4, 1], [5, 1], [5, 2], [4, 2], [3, 2], [6, 1], [6, 2], [5, 3], [4, 3], [6, 3]]), v = 5 * (q - p), h = 5 * p * q, D = v * v + 20 * h, root = Math.sqrt(D), who = pick(['A ball is thrown up from a balcony.', 'A stone is thrown up from a bridge.', 'A ball is thrown up from a tower.']);
+      const [q, p] = pick([[3, 1], [4, 1], [5, 1], [5, 2], [4, 2], [3, 2], [6, 1], [6, 2], [5, 3], [4, 3], [6, 3]]), v = 5 * (q - p), h = 5 * p * q, D = v * v + 20 * h, root = Math.sqrt(D), who = pick(['A stone is thrown up from a bridge.', 'A ball is thrown up from a tower.', h > 30 ? 'A stone is thrown up from a cliff.' : 'A ball is thrown up from a balcony.']);
       return {
         q: `${who} After ${i('t')} seconds, its height in meters is ${poly(-5, v, h).replaceAll(x, i('t'))}. After how many seconds does it reach the ground?`, a: q, unit: 'seconds',
         miss: slips(q, [[-p, 'That is a solution too, but a time cannot be negative. Find the other one.'], [p, `One solution is −${p}. The time is the other solution, the positive one.`], [h, 'That is how high it starts. On the ground, the height is 0.']]),
@@ -481,10 +481,8 @@ export const GRADE9: Record<string, Make[]> = {
     () => {
       const [p, q] = solutions(), B = -(p + q), K = p * q, worth = (n: number) => n * n + B * n + K;
       const option = (n: number): Option => [neg(n), `Put in ${neg(n)} for ${x}. ${worth(n) ? `It comes out as ${neg(worth(n))}, not as 0.` : 'It comes out as 0, so this is a solution.'}`, `${n * n} ${sg(B * n)} ${sg(K)} = ${neg(worth(n))}`];
-      return {
-        kind: 'all', q: `Which numbers are solutions of ${poly(1, B, K)} = 0?`, how: `Put each number in for ${x}. It is a solution when the left side comes out as 0. Here that happens for ${neg(p)} and ${neg(q)}.`,
-        ...sift([p, q].map(option), [...new Set([-p, -q, -B, B, K, p + 1, q - 1])].filter(n => n && worth(n) && Math.abs(n) < 13).map(option)),
-      };
+      const picked = sift([p, q].map(option), [...new Set([-p, -q, -B, B, K, p + 1, q - 1])].filter(n => n && worth(n) && Math.abs(n) < 13).map(option));
+      return { kind: 'all', q: `Which numbers are solutions of ${poly(1, B, K)} = 0?`, how: `Put each number in for ${x}. It is a solution when the left side comes out as 0. Here that happens for ${list(picked.all.filter(o => o.fits).map(o => o.x))}.`, ...picked };
     },
   ],
   ptslope: [
@@ -584,7 +582,7 @@ export const GRADE9: Record<string, Make[]> = {
       };
     },
     () => {
-      const m = pick([2, 3, 4, 5]), z = pick([-1, 1]) * rnd(2, 9), w = rnd(1, 9), K = m * z, first = `${m}${x} ${sg(-K)}`, big = Math.max(z, -w);
+      const m = pick([2, 3, 4, 5]), [z, w] = find(() => [pick([-1, 1]) * rnd(2, 9), rnd(1, 9)], ([z, w]) => z !== -w), K = m * z, first = `${m}${x} ${sg(-K)}`, big = Math.max(z, -w);
       return {
         q: `(${first})(${x} + ${w}) = 0. What is the ${big === z ? 'larger' : 'smaller'} solution?`, a: z,
         miss: slips(z, [[-w, `That is the ${big === z ? 'smaller' : 'larger'} solution. It comes from the second factor.`], [K, `That is what ${m}${x} is. Divide it by ${m} to get ${x}.`], [-z, `Check the sign. ${m} × ${par(-z)} ${sg(-K)} is ${neg(-2 * K)}, not 0.`], [-K, `Set ${first} equal to 0. Move the number to the other side first, then divide by ${m}.`]]),
@@ -647,10 +645,8 @@ export const GRADE9: Record<string, Make[]> = {
         const [m, k] = [worth(n, p), worth(n, q)], zero = m && k ? '' : m ? 'second' : 'first';
         return [neg(n), zero ? `Put in ${neg(n)} for ${x}. The ${zero} factor is 0, so the product is 0.` : `Put in ${neg(n)} for ${x}. No factor is 0, so the product is not 0.`, `${neg(m)} × ${par(k)} = ${neg(m * k)}`];
       };
-      return {
-        kind: 'all', q: `Which numbers are solutions of ${factors.join('')} = 0?`, how: `One of the factors has to be 0. That happens for ${neg(p)} and ${neg(q)}.`,
-        ...sift([p, q].map(option), [...new Set([-p, -q, 0, 1, p + q, p - q, 2 * q, q + 2])].filter(n => n !== p && n !== q).map(n => option(n || 0))),
-      };
+      const picked = sift([p, q].map(option), [...new Set([-p, -q, 0, 1, p + q, p - q, 2 * q, q + 2])].filter(n => n !== p && n !== q).map(n => option(n || 0)));
+      return { kind: 'all', q: `Which numbers are solutions of ${factors.join('')} = 0?`, how: `One of the factors has to be 0. Here that happens for ${list(picked.all.filter(o => o.fits).map(o => o.x))}.`, ...picked };
     },
   ],
   sumprod: [
@@ -899,7 +895,7 @@ export const GRADE9: Record<string, Make[]> = {
       const p = rnd(1, 12), D = rnd(2, 9), from = rnd(2, 5), jumps = rnd(3, 6), to = from + jumps, low = p + (from - 1) * D, high = p + (to - 1) * D;
       return {
         q: `In a sequence, the same number is added each time. The ${nth(from)} term is ${low}, and the ${nth(to)} term is ${high}. Which number is added?`, a: D,
-        miss: slips(D, [[high - low, `That is what all ${jumps} jumps add together. Divide it by ${jumps}.`], ...(high - low) * 10 % to ? [] : [[(high - low) / to, `From the ${nth(from)} term to the ${nth(to)} there are ${jumps} jumps, not ${to}.`] satisfies [number, Html]], [jumps, `That is how many jumps there are. How much does each one add?`]]),
+        miss: slips(D, [[high - low, `That is what all ${jumps} jumps add together. Divide it by ${jumps}.`], [jumps, `That is how many jumps there are. How much does each one add?`], ...(high - low) * 10 % to ? [] : [[(high - low) / to, `From the ${nth(from)} term to the ${nth(to)} there are ${jumps} jumps, not ${to}.`] satisfies [number, Html]]]),
         tip: `How many jumps is it from the ${nth(from)} term to the ${nth(to)}? How much do they add together?`,
         how: `There are ${to} − ${from} = ${jumps} jumps, and they add ${high} − ${low} = ${high - low}. ${high - low} ÷ ${jumps} = ${D}.`,
         steps: [

@@ -40,6 +40,7 @@ function checkText(where, all, sample) {
     if (/[1-9]\d*\.\d{8,}|\d\.\d{12,}/.test(text.replace(/<svg.*?<\/svg>/gs, '').replace(/\w+="[^"]*"/g, ''))) add(faults, where, 'has a number that is not rounded', text);
     if (/—/.test(text)) add(faults, where, 'has a long dash', text);
     if (/\ba (8\d*|11|18)(?![\d,.]*\d)|\ban (?!8|11\b|18\b)\d/i.test(plain(text))) add(faults, where, 'says a for an, or an for a', text);
+    const many = plain(text).match(/(?<![\d.,/)×÷+−^] ?)\b1 (?!less|is|was|has|plus|minus|times|across|goes|makes|gives|stays|comes|does|means|leaves|fits|divides|stands|says|as|changes|becomes|counts)([a-z]+s)\b(?! than)/); if (many) add(faults, where, 'says 1 of something in the plural', `${many[0]}   in   ${text}`);
     if (/(^|[^\d.])-\d/.test(text.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]*>/g, ''))) add(faults, where, 'has a hyphen for a minus sign (use neg)', text);
     if (/\+ −\d|− −\d/.test(plain(text))) add(faults, where, 'has two signs in a row (use par)', text);
     const wrong = falseSum(text); if (wrong) add(faults, where, 'has a sum that is not true', `${wrong}   in   ${text}`);
@@ -85,7 +86,7 @@ function checkProblem(where, p) {
     const end = steps.slice(-2).map(s => `${plain(s.line ?? '')} ${plain(s.say)}`).join(' ').replace(/(\d),(?=\d{3})/g, '$1');
     if (p.kind === undefined) { const a = p.choices ? plain(p.a) : p.show ? plain(p.show) : `${Math.abs(+p.a.toFixed(4))}`; if (!end.replace(/\s/g, '').includes(a.replace(/(\d),(?=\d{3})/g, '$1').replace(/\s/g, '').replace(/^[−$]/, ''))) add(notes, where, 'the answer is not in the last two steps', `${plain(p.q)} ${a} · ${end}`); }
   }
-  if (/undefined|NaN/.test(answer(p))) bad('has no answer to show', answer(p));
+  checkText(where, [answer(p)]);
   if (p.kind === 'mistake') {
     if (!Number.isInteger(p.a) || p.a < 1 || p.a >= lines.length) bad('has its mistake in no line');
     if (new Set(lines).size < lines.length) bad('has the same line twice', lines.map(plain).join(' | '));
@@ -140,6 +141,12 @@ for (const card of CARDS) {
   const w = WALKS[id];
   if (w) { checkText(`${id} walk`, w.flatMap(s => [s.say, s.ask ?? '', ...(s.miss ?? []).map(m => m[1])])); checkLines(`${id} walk`, w); if (!w.some(s => s.ask)) silent.push(id); }
   (kinds[g] ??= []).push(`${id} (${what.join(', ')})`);
+}
+/** Times tricks: the number each one is for. A problem with the number of another one could be solved with that. */
+const TRICKS = { x4: 4, x5: 5, x9: 9, x11: 11, x25: 25, x99: 99, sq5: 0 };
+for (const id of Object.keys(TRICKS).filter(only)) for (const make of PROBLEMS[id]) for (let run = 0; run < RUNS; run++) {
+  const p = make(), numbers = p.kind ? [] : plain(p.q).replace(/,(?=\d{3})/g, '').match(/\d+/g) ?? [], other = Object.keys(TRICKS).find(k => k !== id && numbers.includes(`${TRICKS[k]}`));
+  if (other) add(faults, id, `can be solved with ${other}, and mixed practice asks which rule it needs`, p.q);
 }
 const inGroup = new Set();
 for (const { id: group, rules } of ALIKE) for (const id of Object.keys(rules)) {

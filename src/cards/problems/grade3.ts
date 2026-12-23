@@ -38,7 +38,7 @@ function groupSteps(k: number, z: number, swapped = false): Stop[] {
   return swapped ? [{ say: `This is ${z} ${z ? 'group' : 'groups'} of ${k}.`, line: `<u>${z} × ${k}</u>` }, last]
     : [{ say: 'You can swap the two numbers. The answer stays the same.', line: `<u>${k} × ${z}</u>` }, { say: `Now it is ${z} ${z ? 'group' : 'groups'} of ${k}.`, line: `= <u><b>${z} × ${k}</b></u>` }, last];
 }
-const groupSlips = (k: number, z: number): [number, string][] => z ? [[1, `1 group of ${k} is ${k}, not 1.`], [k + 1, 'That is adding 1. Here you multiply.']] : [[k, `That is ${k} × 1. Here you have 0 groups.`]];
+const groupSlips = (k: number, z: number): [number, string][] => z ? [[1, `${k} × 1 is ${k}, not 1.`], [k + 1, 'That is adding 1. Here you multiply.']] : [[k, `That is ${k} × 1. Here it is times 0.`]];
 const GROUP_STORIES: [z: number, ask: (k: number) => string][] = [
   [0, k => `There are ${k} jars. Each jar has 0 beans in it. How many beans are there?`],
   [1, k => `There are ${k} cups. Each cup has 1 straw. How many straws are there?`],
@@ -100,7 +100,7 @@ const aroundSteps = (p: number, q: number): Stop[] => [
 const aroundHow = (p: number, q: number) => `${p} + ${q} = ${p + q}. Double it: ${p + q} + ${p + q} = ${2 * (p + q)}.`;
 const aroundSlips = (p: number, q: number) => slips(2 * (p + q), [[p + q, 'That is only half of the way around. Double it.'], [p * q, 'That is the area. Add the sides instead.'], [2 * p + q, `That is only three sides. One more side of ${q} is missing.`]]);
 const AROUND_STORIES = [
-  (p: number, q: number) => `A yard is ${p} feet long and ${q} feet wide. A fence goes all the way around. How many feet long is the fence?`,
+  (p: number, q: number) => `A garden is ${p} feet long and ${q} feet wide. A fence goes all the way around. How many feet long is the fence?`,
   (p: number, q: number) => `A pool is ${p} yards long and ${q} yards wide. You walk around it once. How many yards do you walk?`,
   (p: number, q: number) => `A picture is ${p} inches long and ${q} inches high. You put tape along all its sides. How many inches of tape do you need?`,
 ];
@@ -236,7 +236,7 @@ export const GRADE3: Record<string, Make[]> = {
     () => {
       const k = pick(FOURS), wrong: [string, string][] = [[`${k} + ${k}`, `${k} + ${k} is ${2 * k}. That is only 2 times ${k}.`], [`${2 * k} + ${k}`, `${2 * k} + ${k} is ${3 * k}. That is only 3 times ${k}.`], [`${2 * k} + 4`, `${2 * k} + 4 is ${2 * k + 4}. That is 2 times ${k}, and 4 more.`], [`${k} + 4`, `${k} + 4 is ${k + 4}. That is adding 4, not 4 times.`]], three = shuffle(wrong).slice(0, 3), twice = pick([true, false]);
       return {
-        q: `Which of these is as much as 4 × ${k}?`, ...one(twice ? `${k} × 2 × 2` : `${2 * k} + ${2 * k}`, three.map(([x]) => x)),
+        q: `Which of these is the same as 4 × ${k}?`, ...one(twice ? `${k} × 2 × 2` : `${2 * k} + ${2 * k}`, three.map(([x]) => x)),
         no: Object.fromEntries(three), how: `${doubleHow(k)}${twice ? ` × 2 means double, so that is ${k} × 2 × 2.` : ''}`,
         steps: [...doubleSteps(k), { say: `4 × ${k} is double, and double again.${twice ? ' Each × 2 means double.' : ''}`, line: `4 × ${k} = ${twice ? `${k} × 2 × 2` : `${2 * k} + ${2 * k}`}` }],
       };
@@ -341,7 +341,7 @@ export const GRADE3: Record<string, Make[]> = {
         [[start, `1 row: ${p} squares`, `${q} rows: ${p} + ${q} = ${p + q}`], 2, `${q} rows of ${p} means ${q} times ${p}. That is ${p * q}.`],
         [[start, `${p} + ${q} = ${p + q}`, `${p + q} + ${p + q} = ${2 * (p + q)}`], 1, `This goes around the edge. The area is inside: ${p} × ${q}.`],
         [[start, `1 row: ${p} squares`, `${q} rows: ${p} × ${q} = ${p * (q - 1)}`], 2, `${p * (q - 1)} is only ${q - 1} rows. One more row of ${p} makes ${p * q}.`],
-        [[start, `5 rows: 5 × ${p} = ${5 * p}`, `${rest} more: ${rest} × ${p} = ${rest * p}`, `all: ${5 * p} − ${rest * p} = ${5 * p - rest * p}`], 3, `The ${rest} more ${rest > 1 ? 'rows come' : 'row comes'} to the 5 rows. So add: ${5 * p} + ${rest * p} = ${p * q}.`],
+        [[start, `5 rows: 5 × ${p} = ${5 * p}`, `${rest} more: ${rest} × ${p} = ${rest * p}`, `all: ${5 * p} − ${rest * p} = ${5 * p - rest * p}`], 3, `Add the ${rest} more ${rest > 1 ? 'rows' : 'row'} to the 5 rows: ${5 * p} + ${rest * p} = ${p * q}.`],
       ]);
       return { kind: 'mistake', q: WHICH, lines, a, why, how: `${q} rows of ${p} squares: ${p} × ${q} = ${p * q}.`, steps: rows(p, q) };
     },
@@ -464,7 +464,7 @@ export const GRADE3: Record<string, Make[]> = {
       const h = rnd(1, 9), t = rnd(2, 8), o = pick(t > 4 ? [1, 2, 3, 4] : [6, 7, 8, 9]), any = rnd(1, 9), of = (ones: number) => 100 * h + 10 * t + ones, first = (k: number) => `${k} to the nearest ten`, low = rnd(1, 4), high = rnd(6, 9);
       const { k, lines, a, why } = pick([
         { k: of(o), lines: [first(of(o)), `look at the ${t}`, t > 4 ? `${t} is 5 or more: go up` : `${t} is 4 or less: stay`, `answer: ${of(t > 4 ? 10 : 0)}`], a: 1, why: `${t} is the tens digit. Look at the digit to the right of it, the ${o}.` },
-        { k: of(low), lines: [first(of(low)), `look at the ${low}`, `${low} is 4 or less: go down`, `answer: ${of(-10)}`], a: 2, why: `4 or less means that the ${t} stays. ${of(low)} is closer to ${of(0)} than to ${of(-10)}.` },
+        { k: of(low), lines: [first(of(low)), `look at the ${low}`, `${low} is 4 or less: 1 ten less`, `answer: ${of(-10)}`], a: 2, why: `4 or less means that the ${t} stays. ${of(low)} is closer to ${of(0)} than to ${of(-10)}.` },
         { k: of(high), lines: [first(of(high)), `look at the ${high}`, `${high} is 5 or more: go up`, `answer: ${of(10 + high)}`], a: 3, why: `The next ten is ${of(10)}. The ones turn into 0.` },
         { k: of(5), lines: [first(of(5)), 'look at the 5', '5 is the middle: stay', `answer: ${of(0)}`], a: 2, why: '5 is in the middle. People agreed that it goes up.' },
         { k: of(any), lines: [first(of(any)), `look at the ${any}`, any > 4 ? `${any} is 5 or more: go up` : `${any} is 4 or less: stay`, `answer: ${100 * (h + (t > 4 ? 1 : 0))}`], a: 3, why: `That is the nearest hundred. The nearest ten is ${rounding(of(any), 10).a}.` },

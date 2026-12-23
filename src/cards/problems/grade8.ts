@@ -4,7 +4,7 @@ import { angles, ball, cone, cylinder, parallels, plane, rectangle, rightTriangl
 import type { Size } from '../figures';
 import { F, X, c, gcd, i, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { Html, Make, NumberProblem, Stop } from '../types';
-import { TRIPLES, WHICH, fr, isPrime, list, one, point, sg, sift } from './parts';
+import { TRIPLES, WHICH, find, fr, isPrime, list, one, point, sg, sift } from './parts';
 import type { Option } from './parts';
 
 const x = i('x'), y = i('y');
@@ -228,7 +228,7 @@ const canSteps = (r: number, h: number, last = 'That is the volume.'): Stop[] =>
   { say: `First find the circle at the bottom. Its area is π × radius × radius.`, line: `π × ${r} × ${r} = <b>${r * r}π</b>` },
   { say: `The height is ${h}. Multiply the circle by it. ${last}`, line: `${r * r}π × ${h} = <b>${c(r * r * h)}π</b>` },
 ];
-const canSlips = (r: number, h: number): Miss => slips(r * r * h, [[2 * r * h, `${X(r, 2)} is ${r} × ${r}, not ${r} × 2.`], [r * h, 'Square the radius first.'], [4 * r * r * h, `You used the whole width, ${2 * r}. The radius is half of it.`], [r * r, 'That is the circle at the bottom. Now multiply it by the height.'], [r * r * h / 3, 'Taking a third is for a cone.']]);
+const canSlips = (r: number, h: number): Miss => slips(r * r * h, [[r * r, 'That is the circle at the bottom. Now multiply it by the height.'], [2 * r * h, `${X(r, 2)} is ${r} × ${r}, not ${r} × 2.`], [r * h, 'Square the radius first.'], [4 * r * r * h, `You used the whole width, ${2 * r}. The radius is half of it.`], [r * r * h / 3, 'Taking a third is for a cone.']]);
 const half = (d: number): Stop => ({ say: 'The width goes all the way across. The radius is half of it.', line: `${d} ÷ 2 = <b>${d / 2}</b>` });
 const coneSteps = (r: number, h: number, last = 'A cone is a third of the can around it.'): Stop[] => [
   { say: 'Think of a can with the same circle and the same height. First find the circle.', line: `π × ${r} × ${r} = <b>${r * r}π</b>` },
@@ -315,7 +315,7 @@ export const GRADE8: Record<string, Make[]> = {
     () => ({
       kind: 'all', q: 'Which numbers are prime?', how: 'A prime has exactly two factors: 1 and itself.',
       ...sift(
-        [[`2`, '2 is prime. Only 1 and 2 go into it. It is the only even prime.', '2 = 1 × 2'], ...[11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97].map((n): Option => [`${n}`, `Try ${list(primesBelow(stopAt(n)))}. None of them goes into ${n}.`, `${n} = 1 × ${n}`])],
+        [[`2`, '2 is prime. Only 1 and 2 go into it. It is the only even prime.', '2 = 1 × 2'], ...[11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97].map((n): Option => [`${n}`, `Try ${list(primesBelow(stopAt(n)))}. ${n < 25 ? 'Neither' : 'None'} of them goes into ${n}.`, `${n} = 1 × ${n}`])],
         [['1', 'A prime has exactly two factors. 1 has only one, and that is 1.', '1 = 1 × 1'], ...[[3, 9], [3, 11], [3, 13], [3, 17], [3, 19], [3, 29], [5, 7], [5, 13], [7, 7], [7, 11], [7, 13], [7, 17], [11, 11], [11, 13]].map(([y, z]): Option => [`${y * z}`, `${y} goes into ${y * z}, so it is not prime.`, `${y * z} = ${y} × ${z}`])],
       ),
     }),
@@ -528,7 +528,7 @@ export const GRADE8: Record<string, Make[]> = {
     () => {
       const [v, a, b] = pick([[2, 6, 2], [2, 6, 3], [2, 8, 4], [3, 6, 3], [5, 6, 3], [10, 8, 4], [10, 6, 2], [3, 6, 2]]), e = a - b, [p, q, r] = pick([[5, 4, 3], [2, 4, 3], [7, 3, 2], [6, 2, 4], [9, 3, 4], [4, 6, 5], [8, 7, 3]]), first = F(X(v, a), X(v, b)), two = F(`${X(x, p)} · ${X(x, q)}`, X(x, r));
       const [lines, at, why, steps]: Worked = pick<Worked>([
-        [[first, `= ${X(v, `${a} ÷ ${b}`)}`, `= ${X(v, a / b)}`, `= ${v ** (a / b)}`], 1, `Each ${v} on the bottom cancels one on the top. So subtract the exponents.`, andValue(cancelSteps(v, a, b), v, e)],
+        [[first, `= ${X(v, `${a} ÷ ${b}`)}`, `= ${X(v, a / b)}`, `= ${c(v ** (a / b))}`], 1, `Each ${v} on the bottom cancels one on the top. So subtract the exponents.`, andValue(cancelSteps(v, a, b), v, e)],
         [[first, `= ${X(1, `${a} − ${b}`)}`, `= ${X(1, e)}`, '= 1'], 1, `The base stays ${v}. ${v} ÷ ${v} is 1 for each pair that cancels, but ${e} copies of ${v} are left on top.`, andValue(cancelSteps(v, a, b), v, e)],
         [[first, `= ${X(v, `${a} − ${b}`)}`, `= ${X(v, e)}`, `= ${v * e}`], 3, `${X(v, e)} is ${copies(v, e)}. That is ${c(v ** e)}, not ${v} × ${e}.`, andValue(cancelSteps(v, a, b), v, e)],
         [[two, `= ${F(X(x, p + q), X(x, r))}`, `= ${X(x, `${p + q} ÷ ${r}`)}`, `= ${X(x, (p + q) / r)}`], 2, `Each ${x} on the bottom cancels one on the top. So subtract ${r} from ${p + q}.`, [
@@ -1286,7 +1286,7 @@ export const GRADE8: Record<string, Make[]> = {
       };
     },
     () => {
-      const [a, b, far] = outer(), touch = pick([true, false]);
+      const [a, b, far] = find(outer, ([, b, far]) => b !== far), touch = pick([true, false]);
       const [lines, at, why]: Slip = touch
         ? [['Find the angle marked ?', `Take the angles ${a}° and ${far}°`, `${a}° + ${far}° = ${a + far}°`, `? = ${a + far}°`], 1, `The ${far}° angle touches the one outside. Take the two that do not touch it: ${a}° and ${b}°.`]
         : [['Find the angle marked ?', `${a}° + ${b}° = ${a + b}°`, `180° − ${a + b}° = ${far}°`, `? = ${far}°`], 3, `${far}° is the angle inside, next to the one marked ?. The angle outside is ${a + b}°.`];
@@ -1478,8 +1478,8 @@ export const GRADE8: Record<string, Make[]> = {
       };
     },
     () => {
-      const [r, h, side] = pick([[3, 4, 5], [6, 8, 10], [4, 3, 5], [8, 6, 10], [9, 12, 15]]), can = r * r * h, lean = pick([true, false]), R = rnd(3, 6), H = 6 * rnd(1, 2), whole = R * R * H;
-      const [lines, a, why]: Slip = lean ? [['Find the volume of this cone', `circle: π × ${r} × ${r} = ${r * r}π`, `can: ${r * r}π × ${side} = ${r * r * side}π`, `cone: ${r * r * side}π ÷ 3 = ${+(r * r * side / 3).toFixed(1)}π`], 2, `The ${side} is the slanted side. The height goes straight up, and it is ${h}.`] : pick<Slip>([
+      const [r, h, side] = pick([[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 9, 15]]), can = r * r * h, lean = pick([true, false]), R = rnd(3, 6), H = 6 * rnd(1, 2), whole = R * R * H;
+      const [lines, a, why]: Slip = lean ? [['Find the volume of this cone', `circle: π × ${r} × ${r} = ${r * r}π`, `can: ${r * r}π × ${side} = ${r * r * side}π`, `cone: ${r * r * side}π ÷ 3 = ${r * r * side / 3}π`], 2, `The ${side} is the slanted side. The height goes straight up, and it is ${h}.`] : pick<Slip>([
         [[`radius ${R}, height ${H}`, `circle: π × ${R} × ${R} = ${R * R}π`, `can: ${R * R}π × ${H} = ${whole}π`, `cone: ${whole}π ÷ 2 = ${whole / 2}π`], 3, 'A cone is a third of the can. Divide by 3, not by 2.'],
         [[`radius ${R}, height ${H}`, `circle: π × ${R} × 2 = ${2 * R}π`, `can: ${2 * R}π × ${H} = ${2 * R * H}π`, `cone: ${2 * R * H}π ÷ 3 = ${2 * R * H / 3}π`], 1, `The circle is π × ${R} × ${R}. That is ${R * R}π, not ${2 * R}π.`],
       ]);
@@ -1527,7 +1527,7 @@ export const GRADE8: Record<string, Make[]> = {
       const bowl = pick([true, false]), r = bowl ? pick([6, 9, 12, 15]) : 3, n = rnd(2, 6), V = ballOf(r), a = bowl ? V / 2 : n * V;
       return {
         q: bowl ? `A bowl is half of a ball with a radius of ${r} cm. How much does it hold?` : `A tube holds ${n} balls. Each ball has a radius of ${r} cm. How much space do the balls take up together?`, a, unit: 'π cm³',
-        miss: slips(a, [[V, bowl ? 'That is a whole ball. The bowl is half of it.' : `That is one ball. There are ${n}.`], ...(bowl ? [[2 * V, 'The bowl is half of a ball. Divide by 2.']] satisfies Miss : []), ...ballSlips(r).map(([slip, why]): Miss[number] => [bowl ? slip / 2 : n * slip, why])]),
+        miss: slips(a, [[V, bowl ? 'That is a whole ball. The bowl is half of it.' : `That is one ball. There are ${n}.`], ...(bowl ? [[2 * V, 'The bowl is half of a ball. Divide by 2.']] satisfies Miss : []), [a * 3, `${F(4, 3)} of a number is the number × 4 ÷ 3. The ÷ 3 is missing.`], [a * 3 / 4, `One ball is ${F(4, 3)} × π × ${X(r, 3)}. The ${F(4, 3)} is missing.`]]),
         tip: `First find one whole ball: ${F(4, 3)} × π × ${X(r, 3)}.`,
         how: `One ball is ${F(4, 3)} × π × ${c(r ** 3)} = ${c(V)}π. ${bowl ? `Half of it is ${c(a)}π` : `${n} balls are ${n} × ${c(V)}π = ${c(a)}π`}.`,
         steps: [...ballSteps(r, ' That is one ball.'), bowl ? { say: `The bowl is half of the ball. It holds ${c(a)}π cm³.`, line: `${c(V)}π ÷ 2 = <b>${c(a)}π</b>` } : { say: `There are ${n} balls. Together they take up ${c(a)}π cm³.`, line: `${n} × ${c(V)}π = <b>${c(a)}π</b>` }],
@@ -1801,14 +1801,14 @@ export const GRADE8: Record<string, Make[]> = {
       };
     },
     () => ({
-      kind: 'all', q: 'Which numbers are perfect cubes?', how: 'A perfect cube is a whole number used 3 times: 1, 8, 27, 64, 125 and 1,000.',
+      kind: 'all', q: 'Which numbers are perfect cubes?', how: 'A perfect cube is a whole number used 3 times as a factor, such as 1, 8, 27, 64, 125 and 1,000.',
       ...sift(
         CUBES.map(n => [c(n ** 3), `${copies(n, 3)} is ${c(n ** 3)}.`, `${X(n, 3)} = <b>${c(n ** 3)}</b>`]),
         [['9', '9 is 3 × 3. That is a square.', `${X(3, 2)} = 9`], ['100', '100 is 10 × 10. That is a square.', `${X(10, 2)} = 100`], ['25', '25 is 5 × 5. That is a square.', `${X(5, 2)} = 25`], ['30', '3 × 3 × 3 is 27, and 4 × 4 × 4 is 64. 30 is between them.', '27 &lt; 30 &lt; 64'], ['15', '15 is 5 × 3. But 5 × 5 × 5 is 125.', `${X(5, 3)} = 125`], ['12', '12 is 4 × 3. But 4 × 4 × 4 is 64.', `${X(4, 3)} = 64`], ['81', '3 × 3 × 3 × 3 is 81. That uses 3 four times.', `${X(3, 4)} = 81`], ['16', '16 is 4 × 4. That is a square.', `${X(4, 2)} = 16`]],
       ),
     }),
     () => {
-      const n = pick([2, 3, 4, 5, 10]), v = n ** 3, k = rnd(2, 9), less = pick([true, false]), all = less ? v * 2 - k : v * 2 + k, first = `2 × ${X(n, 3)} ${less ? '−' : '+'} ${k}`, end = less ? `− ${k}` : `+ ${k}`, m = pick([3, 4, 5]), after = (p: number) => less ? p - k : p + k;
+      const n = pick([2, 3, 4, 5, 10]), v = n ** 3, k = rnd(2, 9), less = pick([true, false]), all = less ? v * 2 - k : v * 2 + k, first = `2 × ${X(n, 3)} ${less ? '−' : '+'} ${k}`, end = less ? `− ${k}` : `+ ${k}`, m = pick([3, 4, 5]), after = (p: number) => less ? p - k : p + k, third = `${m === 3 ? '=' : '≈'} ${+(m ** 3 / 3).toFixed(1)}`;
       const [lines, a, why, steps]: Worked = pick<Worked>([
         [[first, `= 2 × ${3 * n} ${end}`, `= ${6 * n} ${end}`, `= ${neg(after(6 * n))}`], 1, `${X(n, 3)} is ${copies(n, 3)}. That is ${c(v)}, not ${3 * n}.`, [
           { say: `The exponent comes first. ${X(n, 3)} is ${copies(n, 3)}.`, line: `2 × <u>${X(n, 3)}</u> ${end}` },
@@ -1817,7 +1817,7 @@ export const GRADE8: Record<string, Make[]> = {
           { say: `${c(2 * v)} ${end} is ${c(all)}.`, line: `= <b>${c(all)}</b>` },
         ]],
         [[X(m, 3), `= ${m} × ${m} × ${m}`, `= ${m * m} × ${m}`, `= ${m * m + m}`], 3, `Multiply once more. ${m * m} × ${m} is ${m ** 3}. ${m * m + m} is ${m * m} + ${m}.`, cubeSteps(m)],
-        [[`∛${c(m ** 3)}`, `Which number times 3 is ${c(m ** 3)}?`, `${m ** 3} ÷ 3 = ${+(m ** 3 / 3).toFixed(1)}`, `∛${c(m ** 3)} = ${+(m ** 3 / 3).toFixed(1)}`], 1, `∛ asks which number, used 3 times, makes ${m ** 3}. ${copies(m, 3)} is ${m ** 3}, so it is ${m}.`, [...cubeSteps(m), { say: `So ∛${m ** 3} is ${m}.`, line: `∛${m ** 3} = <b>${m}</b>` }]],
+        [[`∛${c(m ** 3)}`, `Which number times 3 is ${c(m ** 3)}?`, `${m ** 3} ÷ 3 ${third}`, `∛${c(m ** 3)} ${third}`], 1, `∛ asks which number, used 3 times, makes ${m ** 3}. ${copies(m, 3)} is ${m ** 3}, so it is ${m}.`, [...cubeSteps(m), { say: `So ∛${m ** 3} is ${m}.`, line: `∛${m ** 3} = <b>${m}</b>` }]],
       ]);
       return { kind: 'mistake', q: WHICH, lines, a, why, how: 'A cube is a number used 3 times, such as 4 × 4 × 4.', steps };
     },

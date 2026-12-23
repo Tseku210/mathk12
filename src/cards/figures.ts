@@ -156,13 +156,6 @@ export function plane(n: number, { lines = [], points = [], curve }: { lines?: [
     + lines.map(cut).join('') + (curve ? bend(curve) : '') + points.map(([x, y, s]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="5.5" class="dot2"/>` + (s ? say(X(x) + (x > n / 2 ? -9 : 9), Y(y) - 9, letters(s), `halo ${x > n / 2 ? 'end' : 'st'}`) : '')).join('') + '</svg>';
 }
 
-/** A number line with marks on it. dots: filled, or open for a number that is not in it. */
-export function numberLine(from: number, to: number, points: [at: number, label?: Html][], { every = 1, names = (_: number): boolean => true } = {}) {
-  const at = (n: number) => px(22 + 276 * (n - from) / (to - from)), ticks = range(Math.round((to - from) / every) + 1).map(i => +(from + i * every).toFixed(4)), text = (n: number) => `${n}`.replace('-', '−');
-  return `<svg class="les wk" viewBox="0 0 320 86" role="img" aria-label="A number line from ${text(from)} to ${text(to)}, with a mark every ${every}. ${points.map(([n, s]) => `${s ? heard(s) : 'A dot'} is ${ticks.includes(n) ? `on mark ${ticks.indexOf(n) + 1}, counted from the left` : 'between two marks'}.`).join(' ')}">`
-    + line('M6 46H314', 'w0') + ticks.map(n => line(`M${at(n)} 40v12`, 'w0') + (names(n) ? say(at(n), 74, text(n), 'sm') : '')).join('') + points.map(([n, s]) => `<circle cx="${at(n)}" cy="46" r="7" class="dot1"/>` + (s ? put(at(n), 28, s) : '')).join('') + '</svg>';
-}
-
 /** An inequality on a number line: a circle at n, open when n is not in it, and an arrow to one side. */
 export function halfLine(from: number, to: number, n: number, open: boolean, right?: boolean) {
   const { at, draw } = nline(from, to, 46, { show: k => k === n || k === 0 || k === from || k === to });

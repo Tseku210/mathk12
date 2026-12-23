@@ -80,8 +80,8 @@ export const GRADE45: Record<string, Stop[]> = {
   ],
   div6: [
     { say: '<b>Divisible by 6</b> means that 6 goes into a number with nothing left over.', pic: upTo18 },
-    { say: 'Look at the numbers up to 18. Color the ones that 2 goes into. They are all even.' },
-    { say: 'Now put a ring around the ones that 3 goes into.' },
+    { say: 'Look at the numbers up to 18. We color the ones that 2 goes into. They are all even.' },
+    { say: 'Now we put a ring around the ones that 3 goes into.' },
     { say: 'Look at the rings: 3, 6, 9, 12, 15, 18. Only every second one is blue. Those are the even ones.' },
     { say: 'From one blue ring to the next is 3 + 3. That is 6, so 6 goes into all of them: 6, 12, 18 and so on.', line: '3 + 3 = <b>6</b>' },
     { say: 'So do two tests. Try 534. For 2, look at the last digit. 4 is even, so 2 goes into 534.', clear: true, pic: tests('534', 6, true) },

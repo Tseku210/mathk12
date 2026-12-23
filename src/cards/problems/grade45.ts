@@ -2,15 +2,13 @@ import { arc, bar, dot, each, grid, line, polar, px, say } from '../draw';
 import { inCorner, onLine, solidBox } from '../figures';
 import { F, c, gcd, i, pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, ChoiceProblem, Make, MistakeProblem, NumberProblem, Stop } from '../types';
-import { WHICH, aNumber, by4, digits, divQ, drawing, dsum, fr, mult, one } from './parts';
+import { WHICH, aNumber, by4, digits, divQ, drawing, dsum, find, fr, mult, one } from './parts';
 import type { Work } from './parts';
 
 const x = i('x'), y = i('y');
 
 /** As many different things as asked for. */
 const some = <T,>(n: number, make: () => T): T[] => { const all = new Set<T>(); while (all.size < n) all.add(make()); return [...all]; };
-/** Makes things until one is all right. */
-function find<T>(make: () => T, ok: (t: T) => boolean): T { for (;;) { const t = make(); if (ok(t)) return t; } }
 /** Of 4 or 5 things, how many fit and how many do not. */
 const mix = (): [fits: number, not: number] => { const fits = rnd(1, 3); return [fits, rnd(4, 5) - fits]; };
 const plural = (n: number, one: string, many = `${one}s`) => `${c(n)} ${n === 1 ? one : many}`;
@@ -216,6 +214,8 @@ function takeAway(from: number, n: number, why: string): Stop[] {
     { say: `Then take away the other ${ones}.`, line: `${c(from - tens)} − ${ones} = ${end}` },
   ] : [{ say: why, line: `${c(from)} − ${n} = ${end}` }];
 }
+/** What to multiply by 5, 9, 11 or 99. Not 25, because that has a trick of its own. */
+const other = (from: number, to: number, ok = (_: number) => true) => find(() => rnd(from, to), n => n !== 25 && ok(n));
 /** (round − 1) × n, for 9 and 99. */
 function almost(round: number, n: number) {
   const less = round - 1, all = round * n, words = `${less} × ${n}`;
@@ -611,7 +611,7 @@ export const GRADE45: Record<string, Make[]> = {
   ],
   x11: [
     () => {
-      const a = rnd(2, 9), b = rnd(1, 9), n = 10 * a + b;
+      const n = other(21, 98, n => n % 10 > 0), a = Math.floor(n / 10), b = n % 10;
       return { q: `11 × ${n} = ?`, a: 11 * n, how: elevenHow(a, b), tip: `First add the two digits: ${a} + ${b}.`, miss: elevenSlips(a, b), steps: elevenSteps(a, b) };
     },
     () => {
@@ -638,13 +638,13 @@ export const GRADE45: Record<string, Make[]> = {
       return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: elevenHow(a, b), steps: elevenSteps(a, b) };
     },
     () => {
-      const a = rnd(2, 8), b = rnd(1, 9), n = 10 * a + b;
+      const n = other(21, 89, n => n % 10 > 0), a = Math.floor(n / 10), b = n % 10;
       return { q: packs(n, 11), a: 11 * n, how: `It is 11 × ${n}. ${elevenHow(a, b)}`, tip: `It is 11 × ${n}. First add the two digits: ${a} + ${b}.`, miss: [...elevenSlips(a, b), [n + 11, `There are 11 groups of ${n}. Multiply, do not add.`]], steps: [{ say: `There are 11 groups of ${n}. So it is 11 × ${n}.`, line: `11 × ${n}` }, ...elevenSteps(a, b)] };
     },
   ],
   x5: [
     () => {
-      const n = rnd(24, 98);
+      const n = other(24, 98);
       return { q: `5 × ${n} = ?`, a: 5 * n, miss: fiveSlips(n), tip: fiveTip(n), how: fiveHow(n), steps: fiveSteps(n) };
     },
     () => {
@@ -673,16 +673,16 @@ export const GRADE45: Record<string, Make[]> = {
       return { kind: 'mistake', q: WHICH, lines, a, why, how: fiveHow(n), steps: fiveSteps(n) };
     },
     () => {
-      const n = rnd(24, 98), q = pick([`A bus ticket costs $5. How many dollars do ${n} tickets cost?`, `Each table has 5 chairs. How many chairs do ${n} tables have?`, `A runner runs 5 miles every day. How many miles is that in ${n} days?`, `There are 5 rolls in each bag. How many rolls are in ${n} bags?`]);
+      const n = other(24, 98), q = pick([`A bus ticket costs $5. How many dollars do ${n} tickets cost?`, `Each table has 5 chairs. How many chairs do ${n} tables have?`, `A runner runs 5 miles every day. How many miles is that in ${n} days?`, `There are 5 rolls in each bag. How many rolls are in ${n} bags?`]);
       return { q, a: 5 * n, miss: [...fiveSlips(n), [n + 5, `There are ${n} groups of 5. Multiply, do not add.`]], tip: `It is 5 × ${n}. ${fiveTip(n)}`, how: `It is 5 × ${n}. ${fiveHow(n)}`, steps: [{ say: `There are ${n} groups of 5. So it is 5 × ${n}.`, line: `5 × ${n}` }, ...fiveSteps(n)] };
     },
   ],
   x9: [
-    () => almost(10, rnd(13, 89)),
-    () => almostSame(10, rnd(13, 89)),
+    () => almost(10, other(13, 89)),
+    () => almostSame(10, other(13, 89)),
     () => almostWrong(10, rnd(13, 89)),
     () => {
-      const n = rnd(13, 69), { miss, tip, how, steps } = almost(10, n);
+      const n = other(13, 69), { miss, tip, how, steps } = almost(10, n);
       return { q: packs(n, 9), a: 9 * n, miss: [...miss, [n + 9, `There are 9 groups of ${n}. Multiply, do not add.`]], tip: `It is 9 × ${n}. ${tip}`, how: `It is 9 × ${n}. ${how}`, steps: [{ say: `There are 9 groups of ${n}. So it is 9 × ${n}.`, line: `9 × ${n}` }, ...steps] };
     },
   ],
@@ -723,11 +723,11 @@ export const GRADE45: Record<string, Make[]> = {
     },
   ],
   x99: [
-    () => almost(100, rnd(12, 95)),
-    () => almostSame(100, rnd(12, 95)),
+    () => almost(100, other(12, 95)),
+    () => almostSame(100, other(12, 95)),
     () => almostWrong(100, rnd(12, 95)),
     () => {
-      const n = rnd(12, 60), { miss, tip, how, steps } = almost(100, n), q = pick([`A notebook costs 99 cents. How many cents do ${n} notebooks cost?`, `A phone costs $99. A school buys ${n} of them. How many dollars is that?`, `There are 99 steps in a tower. A guide climbs it ${n} times. How many steps is that?`, `There are 99 clips in each box. How many clips are in ${n} boxes?`]);
+      const n = other(12, 60), { miss, tip, how, steps } = almost(100, n), q = pick([`A notebook costs 99 cents. How many cents do ${n} notebooks cost?`, `A phone costs $99. A school buys ${n} of them. How many dollars is that?`, `There are 99 steps in a tower. A guide climbs it ${n} times. How many steps is that?`, `There are 99 clips in each box. How many clips are in ${n} boxes?`]);
       return { q, a: 99 * n, miss: [...miss, [n + 99, `There are ${n} groups of 99. Multiply, do not add.`]], tip: `It is 99 × ${n}. ${tip}`, how: `It is 99 × ${n}. ${how}`, steps: [{ say: `There are ${n} groups of 99. So it is 99 × ${n}.`, line: `99 × ${n}` }, ...steps] };
     },
   ],
@@ -810,7 +810,7 @@ export const GRADE45: Record<string, Make[]> = {
     () => { const a = rnd(2, 8), b = rnd(2, 8), h = rnd(3, 10); return { q: `A box is ${a} by ${b} by ${h}. What is its volume?`, ...boxAnswer(a, b, h) }; },
     () => {
       const [a, b, h] = [rnd(3, 9), rnd(2, 6), rnd(2, 8)];
-      return { q: 'What is the volume of this box?', pic: solidBox(a, b, h), ...boxAnswer(a, b, h), tip: 'First find the area of the base. Which two sides are on the bottom?' };
+      return { q: 'What is the volume of this box?', pic: solidBox(a, b, h), ...boxAnswer(a, b, h), tip: 'First find the area of the base. How long and how wide is it?' };
     },
     () => {
       const base = rnd(6, 30), h = rnd(3, 10), a = base * h, shape = pick(['triangle', 'hexagon', 'trapezoid']);
@@ -974,7 +974,7 @@ export const GRADE45: Record<string, Make[]> = {
       const [lines, a, why] = pick<Work>([
         [[first, `= ${F(`${p} + ${s}`, `${q} + ${q}`)}`, `= ${F(sum, 2 * q)}`], 1, bottom],
         [[first, `Tops: ${p} + ${s} = ${sum}`, `Bottoms: ${q} + ${q} = ${2 * q}`, `So it is ${F(sum, 2 * q)}.`], 2, bottom],
-        [[first, `= ${F(`${p} × ${s}`, q)}`, `= ${F(p * s, q)}`], 1, `You have ${p} pieces and ${s} more. So add the tops: ${p} + ${s} = ${sum}.`],
+        [[first, `= ${F(`${p} × ${s}`, q)}`, `= ${F(p * s, q)}`], 1, `You have ${plural(p, 'piece')} and ${s} more. So add the tops: ${p} + ${s} = ${sum}.`],
       ]);
       return { kind: 'mistake', q: WHICH, lines, a, why, how: sameAnswer(t).how, steps: sameSteps(t) };
     },
@@ -1184,11 +1184,11 @@ export const GRADE45: Record<string, Make[]> = {
       };
     },
     () => {
-      const { p, s } = sharing(), [thing, one] = pick([['liters of juice', 'liter'], ['pounds of rice', 'pound'], ['meters of ribbon', 'meter']]), first = `${s} people share ${p} ${thing} equally.`;
+      const { p, s } = sharing(), [thing, one] = pick([['liters of juice', 'liter'], ['pounds of rice', 'pound'], ['meters of ribbon', 'meter']]), first = `${s} people share ${p} ${thing} equally.`, amount = (n: number, d: number) => `That is ${F(n, d)} ${one}${n > d ? 's' : ''}.`;
       const [lines, a, why] = pick<Work>([
-        [[first, `Each person gets ${s} ÷ ${p} ${one}s.`, `That is ${F(s, p)} ${one}.`], 1, `The ${p} ${one}s are shared, so ${p} is divided: ${p} ÷ ${s}.`],
-        [[first, `Each person gets ${p} ÷ ${s} ${one}s.`, `That is ${F(s, p)} ${one}.`], 2, `The number that is divided goes on top. So ${p} ÷ ${s} is ${F(p, s)}.`],
-        [[first, `Each person gets ${p} ÷ ${s} ${one}s.`, `That is ${F(1, s)} ${one}.`], 2, `${F(1, s)} is the share of 1 ${one}. There are ${p} ${one}s, so it is ${F(p, s)}.`],
+        [[first, `Each person gets ${s} ÷ ${p} ${one}s.`, amount(s, p)], 1, `The ${p} ${one}s are shared, so ${p} is divided: ${p} ÷ ${s}.`],
+        [[first, `Each person gets ${p} ÷ ${s} ${one}s.`, amount(s, p)], 2, `The number that is divided goes on top. So ${p} ÷ ${s} is ${F(p, s)}.`],
+        [[first, `Each person gets ${p} ÷ ${s} ${one}s.`, amount(1, s)], 2, `${F(1, s)} is the share of 1 ${one}. There are ${p} ${one}s, so it is ${F(p, s)}.`],
       ]);
       return { kind: 'mistake', q: WHICH, lines, a, why, how: `${p} ${one}s are shared by ${s} people: ${p} ÷ ${s} = ${F(p, s)}.`, steps: [{ say: `The ${p} ${one}s are shared. So ${p} is divided by ${s}.`, line: `<u>${p} ÷ ${s}</u>` }, { say: 'The number that is divided goes on top.', line: `= <b>${F(p, s)}</b>` }] };
     },
@@ -1292,10 +1292,10 @@ export const GRADE45: Record<string, Make[]> = {
     },
     () => {
       const t = shortDecimals([1]), { p, q, A, B, right } = t, { ask, unit } = pick([
-        { unit: 'square meters', ask: `A table is ${A} meter wide and ${B} meter long. What is its area?` },
+        { unit: 'square meters', ask: `A sign is ${A} meter wide and ${B} meter high. What is its area?` },
         { unit: 'miles', ask: `A path is ${A} mile long. You walk ${B} of it. How many miles do you walk?` },
       ]);
-      return { q: ask, a: right, unit, miss: pointSlips(t), tip: `It is ${A} × ${B}. First multiply ${p} × ${q}.`, how: `It is ${A} × ${B}. ${pointHow(t)}`, steps: [{ say: unit === 'miles' ? `“${B} of it” means times ${B}.` : 'The area is width × length.', line: `${A} × ${B}` }, ...pointSteps(t)] };
+      return { q: ask, a: right, unit, miss: pointSlips(t), tip: `It is ${A} × ${B}. First multiply ${p} × ${q}.`, how: `It is ${A} × ${B}. ${pointHow(t)}`, steps: [{ say: unit === 'miles' ? `“${B} of it” means times ${B}.` : 'The area is width × height.', line: `${A} × ${B}` }, ...pointSteps(t)] };
     },
   ],
   xy: [
@@ -1314,7 +1314,7 @@ export const GRADE45: Record<string, Make[]> = {
       const { p, q } = find(() => spot(), ({ p, q }) => Math.abs(p - q) > 1), others = [[q, p], [p, q > 4 ? q - 2 : q + 2], [p > 4 ? p - 2 : p + 2, q]], at = shuffle([[p, q], ...others]), names = ['A', 'B', 'C', 'D'], points = at.map(([x, y], k): [number, number, string] => [x, y, names[k]]);
       const named = Object.fromEntries(points.map(([x, y, name]) => [name, [x, y]])), a = names[at.findIndex(([x, y]) => x === p && y === q)];
       return {
-        q: `Which point is at (${p}, ${q})?`, pic: corner(points), a, choices: names, no: Object.fromEntries(names.filter(name => name !== a).map(name => [name, `${name} is ${named[name][0]} right and ${named[name][1]} up. ${named[name][0] === q ? 'The first number is for across.' : `You need ${p} right and ${q} up.`}`])),
+        q: `Which point is at (${p}, ${q})?`, pic: corner(points), a, choices: names, no: Object.fromEntries(names.filter(name => name !== a).map(name => [name, `${name} is ${named[name][0]} right and ${named[name][1]} up. ${named[name][0] === q && named[name][1] === p ? 'The first number is for across.' : `You need ${p} right and ${q} up.`}`])),
         how: `Go ${p} right and then ${q} up. There is ${a}.`, steps: [...walkTo(p, q).slice(0, 1), { say: `Then go up: ${q}. You are at point ${a}.`, line: `(${p}, <b>${q}</b>)` }],
       };
     },

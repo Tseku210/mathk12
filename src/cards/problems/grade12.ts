@@ -252,7 +252,7 @@ const areaSteps = (A: number, k: number, p: number, q: number): Stop[] => {
 /** The area under y = xᵏ from p to q, in blue. The curve is made as tall as the picture. */
 function under(k: number, p: number, q: number) {
   const end = q + .35, X_ = (v: number) => 60 + 210 * v / end, Y = (v: number) => 132 - 112 * (v / end) ** k, curve = (from: number, to: number) => Array.from({ length: 41 }, (_, j): Point => { const v = from + (to - from) * j / 40; return [X_(v), Y(v)]; }), path = (ps: Point[]) => `M${ps.map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join('L')}`;
-  return figure(164, `A curve that starts at 0 and goes up. The area under it is blue from ${p} to ${q}.`,
+  return figure(164, `A ${k === 1 ? 'line' : 'curve'} that starts at 0 and goes up. The area under it is blue from ${p} to ${q}.`,
     shape([[X_(p), 132], ...curve(p, q), [X_(q), 132]], 'k1') + line('M44 132H284M60 146V10', 'w0') + line(path(curve(0, end)), 'w2')
     + [...new Set([0, p, q])].map(v => say(X_(v) - (v ? 0 : 9), 154, v, 'sm')).join(''));
 }
@@ -413,7 +413,9 @@ export const GRADE12: Record<string, Make[]> = {
         tip: `Compare ${z}² with ${p}² + ${q}². The difference is 2 · ${p} · ${q} times the cosine of the angle.`,
         how: `${p}² + ${q}² − ${z}² = ${neg(sum - z * z)}. Divide by 2 · ${p} · ${q} = ${two}. The cosine is ${value}, so the angle is ${A}°.`,
         steps: [
-          { say: `Put the three sides into the rule. The side across from the angle stands alone.`, line: `${z * z} = ${sum} − ${two} · cos ${C_}` },
+          { say: `Square the two sides next to the angle, and add.`, line: `${p * p} + ${q * q} = <b>${sum}</b>` },
+          { say: 'Multiply 2 by these two sides.', line: `2 · ${p} · ${q} = <b>${two}</b>` },
+          { say: `The side across from the angle stands alone in the rule. ${z}² is ${z * z}.`, line: `<b>${z * z}</b> = ${sum} − ${two} · cos ${C_}` },
           { say: `So ${two} · cos ${C_} is what was taken away from ${sum}.`, line: `${sum} − ${z * z} = <b>${neg(sum - z * z)}</b>` },
           { say: `Divide by ${two}.`, line: `cos ${C_} = ${neg(sum - z * z)} ÷ ${two} = <b>${value}</b>` },
           { say: `Which angle has the cosine ${value}? It is ${A}°.`, line: `${C_} = <b>${A}°</b>` },
@@ -703,7 +705,7 @@ export const GRADE12: Record<string, Make[]> = {
         [[first, `= ${x3} + 3 · ${x2} · ${b} + 3 · ${x} · ${b} + ${b}³`, `= ${x3} + ${s}${x2} + ${s}${x} + ${u}`], 1, `In the third term, two brackets give ${b}. So it is 3 · ${x} · ${b}².`],
         [[first, `= ${x3} + ${b}³`, `= ${x3} + ${u}`], 1, `The terms in the middle are missing. The coefficients are 1, 3, 3, 1.`],
         [[first, `= ${x3} + ${x2} · ${b} + ${x} · ${b}² + ${b}³`, `= ${x3} + ${b}${x2} + ${b * b}${x} + ${u}`], 1, 'The coefficients are missing. Row 3 is 1, 3, 3, 1.'],
-        [[first, `= ${x3} + 3 · ${x2} · ${b} + 3 · ${x} · ${b}² + ${b}³`, `= ${x3} + ${s}${x2} + ${9 * b * b}${x} + ${u}`], 2, `Only the ${b} is squared, not the 3. 3 · ${b * b} is ${t}.`],
+        [[first, `= ${x3} + 3 · ${x2} · ${b} + 3 · ${x} · ${b}² + ${b}³`, `= ${x3} + ${s}${x2} + ${9 * b * b}${x} + ${u}`], 2, `Only the ${b} from the bracket is squared, not the coefficient 3. 3 · ${b * b} is ${t}.`],
       ]);
       return {
         kind: 'mistake', q: WHICH, lines, a, why, how: `The coefficients are 1, 3, 3, 1. So it is ${x3} + ${s}${x2} + ${t}${x} + ${u}.`,
@@ -777,7 +779,7 @@ export const GRADE12: Record<string, Make[]> = {
       const [lines, a, why] = pick<Worked>([
         [[first, `= ${p} · ${t} + ${par(q)} · ${s}`, `= ${p * t} − ${-q * s}`, `= ${neg(p * t + q * s)}`], 1, `First goes with first, and second goes with second: ${p} · ${s} and ${par(q)} · ${t}.`],
         [[first, both, `= ${m} + ${-l}`, `= ${m - l}`], 2, `${neg(q)} · ${t} is ${neg(l)}. The minus got lost.`],
-        [[first, `= (${p} − ${-q}) · (${s} + ${t})`, `= ${p + q} · ${s + t}`, `= ${neg((p + q) * (s + t))}`], 1, 'Multiply matching parts first. Add after that.'],
+        [[first, `= (${p} − ${-q}) · (${s} + ${t})`, `= ${par(p + q)} · ${s + t}`, `= ${neg((p + q) * (s + t))}`], 1, 'Multiply matching parts first. Add after that.'],
         [[first, both, `= ${vector(m, l)}`], 2, 'A dot product is one number, not a vector. Add the two products.'],
       ]);
       return { kind: 'mistake', q: WHICH, lines, a, why, how: `${p} · ${s} = ${m} and ${par(q)} · ${t} = ${neg(l)}. ${m} + ${par(l)} = ${neg(m + l)}.`, steps: dotSteps(p, q, s, t, `Add the two products. The dot product is ${neg(m + l)}.`) };
@@ -858,7 +860,7 @@ export const GRADE12: Record<string, Make[]> = {
         [[first, `${d}${A}${x}²`, `${at}${A} · 9`, `${at}${A * 9}`], 1, `The 3 has to come down in front. ${A} · 3 is ${n}.`, true],
         [[first, `${d}${n}${x}²`, `${at}${n} · 6`, `${at}${n * 6}`], 2, '3² is 3 · 3 = 9, not 6.', true],
         [[first, `${d}${n}${x}²`, `${at}${n * 3}²`, `${at}${c((n * 3) ** 2)}`], 2, `Only the 3 is squared, not the ${n}. So it is ${n} · 9.`, true],
-        [[four, `${d}${B + 4}${x}³`, `${at2}${B + 4} · 8`, `${at2}${(B + 4) * 8}`], 1, `The 4 multiplies the ${B}. It is not added: ${B} · 4 is ${B * 4}.`, false],
+        [[four, `${d}${B + 4}${x}³`, `${at2}${B + 4} · 8`, `${at2}${(B + 4) * 8}`], 1, `The exponent 4 comes down and multiplies the ${B} in front. ${B} · 4 is ${B * 4}, not ${B + 4}.`, false],
         [[four, `${d}${4 * B}${x}³`, `${at2}${4 * B} · 6`, `${at2}${24 * B}`], 2, '2³ is 2 · 2 · 2 = 8, not 6.', false],
       ]);
       return { kind: 'mistake', q: WHICH, lines, a, why, how: cube ? `${f}′(${x}) = ${n}${x}², and ${n} · 9 = ${n * 9}.` : `${f}′(${x}) = ${4 * B}${x}³, and ${4 * B} · 8 = ${32 * B}.`, steps: cube ? slopeSteps(A, 3, 3) : slopeSteps(B, 4, 2) };
@@ -1230,10 +1232,10 @@ export const GRADE12: Record<string, Make[]> = {
       };
     },
     () => {
-      const [p, q] = pick([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]), k = rnd(1, 3), m = rnd(1, k === 3 ? 2 : 4), A = (k + 1) * m, at = (v: number) => m * v ** (k + 1), z = at(q) - at(p);
+      const [p, q] = pick([[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]]), k = rnd(1, 3), m = rnd(1, k === 3 ? 2 : 4), A = (k + 1) * m, at = (v: number) => m * v ** (k + 1), z = at(q) - at(p), what = k === 1 ? 'line' : 'curve';
       return {
-        q: `The curve is ${y} = ${term(A, k)}. How big is the blue area from ${x} = ${p} to ${x} = ${q}?`.replace(/ = /g, '\u00a0=\u00a0'), pic: under(k, p, q), a: z,
-        miss: slips(z, [...(p ? [[at(q), `That is the area from 0 to ${q}. The blue part starts at ${p}, so take away the part before it.`], [at(q) + at(p), 'Take away the value at the lower end. Do not add it.']] as [number, Html][] : []), [A * (q ** (k + 1) - p ** (k + 1)), `Divide by the new exponent too, so by ${k + 1}.`], [A * (q ** k - p ** k), 'Those are heights of the curve. Find the integral first.'], [A * q ** k, `That is how high the curve is at ${q}. Find the integral first.`]]),
+        q: `The ${what} is ${y} = ${term(A, k)}. How big is the blue area from ${x} = ${p} to ${x} = ${q}?`.replace(/ = /g, '\u00a0=\u00a0'), pic: under(k, p, q), a: z,
+        miss: slips(z, [...(p ? [[at(q), `That is the area from 0 to ${q}. The blue part starts at ${p}, so take away the part before it.`], [at(q) + at(p), 'Take away the value at the lower end. Do not add it.']] as [number, Html][] : []), [A * (q ** (k + 1) - p ** (k + 1)), `Divide by the new exponent too, so by ${k + 1}.`], [A * (q ** k - p ** k), `Those are heights of the ${what}. Find the integral first.`], [A * q ** k, `That is how high the ${what} is at ${q}. Find the integral first.`]]),
         tip: `The area is the integral from ${p} to ${q}. Raise the exponent by 1, and divide by the new exponent.`,
         how: `The integral of ${term(A, k)} is ${term(m, k + 1)}. At ${q} it is ${at(q)}, and at ${p} it is ${at(p)}. ${at(q)} − ${at(p)} = ${z}.`, steps: areaSteps(A, k, p, q),
       };

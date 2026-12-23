@@ -369,7 +369,7 @@ export const GRADE10: Record<string, Make[]> = {
       let m: number, n: number, d: number, e: number; do { m = rnd(3, 9); n = rnd(3, 9); d = rnd(1, 5); e = rnd(1, 5); } while (new Set([m, n, d, e]).size < 4);
       const [p, q, r, s] = [m - d, n - e, m + d, n + e], first = `${point(p, q)} and ${point(r, s)}`, across = `(${neg(p)} + ${r}) ÷ 2 = ${m}`, up = `(${neg(q)} + ${s}) ÷ 2 = ${n}`;
       const [lines, at, why] = pick<Slip>([
-        [[first, `${x}: (${r} − ${par(p)}) ÷ 2 = ${d}`, `${y}: (${s} − ${par(q)}) ÷ 2 = ${e}`, `midpoint ${point(d, e)}`], 1, `${r} − ${par(p)} is how far apart they are. For the middle, add the two numbers.`],
+        [[first, `${x}: (${r} − ${par(p)}) ÷ 2 = ${d}`, `${y}: ${up}`, `midpoint ${point(d, n)}`], 1, `${r} − ${par(p)} is how far apart they are. For the middle, add the two numbers.`],
         [[first, `${x}: ${across}`, `${y}: (${s} − ${par(q)}) ÷ 2 = ${e}`, `midpoint ${point(m, e)}`], 2, `The ${y}’s are subtracted here. For the middle, add them: ${neg(q)} + ${s}.`],
         [[first, `add the ${x}’s: ${neg(p)} + ${r} = ${2 * m}`, `add the ${y}’s: ${neg(q)} + ${s} = ${2 * n}`, `midpoint ${point(2 * m, 2 * n)}`], 3, 'These are only the two sums. Take half of each one.'],
         [[first, `${x}: ${across}`, `${y}: ${up}`, `midpoint ${point(n, m)}`], 3, `The numbers have changed places. The ${x} comes first: ${point(m, n)}.`],
@@ -545,7 +545,7 @@ export const GRADE10: Record<string, Make[]> = {
       const n = pick([5, 6, 8, 10, 12]), a = 360 / n, first = `regular polygon, ${n} sides`;
       const [lines, at, why] = pick<Slip>([
         [[first, 'all turns: 180°', `180 ÷ ${n} = ${180 / n}`, `each turn: ${180 / n}°`], 1, 'When you walk around the polygon, you turn all the way around. That is 360°.'],
-        [[first, 'all turns: 360°', `180 − ${a} = ${180 - a}`, `each turn: ${180 - a}°`], 2, `${180 - a}° is the inside angle. The turn is 360 ÷ ${n}.`],
+        [[first, 'all turns: 360°', `360 ÷ ${n} = ${a}`, `each turn: 180 − ${a} = ${180 - a}°`], 3, `${180 - a}° is the inside angle. The turn is the ${a}° itself.`],
         [[first, `${n} − 2 = ${n - 2} turns`, `360 ÷ ${n - 2} = ${360 / (n - 2)}`, `each turn: ${360 / (n - 2)}°`], 1, `Taking away 2 is for the inside angles. There are ${n} turns, one at each corner.`],
       ]);
       return {
@@ -613,7 +613,7 @@ export const GRADE10: Record<string, Make[]> = {
       const [lines, at, why] = pick<Slip>([
         [[first, base, `volume: ${whole}`], 2, `${B * h} is a box with this base and height. The pyramid is one third of it.`],
         [[first, base, whole, `volume: ${B * h} ÷ 2 = ${B * h / 2}`], 3, 'A triangle is half of a rectangle. But it takes 3 pyramids to fill a box, so divide by 3.'],
-        [[first, `base: ${s} × 4 = ${4 * s}`, `${4 * s} × ${h} = ${4 * s * h}`, `volume: ${4 * s * h} ÷ 3 = ${4 * s * h / 3}`], 1, `${s} × 4 is the way around the square. Its area is ${s} × ${s}.`],
+        ...s === 4 ? [] : [[[first, `base: ${s} × 4 = ${4 * s}`, `${4 * s} × ${h} = ${4 * s * h}`, `volume: ${4 * s * h} ÷ 3 = ${4 * s * h / 3}`], 1, `${s} × 4 is the way around the square. Its area is ${s} × ${s}.`] satisfies Slip],
         [[first, `base: ${s} × 2 = ${2 * s}`, `${2 * s} × ${h} = ${2 * s * h}`, `volume: ${2 * s * h} ÷ 3 = ${2 * s * h / 3}`], 1, `The area of a square is side times side. That is ${s} × ${s}, not ${s} × 2.`],
       ]);
       return { kind: 'mistake', q: `Someone finds the volume of a pyramid with a square base. ${WHICH}`, lines, a: at, why, how: `${s} × ${s} = ${B}, and ${whole}. One third of that is ${B * h / 3}.`, steps: pyramidSteps(`${s} × ${s}`, B, h) };
@@ -775,7 +775,7 @@ export const GRADE10: Record<string, Make[]> = {
       const k = rnd(3, 10), all = 2 * k, half = `short leg = ${all} ÷ 2 = ${k}`, steps: Stop[] = [{ say: 'The short leg is half the hypotenuse.', line: `${all} ÷ 2 = <b>${k}</b>` }, { say: 'The long leg is √3 times the short leg.', line: `${k} × √3 = <b>${k}√3</b>` }];
       const [lines, at, why] = pick<Slip>([
         [[`hypotenuse: ${all}`, half, `long leg = ${k} × √2`, `long leg = ${k}√2`], 2, 'The sides are 1 : √3 : 2. √2 belongs to the 45-45-90 triangle.'],
-        [[`hypotenuse: ${all}`, `short leg = ${all} ÷ √3`, `long leg = ${all} ÷ 2 = ${k}`], 1, `The short leg is half the hypotenuse. So it is ${all} ÷ 2.`],
+        [[`hypotenuse: ${all}`, `short leg = ${all} ÷ √3`, `long leg = (${all} ÷ √3) × √3 = ${all}`], 1, `The short leg is half the hypotenuse. So it is ${all} ÷ 2.`],
         [[`hypotenuse: ${all}`, half, `long leg = ${all} × √3`, `long leg = ${all}√3`], 2, `Multiply the short leg by √3, not the hypotenuse. ${all}√3 would be longer than the hypotenuse.`],
         [[`hypotenuse: ${all}`, `short leg = 2 × ${all} = ${2 * all}`, `long leg = ${2 * all}√3`], 1, 'A leg can’t be longer than the hypotenuse. The short leg is half of it.'],
       ]);
@@ -802,7 +802,7 @@ export const GRADE10: Record<string, Make[]> = {
       const [p, q, z] = pick(TRIPLES), k = rnd(2, 5), left = rnd(0, 1) === 1, [w, high] = pick([[p, q], [q, p]]), f = pick(FUNCTIONS), g = FUNCTIONS.filter(h => h !== f), len = left ? { opposite: high, adjacent: w, hypotenuse: z } : { opposite: w, adjacent: high, hypotenuse: z }, [up, down] = TRIG[f];
       const shown = (side: Side) => side === up || side === down ? `${len[side] * k}` : undefined, flat: Side = left ? 'adjacent' : 'opposite', tall: Side = left ? 'opposite' : 'adjacent';
       return {
-        q: 'Two sides have a number. Which one connects θ with these two sides?', pic: corner(w, high, { bottom: shown(flat), side: shown(tall), long: shown('hypotenuse'), ...left ? { left: i('θ') } : { top: i('θ') } }),
+        q: 'Two sides have a number. Which of sin θ, cos θ and tan θ uses these two?', pic: corner(w, high, { bottom: shown(flat), side: shown(tall), long: shown('hypotenuse'), ...left ? { left: i('θ') } : { top: i('θ') } }),
         ...choose(`${f} θ`, g.map(h => [`${h} θ`, `${h} is ${TRIG[h][0]} divided by ${TRIG[h][1]}. The sides with a number are the ${up} side and the ${down === 'hypotenuse' ? down : `${down} side`}.`])),
         how: `${len[up] * k} is the ${up} side, and ${len[down] * k} is the ${down === 'hypotenuse' ? down : `${down} side`}. ${f} is ${up} divided by ${down}.`,
         steps: [
@@ -865,7 +865,7 @@ export const GRADE10: Record<string, Make[]> = {
       const k = rnd(25, 80);
       return {
         q: 'How big is the blue arc?', pic: onArc(2 * k, [[pick([75, 90, 105]), `${k}°`]], { arc: '?' }), a: 2 * k, unit: '°',
-        miss: [[k / 2, 'The angle is half of the arc. So the arc is bigger than the angle.'], [k, 'That is the angle. The arc is twice as big.'], [180 - k, `The arc is twice the angle. Multiply ${k} by 2.`]],
+        miss: [[k / 2, 'The angle is half of the arc. So the arc is bigger than the angle.'], [k, 'That is the angle. The arc is twice as big.'], [180 - k, `Do not take ${k} from 180. The arc is twice the angle.`]],
         tip: 'The tip of the angle is on the circle. The angle is half of the arc. So the arc is twice as big.', how: `The arc is twice as big as the angle: 2 × ${k} = ${2 * k}.`,
         steps: [{ say: 'The tip of the angle is on the circle. So the angle is half of the blue arc, and the arc is twice the angle.', line: 'arc = 2 × angle' }, { say: `The angle is ${k}°.`, line: `2 × ${k} = <b>${2 * k}°</b>` }],
       };
@@ -1146,7 +1146,7 @@ export const GRADE10: Record<string, Make[]> = {
       return {
         q: `Two sides of a triangle are ${p} cm and ${q} cm. The third side is a whole number of centimeters. What is the ${most ? 'longest' : 'shortest'} it can be?`, a, unit: 'cm',
         miss: slips(a, most ? [[p + q, `With ${p + q} cm, the other two sides lie flat on it. It has to be shorter.`], [q, 'The third side can be longer than this one. When do the other two not reach anymore?'], [q - 1, `The third side can be the longest one. It has to be shorter than ${p} + ${q}.`]]
-          : [[q - p, `${p} + ${q - p} is ${q}. Then the two sides lie flat on the long one. It has to be longer.`], [1, `${p} + 1 is ${p + 1}. That is too short to reach over the ${q} cm.`], [p, 'It can be shorter than that. When do the two short sides not reach anymore?']]),
+          : [[q - p, `${p} + ${q - p} is ${q}. Then the two sides lie flat on the long one. It has to be longer.`], [1, `${p} + 1 is ${p + 1}. That is too short to reach over the ${q} cm.`], [p, p > a ? 'It can be shorter than that. When do the two short sides not reach anymore?' : `${p} + ${p} is ${2 * p}. That is not more than ${q}, so the two sides do not reach over it.`]]),
         tip: most ? `The third side has to be shorter than the other two together. How long are ${p} cm and ${q} cm together?` : `The two shorter sides have to be more than ${q} cm together. ${p} cm is one of them.`,
         how: most ? `${p} + ${q} = ${p + q}. The third side has to be shorter than that, so it is ${a} cm at most.` : `${q} − ${p} = ${q - p}. The third side has to be longer than that, so it is at least ${a} cm.`,
         steps: most ? [
@@ -1362,10 +1362,10 @@ export const GRADE10: Record<string, Make[]> = {
       let t: number, B: number, base: number, now: number; const way = pick([-1, 0, 1]);
       do { t = pick([40, 50, 60, 80, 100]); B = 10 * rnd(1, 5); base = pick([2, 3, 4, 5, 6]); now = pick([2, 3, 4, 5, 6, 7, 8]); } while (B >= t - 10 || Math.sign(now - base) !== way || t * base / 10 - B * now / 10 < 1 || t * base / 10 - B * now / 10 > t - B - 1);
       const A = t * base / 10, both = B * now / 10, [know, trait, one, more] = pick([['play a sport', 'wear glasses', 'plays a sport', 'wears glasses'], ['are in a club', 'walk to school', 'is in a club', 'walks to school'], ['have a brother or a sister', 'have a pet', 'has a brother or a sister', 'has a pet']]);
-      const up = 'It goes up', down = 'It goes down', same = 'It stays the same', right = way > 0 ? up : way < 0 ? down : same, both2 = `Of all ${t} students it is ${A} ÷ ${t} = ${base / 10}. Of those ${B} it is ${both} ÷ ${B} = ${now / 10}.`;
+      const up = 'It goes up', down = 'It goes down', same = 'It stays the same', right = way > 0 ? up : way < 0 ? down : same, gap = way > 0 ? 'more' : way < 0 ? 'less' : 'the same', both2 = `Of all ${t} students it is ${A} ÷ ${t} = ${base / 10}. Of those ${B} it is ${both} ÷ ${B} = ${now / 10}.`;
       return {
         q: `Of ${t} students, ${A} ${trait}. ${B} of the ${t} ${know}, and ${both} of those ${trait}. You pick a student and hear that this student ${one}. What happens to the chance that the student ${more}?`,
-        ...choose(right, [up, down, same].filter(s => s !== right).map(s => [s, both2])), how: `${both2} So ${right.replace('It', 'it')}.`,
+        ...choose(right, [up, down, same].filter(s => s !== right).map(s => [s, `${both2} That is ${gap}, not ${s === up ? 'more' : s === down ? 'less' : 'the same'}.`])), how: `${both2} So ${right.replace('It', 'it')}.`,
         steps: [
           { say: `At first, all ${t} students count. ${A} of them ${trait}.`, line: `${A} ÷ ${t} = <b>${base / 10}</b>` },
           { say: `Now only the ${B} who ${know} count. ${both} of those ${trait}.`, line: `${both} ÷ ${B} = <b>${now / 10}</b>` },

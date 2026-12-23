@@ -74,7 +74,7 @@ const ONE_STORIES: [up: boolean, ask: (k: number) => string][] = [
 
 const zeroSlips = (k: number, sign = '+'): [number, string][] => [[0, `0 is what you ${sign === '+' ? 'add' : 'take away'}. You still have the ${k}.`], [sign === '+' ? k + 1 : k - 1, `That is ${k} ${sign} 1. But 0 means nothing.`]];
 const zeroSteps = (k: number, sum = `${k} + 0`): Stop[] => [
-  { say: `0 means nothing. So nothing ${sum.includes('−') ? 'goes away' : 'comes to it'}.`, line: `<u>${sum}</u>` },
+  { say: `0 means nothing. So you ${sum.includes('−') ? 'take nothing away' : 'add nothing'}.`, line: `<u>${sum}</u>` },
   { say: `It is still ${k}.`, line: `= <b>${k}</b>` },
 ];
 const ZERO_STORIES: [sign: string, ask: (k: number) => string][] = [
@@ -164,7 +164,7 @@ const doubleSlips = (p: number): [number, string][] => [[2 * p, `That is ${p} + 
 const NEIGHBOR_STORIES = [
   (p: number, q: number) => `${p} boys and ${q} girls play. How many kids play?`,
   (p: number, q: number) => `You pick ${p} apples. Then you pick ${q} more. How many in all?`,
-  (p: number, q: number) => `One bag has ${p} balls. One has ${q}. How many in all?`,
+  (p: number, q: number) => `One bag has ${p} balls. The other has ${q}. How many in all?`,
   (p: number, q: number) => `You read ${p} pages. Then you read ${q} more. How many in all?`,
 ];
 
@@ -608,7 +608,7 @@ export const GRADEK2: Record<string, Make[]> = {
     },
     () => {
       const { p, q, a } = littleAndBig(2), option = (x: number, y: number) => sumOption(`${x} + ${y}`, x + y, a);
-      return pickAll(`Which are the same as ${p} + ${q}?`,
+      return pickAll(`Which make the same as ${p} + ${q}?`,
         [option(q, p), option(q + 1, p - 1), option(q - 1, p + 1)],
         [option(q, p + 1), option(q - 1, p), option(q, p - 1), option(q + 1, p), sumOption(`${q} − ${p}`, q - p, a)],
         fitting => `${p} + ${q} is ${a}. ${only(fitting, `makes ${a} too.`, `make ${a} too.`)}`, { say: `First do ${p} + ${q}. Start at the ${q}. It is ${a}.`, line: `${p} + ${q} = <b>${a}</b>` });
@@ -868,7 +868,7 @@ export const GRADEK2: Record<string, Make[]> = {
     () => {
       const p = rnd(3, 8), q = pick([2, 3, 4, 5].filter(n => n !== p && n !== p + 1)), all = p + q, more = rnd(1, 2);
       const sides = (x: string, left: number, y: string, right: number): Option => ({ x: `${x} ? ${y}`, fits: left === right, why: `The left side is ${left}. The right side is ${right}${left === right ? ' too' : ''}.`, line: `<b>${left}</b> and <b>${right}</b>` });
-      return pickAll('Where can the ? be an = sign?',
+      return pickAll('Where can = go?',
         [sides(`${all}`, all, `${p} + ${q}`, all), sides(`${p} + ${q}`, all, `${p + 1} + ${q - 1}`, all), sides(`${p}`, p, `${p}`, p), sides(`${p} + ${q}`, all, `${q} + ${p}`, all)],
         [sides(`${p} + ${q}`, all, `${all} + ${more}`, all + more), sides(`${p}`, p, `${p} + ${q}`, all), sides(`${p} + ${q}`, all, `${p + 1} + ${q}`, all + 1), sides(`${all}`, all, `${all} + 1`, all + 1)],
         fitting => `Both sides are the same: ${list(fitting.map(o => o.x.replace('?', '=')))}.`);
@@ -960,7 +960,7 @@ export const GRADEK2: Record<string, Make[]> = {
     () => {
       const p = rnd(6, 19), q = rnd(6, 19), alone = isOdd(p + q);
       return {
-        q: `${p} boys and ${q} girls make pairs. Is one kid left alone?`, a: alone ? 'yes' : 'no', choices: ['yes', 'no'],
+        q: `${p} boys and ${q} girls stand in pairs. Any two kids can be a pair. Is one kid left alone?`, a: alone ? 'yes' : 'no', choices: ['yes', 'no'],
         no: { [alone ? 'no' : 'yes']: `${p} is ${parity(p)}, and ${q} is ${parity(q)}. ${leftOvers(p, q)}` },
         how: `${p} + ${q} is ${parity(p + q)}. So ${alone ? 'one kid is' : 'no kid is'} left alone.`,
         steps: [...oddSteps(p, q), { say: alone ? 'An odd number has one without a partner. So yes.' : 'An even number is all pairs. So no.', line: `left alone: <b>${alone ? 1 : 0}</b>` }],
@@ -990,7 +990,7 @@ export const GRADEK2: Record<string, Make[]> = {
       const k = rnd(14, 88);
       return {
         q: `${k} + 9 = ? − 1`, a: k + 10,
-        miss: [[k + 9, `That is ${k} + 9. But the other side takes 1 away.`], [k + 8, 'Add 1. Do not take it away. The other side takes it away for you.']], tip: '9 is 10 less 1.',
+        miss: [[k + 9, `That is ${k} + 9. But the other side takes 1 away.`], [k + 8, `You took 1 away. But the − 1 is there already. So find ${k} + 10.`]], tip: '9 is 10 less 1.',
         how: `9 is 10 less 1. So ${k} + 9 is ${k} + 10 − 1. And ${k} + 10 = ${k + 10}.`,
         steps: [
           { say: '9 is 10 less 1.', line: `${k} + <u>9</u> = ? − 1` },

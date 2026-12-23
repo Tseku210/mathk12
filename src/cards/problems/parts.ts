@@ -19,6 +19,8 @@ export function by4(n: number) {
   if (end % 4) return `The last two digits make ${end}. ${end} ÷ 4 has ${end % 4} left over.`;
   return `The last two digits make ${end}. That is ${end > 40 && end !== 80 ? `${tens} + ${end - tens}, and 4 goes into both` : `4 × ${end / 4}`}.`;
 }
+/** Makes things until one is all right. */
+export function find<T>(make: () => T, ok: (t: T) => boolean): T { for (;;) { const t = make(); if (ok(t)) return t; } }
 export const digits = (n: number) => [...'' + n].map(Number);
 export const dsum = (n: number) => digits(n).reduce((a, b) => a + b, 0);
 export const isPrime = (n: number) => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };

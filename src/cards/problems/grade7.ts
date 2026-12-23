@@ -3,7 +3,7 @@ import { bars, circle, crossing, inCorner, letters, onLine, plane, twoTriangles 
 import type { Size } from '../figures';
 import { F, X, c, gcd, i, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, Html, Make, MistakeProblem, NumberProblem, Stop } from '../types';
-import { WHICH, aNumber, fr, list, one } from './parts';
+import { WHICH, aNumber, find, fr, list, one } from './parts';
 
 const x = i('x'), y = i('y'), k = i('k'), LESS = '&lt;', MORE = '&gt;';
 
@@ -14,8 +14,6 @@ type Option = AllProblem['all'][number];
 /** Something to tap, with the steps that show if it fits. */
 type Tried = Option & { steps: Stop[] };
 
-/** Picks until it finds one that fits. */
-function find<T>(make: () => T, ok: (t: T) => boolean): T { for (;;) { const t = make(); if (ok(t)) return t; } }
 /** Some that fit and some that do not, in a new order. No two look the same. */
 function mixed<T extends Option>(fit: () => T, not: () => T, total = rnd(4, 5)): T[] {
   const fits = rnd(1, total - 2), all = new Map<Html, T>();
@@ -140,16 +138,16 @@ const changeSlips = (from: number, to: number, what: string, unit: string): Slip
 const changeHow = (from: number, to: number) => { const { change, part, percent, up } = changeOf(from, to); return `${c(to)} − ${c(from)} = ${neg(change)}. ${neg(change)} ÷ ${c(from)} = ${neg(part)}, and that is ${up ? `${percent}%` : `−${percent}%, so a ${percent}% decrease`}.`; };
 const changeTip = (from: number, to: number, what: string) => `Start with new minus old: ${c(to)} − ${c(from)}. Then divide by the old ${what}.`;
 
-/** What changes, in which unit, and with which numbers it can start. ways: 1 when it can only go up, −1 when it can only go down. */
-const CHANGES: { story: (from: number, to: number) => Html; what: string; unit: string; from: number[]; ways: number[] }[] = [
+/** What changes, in which unit, and with which numbers it can start. ways: 1 when it can only go up, −1 when it can only go down. most: the biggest percent that makes sense. */
+const CHANGES: { story: (from: number, to: number) => Html; what: string; unit: string; from: number[]; ways: number[]; most?: number }[] = [
   { story: (a, b) => `A plant was ${a} cm tall last month. Now it is ${b} cm tall.`, what: 'height', unit: 'in centimeters', from: [20, 40, 50, 60, 80], ways: [1] },
   { story: (a, b) => `A sports club had ${a} members last year. This year it has ${b}.`, what: 'number', unit: 'in members', from: [40, 50, 60, 80, 120, 200], ways: [1, -1] },
-  { story: (a, b) => `A runner needed ${a} minutes for a route in spring. Now the same route takes ${b} minutes.`, what: 'time', unit: 'in minutes', from: [40, 50, 60, 80], ways: [-1] },
+  { story: (a, b) => `A runner needed ${a} minutes for a route in spring. Now the same route takes ${b} minutes.`, what: 'time', unit: 'in minutes', from: [40, 50, 60, 80], ways: [-1], most: 25 },
   { story: (a, b) => `A tank held ${a} liters of water in the morning. In the evening it holds ${b} liters.`, what: 'amount', unit: 'in liters', from: [40, 50, 80, 120, 200, 400], ways: [1, -1] },
   { story: (a, b) => `A museum had ${a} visitors on Saturday and ${b} on Sunday.`, what: 'number', unit: 'in visitors', from: [150, 200, 250, 300, 400], ways: [1, -1] },
 ];
 /** Two amounts with a whole number of percent between them. The percent is never the same number as the change. */
-const change = (from: number[], ways: number[] = [1, -1]) => find(() => { const old = pick(from), percent = pick([5, 10, 20, 25, 30, 40, 50, 60, 75]), way = pick(ways); return { old, percent, way, now: old + way * old * percent / 100 }; }, t => Number.isInteger(t.now) && t.old !== 100);
+const change = (from: number[], ways: number[] = [1, -1], most = 75) => find(() => { const old = pick(from), percent = pick([5, 10, 20, 25, 30, 40, 50, 60, 75]), way = pick(ways); return { old, percent, way, now: old + way * old * percent / 100 }; }, t => t.percent <= most && Number.isInteger(t.now) && t.old !== 100);
 
 /** How much of the old price there is now, and that as a decimal. */
 const multiplierSteps = (p: number, up: boolean): Stop[] => {
@@ -670,7 +668,7 @@ export const GRADE7: Record<string, Make[]> = {
       };
     },
     () => {
-      const { story, what, unit, from, ways } = pick(CHANGES), { old, percent, way, now } = change(from, ways);
+      const { story, what, unit, from, ways, most } = pick(CHANGES), { old, percent, way, now } = change(from, ways, most);
       return {
         q: `${story(old, now)} What is the percent ${way > 0 ? 'increase' : 'decrease'}?`, a: percent, unit: '%',
         miss: changeSlips(old, now, what, unit), tip: changeTip(old, now, what), how: changeHow(old, now), steps: changeSteps(old, now, what),
@@ -1078,7 +1076,7 @@ export const GRADE7: Record<string, Make[]> = {
       const [n, d] = pick([[1, 2], [1, 3], [1, 4], [1, 5], [2, 3], [3, 4], [2, 5], [3, 5]]), one = rnd(3, 8), all = d * one, red = n * one;
       return {
         q: `A bag has ${all} marbles. The chance of picking red is ${F(n, d)}. How many marbles are red?`, a: red, unit: 'marbles',
-        miss: slips(red, [[all - red, 'That is how many are not red.'], [one, `That is ${F(1, d)} of them. You need ${n} of those parts.`], [n, `The fraction is in lowest terms. ${F(n, d)} of all ${all} marbles are red.`]]),
+        miss: slips(red, [[one, `That is ${F(1, d)} of them. You need ${n} of those parts.`], [all - red, 'That is how many are not red.'], [n, `The fraction is in lowest terms. ${F(n, d)} of all ${all} marbles are red.`]]),
         tip: `${F(n, d)} of the ${all} marbles are red. First divide ${all} by ${d}.`, how: `${F(1, d)} of ${all} is ${all} ÷ ${d} = ${one}.${n > 1 ? ` ${F(n, d)} is ${n} times that: ${red}.` : ''}`,
         steps: [
           { say: `The chance is ${F(n, d)}, so ${F(n, d)} of all the marbles are red. Divide by ${d} to get ${F(1, d)} of them.`, line: `${all} ÷ ${d} = <b>${one}</b>` },
@@ -1221,7 +1219,7 @@ export const GRADE7: Record<string, Make[]> = {
       const [q, hi, lo, unit] = pick<[Html, number, number, string]>([
         [`In the morning it is −${b}°. At noon it is ${neg(a)}°. How many degrees warmer is it at noon?`, a, b, '°'],
         [`The top of a hill is at ${top} meters. The bottom of a lake is at −${low} meters. How many meters higher is the top of the hill?`, top, low, 'm'],
-        [`A bird is ${up} meters above the water. That is a height of ${up}. A fish right below it is at a height of −${b}. How many meters apart are they?`, up, b, 'm'],
+        [`A bird is ${up} ${up > 1 ? 'meters' : 'meter'} above the water. That is a height of ${up}. A fish right below it is at a height of −${b}. How many meters apart are they?`, up, b, 'm'],
       ]), [, ...rest] = minusSteps(hi, lo, unit === 'm' ? ' m' : unit);
       return {
         q, a: hi + lo, unit, miss: slips(hi + lo, [[hi - lo, `The lower number is −${lo}, not ${lo}. So take away −${lo}.`], [lo - hi, `The lower number is −${lo}, not ${lo}. So take away −${lo}.`], [-hi - lo, 'The number is right. But this asks how far apart they are, and a distance is not negative.']]),
@@ -1271,7 +1269,7 @@ export const GRADE7: Record<string, Make[]> = {
       };
     },
     () => {
-      const [p, q] = find(() => [rnd(3, 15), rnd(2, 15)], ([p, q]) => p !== q), deep = Math.max(p, q), rise = Math.min(p, q);
+      const [p, q] = find(() => [rnd(3, 15), rnd(2, 15)], ([p, q]) => Math.abs(p - q) > 1), deep = Math.max(p, q), rise = Math.min(p, q);
       const [q1, a, b, unit, move] = pick<[Html, number, number, string, Html]>([
         [`In the morning it is −${p}°. By noon it gets ${q}° warmer. What is the temperature at noon?`, -p, q, '°', `It gets warmer, so add ${q}.`],
         [`In the evening it is ${p}°. In the night it gets ${q}° colder. What is the temperature then?`, p, -q, '°', `It gets colder, so the change is −${q}. Add it.`],
@@ -1451,7 +1449,7 @@ export const GRADE7: Record<string, Make[]> = {
   ],
   similar: [
     () => {
-      const [a, b, n] = find(() => [rnd(2, 9), rnd(3, 12), pick([2, 3, 4, 5, 1.5, 2.5])], ([a, b, n]) => a !== b && a * n % 1 === 0 && b * n % 1 === 0);
+      const [a, b, n] = find(() => [rnd(2, 9), rnd(3, 12), pick([2, 3, 4, 5, 1.5, 2.5])], ([a, b, n]) => a !== b && a * n !== b && a * n % 1 === 0 && b * n % 1 === 0);
       return {
         q: `Two rectangles are similar. The small one is ${a} by ${b}. On the big one, the side of ${a} becomes ${a * n}. What does the side of ${b} become?`, a: b * n, miss: similarSlips(a, a * n, b),
         tip: `How many times ${a} is ${a * n}? Do the same to the other side.`, how: similarHow(a, a * n, b), steps: similarSteps(a, a * n, b),
@@ -1471,7 +1469,7 @@ export const GRADE7: Record<string, Make[]> = {
       };
     },
     () => {
-      const [a, b, n] = find(() => [rnd(2, 6), rnd(3, 10), pick([2, 3, 4, 1.5, 2.5])], ([a, b, n]) => a !== b && a * n % 1 === 0 && b * n % 1 === 0 && a * n !== b), to = a * n;
+      const [a, b, n] = find(() => [rnd(2, 6), rnd(3, 10), pick([2, 3, 4, 1.5, 2.5])], ([a, b, n]) => b > a && b <= 2 * a && a * n % 1 === 0 && b * n % 1 === 0 && a * n !== b), to = a * n;
       const [q, unit, first] = pick<[Html, string, Html]>([
         [`A pole is ${b} m high, and its shadow is ${a} m long. At the same time, the shadow of a tree is ${to} m long. How high is the tree?`, 'm', `Compare the two shadows. How many times longer is the shadow of the tree?`],
         [`A photo is ${a} inches wide and ${b} inches high. A print of it is ${to} inches wide and has the same shape. How high is the print?`, 'inches', `Compare the two widths. How many times wider is the print?`],

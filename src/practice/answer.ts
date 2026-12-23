@@ -9,8 +9,9 @@ export function parse(text: string) {
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN;
 }
 
-/** Is x this answer? A decimal for a fraction may be rounded, such as 0.33 for 1/3. */
-export const same = (x: number, answer: number, { frac }: NumberProblem) => Math.abs(x - answer) <= (frac ? Math.abs(answer) * .0101 : 1e-6);
+const isDecimal = (x: number) => Math.abs(x * 1e4 - Math.round(x * 1e4)) < 1e-6;
+/** Is x this answer? A decimal for a fraction may be rounded, such as 0.33 for 1/3. Another fraction that is close may not. */
+export const same = (x: number, answer: number, { frac }: NumberProblem) => Math.abs(x - answer) <= (frac && isDecimal(x) ? Math.abs(answer) * .0101 : 1e-6);
 
 export function shown(p: Problem): Html {
   if (p.choices) return p.a;

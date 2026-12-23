@@ -34,7 +34,7 @@ interface Props {
 }
 
 export function ProblemView(props: Props) {
-  const { card, problem, alike, onMixUp } = props, [found, setFound] = useState(!alike);
+  const { card, problem, alike, onMixUp } = props, [found, setFound] = useState(false);
   return found || !alike ? <Solve {...props} /> : <Which card={card} problem={problem} alike={alike} onMixUp={onMixUp} onFound={() => setFound(true)} />;
 }
 
@@ -53,7 +53,7 @@ function Which({ card, problem, alike, onMixUp, onFound }: { card: Card; problem
         <Figure problem={problem} />
         <p className="new which">Which rule do you need?</p>
         <div className="choices rules">{ids.map(id => (
-          <button key={id} className={!tried.includes(id) ? undefined : id === card.id ? 'yes' : 'no'} disabled={over || tried.includes(id)} onClick={() => choose(id)}><span {...html(rules[id][0])} /></button>
+          <button key={id} className={!tried.includes(id) ? undefined : id === card.id ? 'yes' : 'no'} disabled={over} aria-disabled={tried.includes(id)} onClick={() => choose(id)}><span {...html(rules[id][0])} /></button>
         ))}</div>
       </main>
       <Dock tone={last === undefined ? undefined : over ? 'good' : 'bad'} said={last && `<b class="${over ? 'ok">Right' : 'bad">Not this one'}.</b> ${rules[last][1]}`}>
@@ -64,8 +64,10 @@ function Which({ card, problem, alike, onMixUp, onFound }: { card: Card; problem
   );
 }
 
+/** The focus starts in the answer, not on the question. */
+const types = (p: Problem) => p.kind === 'place' || !p.kind && !p.choices;
 /** What can be checked with the button. The others are over at the first tap. */
-const checks = (p: Problem) => p.kind === 'place' || p.kind === 'all' || !p.kind && !p.choices;
+const checks = (p: Problem) => p.kind === 'all' || types(p);
 
 function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props) {
   const [over, setOver] = useState<Result>(), [said, setSaid] = useState<Said>({ text: '' }), [working, setWorking] = useState<Lesson>(), [step, setStep] = useState(0), steps = working?.beats.length ?? 0;
@@ -85,7 +87,7 @@ function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props)
     <>
       <main className="play-area ask">
         {guided && <div className="guide"><Rule card={card} /></div>}
-        {checks(problem) ? <h1 id="q" {...html(problem.q)} /> : <Title text={problem.q} />}
+        {types(problem) ? <h1 id="q" {...html(problem.q)} /> : <Title text={problem.q} />}
         <Figure problem={problem} />
         {problem.kind === 'mistake' ? <Mistake problem={problem} {...shared} />
           : problem.kind === 'place' ? <Place problem={problem} {...shared} />

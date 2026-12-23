@@ -46,12 +46,13 @@ export function Typed({ problem, ...rest }: Props<NumberProblem>) {
   const submit = () => {
     const box = input.current;
     if (over || !box) return;
-    const x = parse(box.value);
+    const x = parse(box.value, problem.unit);
     if (Number.isNaN(x)) return say({ text: problem.frac ? 'Type a number or a fraction, such as 3/4.' : 'Type a number.' });
     // The same answer again is a second press, not a second try.
     if (x === tried) return box.select();
-    const right = same(x, problem.a, problem);
-    flushSync(() => { setTried(x); setWrong(!right); end(right, problem.miss?.find(([answer]) => same(x, answer, problem))?.[1]); });
+    // Only a decimal may be rounded. A fraction has to be exact.
+    const rounded = { frac: box.value.includes('/') ? undefined : problem.frac }, right = same(x, problem.a, rounded);
+    flushSync(() => { setTried(x); setWrong(!right); end(right, problem.miss?.find(([answer]) => same(x, answer, rounded))?.[1]); });
     if (right) return;
     box.select();
     reveal(box);
@@ -135,12 +136,11 @@ export function All({ problem: { all }, ...rest }: Props<AllProblem>) {
     setTried(String(on));
     end(extra === undefined && missing < 0, extra !== undefined ? all[extra].why : tried ? all[missing]?.why : 'What you picked fits, but it is not all.');
   };
-  useMountEffect(() => { scrollTo(0, 0); });
   useKeys(over ? {} : { ...Object.fromEntries(all.map((_, k) => [k + 1, () => flip(k)])), Enter: press });
   const look = (k: number) => over === 'missed' ? all[k].fits ? 'yes' : on.includes(k) ? 'no' : undefined : over ? on.includes(k) ? 'yes' : undefined : checked && on.includes(k) && !all[k].fits ? 'no' : undefined;
   return (
     <Form onSubmit={submit}>
-      <div className="choices all">{all.map((o, k) => <button key={k} type="button" className={look(k)} aria-pressed={on.includes(k)} disabled={!!over} onClick={() => flip(k)}><span {...html(o.x)} /></button>)}</div>
+      <div className="choices all" role="group" aria-label="Pick everything that fits">{all.map((o, k) => <button key={k} type="button" className={look(k)} aria-pressed={on.includes(k)} disabled={!!over} onClick={() => flip(k)}><span {...html(o.x)} /></button>)}</div>
     </Form>
   );
 }

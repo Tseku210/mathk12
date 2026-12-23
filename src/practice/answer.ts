@@ -2,9 +2,14 @@
 import { F } from '../cards/helpers';
 import type { Html, NumberProblem, Problem } from '../cards/types';
 
-const isDecimal = (x: number) => Math.abs(x * 1e4 - Math.round(x * 1e4)) < 1e-6;
-/** Is x this answer? A decimal for a fraction may be rounded, such as 0.33 for 1/3. Another fraction that is close may not. */
-export const same = (x: number, answer: number, { frac }: Pick<NumberProblem, 'frac'> = {}) => Math.abs(x - answer) <= (frac && isDecimal(x) ? Math.abs(answer) * .0101 : 1e-6);
+/** Is x this answer? A decimal for a fraction may be rounded or cut off, such as 0.67 or 0.66 for 2/3. With only one decimal it has to be close, such as 13.3 for 40/3. */
+export function same(x: number, answer: number, { frac }: Pick<NumberProblem, 'frac'> = {}) {
+  if (Math.abs(x - answer) <= 1e-6) return true;
+  const decimals = String(x).split('.')[1]?.length;
+  if (!frac || !decimals) return false;
+  const shifted = answer * 10 ** decimals, digits = Math.round(x * 10 ** decimals);
+  return (digits === Math.round(shifted) || digits === Math.trunc(shifted)) && (decimals > 1 || Math.abs(x - answer) <= Math.abs(answer) * .01);
+}
 
 function typed(p: NumberProblem): Html {
   const unit = p.unit ? (/^[a-z]/i.test(p.unit) ? ' ' : '') + p.unit : '';

@@ -1,5 +1,6 @@
 // Which cards come today, and in what order.
 import { alikeOf } from '../cards/alike';
+import type { Alike } from '../cards/alike';
 import { CARDS, byId } from '../cards/deck';
 import { TOPICS } from '../cards/rules';
 import { recall } from './fsrs';
@@ -29,6 +30,9 @@ export const picked = (p: Progress) => CARDS.filter(r => p.grades.includes(r.g))
 
 /** The student's cards: the ones in their grades, and the ones they started before they changed the grades. */
 export const mine = (p: Progress) => CARDS.filter(r => p.grades.includes(r.g) || p.cards[r.id]);
+
+/** The cards of a group that the student can have met: up to their highest grade, and the ones they started. */
+export const metIn = (p: Progress, { rules }: Alike) => CARDS.filter(({ id, g }) => id in rules && (p.cards[id] || g <= Math.max(...p.grades)));
 
 /** The cards not started yet: lowest grade first, one topic at a time in rotation. */
 export function unseen(p: Progress) {

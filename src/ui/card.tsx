@@ -5,6 +5,7 @@ import { alikeOf } from '../cards/alike';
 import { nameOf } from '../cards/deck';
 import type { Card, Problem } from '../cards/types';
 import { status } from '../practice/progress';
+import { metIn } from '../practice/queue';
 import type { Result } from '../practice/recall';
 import { useApp } from './app';
 import { Body, Brief, Rule, Tag, Title } from './bits';
@@ -14,7 +15,8 @@ import { Dock, Top } from './player';
 import { ProblemView } from './problem';
 
 export function CardPage({ card }: { card: Card }) {
-  const { s: { progress } } = useApp(), params = { id: card.id }, walks = !!(card.lesson || card.demo), when = status(progress, card.id), [before, after] = neighbors(progress, card), alike = alikeOf(card.id);
+  const { s: { progress } } = useApp(), params = { id: card.id }, walks = !!(card.lesson || card.demo), when = status(progress, card.id), [before, after] = neighbors(progress, card);
+  const alike = alikeOf(card.id), met = alike ? metIn(progress, alike) : [];
   return (
     <article className="card">
       <Tag card={card} />
@@ -23,7 +25,7 @@ export function CardPage({ card }: { card: Card }) {
       <div className="acts">
         {walks && <Link to="/cards/$id/lesson" params={params} id="go" className="btn main">See it step by step</Link>}
         <Link to="/cards/$id/practice" params={params} id="try" className={walks ? 'btn' : 'btn main'}>Practice this rule</Link>
-        {alike && <Link to="/mix/$id" params={{ id: alike.id }} id="mix" className="btn">Mix with rules like it</Link>}
+        {alike && met.length > 1 && met.includes(card) && <Link to="/mix/$id" params={{ id: alike.id }} id="mix" className="btn">Mix with rules like it</Link>}
       </div>
       <p className="when">{!when ? 'This rule has not come up in your daily practice yet.' : when === 'Learning' ? 'You are learning this rule.' : `You practice this rule again ${when === 'Today' ? 'today' : when === 'Tomorrow' ? 'tomorrow' : when.toLowerCase()}.`}</p>
       <nav className="turn" aria-label="More cards">

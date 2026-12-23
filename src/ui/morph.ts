@@ -60,7 +60,6 @@ function pair(before: Piece[], after: Piece[]) {
 
 /** Plays how this new line came to be. slid: how far the line above just moved up. False when there is nothing to play. */
 export function play(line: HTMLElement, slid = 0): boolean {
-  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return false;
   const html = line.innerHTML, above = line.previousElementSibling, all: Animation[] = [], home = line.getBoundingClientRect();
   const run = (p: Piece, frames: Keyframe[], delay: number, duration: number, easing = 'linear') => { if (p.el) all.push(p.el.animate(frames, { delay, duration, easing, fill: 'both' })); };
   const copy = (p: Piece, k = '') => {

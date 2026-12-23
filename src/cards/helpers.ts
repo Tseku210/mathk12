@@ -15,9 +15,10 @@ export const par = (n: number) => n < 0 ? `(${neg(n)})` : '' + n;
 /** What to say about common mistakes, without one that happens to give the right answer. */
 export const slips = (right: number, all: [answer: number, why: Html][]) => all.filter(([answer]) => answer !== right);
 export const i = (s: Html): Html => `<i>${s}</i>`;
-/** The number in "3/4", "1 1/2", "−2", "1,200" or "$5". NaN when there is none. */
-export function parse(text: string) {
-  const s = text.trim().replace(/[−–]/g, '-').replace(/[,$%°π\s]*$/, '').replace(/^\$/, '').replace(/,(?=\d{3})/g, '');
+/** The number in "3/4", "1 1/2", "−2", "1,200" or "$5". unit: may be typed behind it. NaN when there is none. */
+export function parse(text: string, unit = '') {
+  const typed = text.trim(), bare = unit && typed.toLowerCase().endsWith(unit.toLowerCase()) ? typed.slice(0, -unit.length) : typed;
+  const s = bare.replace(/[−–—‐‑－]/g, '-').replace(/[,$%°π\s]*$/, '').replace(/^\$/, '').replace(/^([-+])\s+/, '$1').replace(/^\+/, '').replace(/(?<=[1-9]\d{0,2}(?:,\d{3})*),(?=\d{3}(?!\d))/g, '');
   const k = s.match(/^(-?)(?:(\d+)\s+)?(\d+)\s*\/\s*(-?\d+)$/);
   if (k) return +k[4] ? (k[1] ? -1 : 1) * ((+k[2] || 0) + +k[3] / +k[4]) : NaN;
   return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN;

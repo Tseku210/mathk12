@@ -48,6 +48,7 @@ const text = (s: Html) => {
   const kept = s.replace(/ ([×÷+−=]) /g, '\u00a0$1\u00a0'), long = kept.replace(/<[^>]*>/g, '').split(' ').some(piece => piece.length > 22);
   return html(long ? kept.replaceAll('=\u00a0', '= ') : kept);
 };
+const EMPTY = 'Type a number in the box.';
 const notQuite = (hint: Html) => `<b class="bad">Not quite.</b> ${hint}`;
 
 interface Props {
@@ -65,7 +66,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
   // The steps shown here are a part of the lesson. The times in its picture count all of them.
   const total = lesson.beats.length, from = more && lesson.more || 0, to = more ? total : lesson.more ?? total, beats = lesson.beats.slice(from, to), saved = `${card.id} ${from}`;
   const [{ at: k, steps }, show] = useState((): Walk => left.get(saved) ?? { at: 0, steps: [fresh(lesson.v, beats, [])] }), now = steps[k], { solved, v } = now;
-  const say = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), pic = useRef<HTMLDivElement>(null), reply = useRef<HTMLDivElement>(null), drag = useRef<Drag>(null), drawn = useRef<{ v: Values; time: number }>(null);
+  const say = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), pic = useRef<HTMLDivElement>(null), reply = useRef<HTMLDivElement>(null), drag = useRef<Drag>(null), drawn = useRef<{ v: Values; time: number }>(null), solvedAt = useRef(0);
   const atRule = k === beats.length, beat = atRule ? undefined : beats[k];
   const time = !atRule ? 2 * (from + k) + (solved ? 1 : 0) : to < total ? 2 * to - 1 : 2 * total;
   // Has the student nothing left to move? The sliders that come with a choice stay free, to check the answer with.
@@ -89,10 +90,15 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
   useMountEffect(() => say.current?.focus({ preventScroll: true }));
 
   const canGoOn = solved || k + 1 < steps.length;
-  const onward = () => { if (atRule) { left.delete(saved); onDone(); } else if (canGoOn) open(k + 1); };
+  const onward = () => {
+    // The second tap of a double tap on Check would skip what the step says.
+    if (performance.now() - solvedAt.current < 350) return;
+    if (atRule) { left.delete(`${card.id} 0`); left.delete(saved); onDone(); } else if (canGoOn) open(k + 1);
+  };
   const solve = (from: Values, praise = '') => {
     if (!beat?.yes) return;
     const said = praise + beat.yes;
+    solvedAt.current = performance.now();
     flushSync(() => update({ solved: true, v: change(from, beat.goal), said }));
     go.current?.focus({ preventScroll: true });
     reveal(pic.current);
@@ -122,7 +128,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
   const submit = () => {
     const box = slot(), n = parse(box?.value ?? '');
     if (!box || beat?.type === undefined || solved) return;
-    if (Number.isNaN(n)) flushSync(() => update({ said: 'Type a number in the box.' }));
+    if (Number.isNaN(n)) flushSync(() => update({ said: EMPTY }));
     else if (same(n, beat.type, { frac: 1 })) return solve(v, '<b class="ok">Right.</b> ');
     else miss(beat.miss?.find(([answer]) => same(n, answer))?.[1] ?? 'Work out the part with the color behind it once more.', {});
     box.select();
@@ -187,7 +193,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
           ))}</div>}
         </div>
       </main>
-      <Dock tone={now.said ? solved ? 'good' : 'bad' : undefined} said={now.said}>
+      <Dock tone={now.said && now.said !== EMPTY ? solved ? 'good' : 'bad' : undefined} said={now.said}>
         {k > 0 && <button id="prev" className="icon" aria-label="Back one step" onClick={() => open(k - 1)}><Back /></button>}
         {beat?.plays && solved && <button className="link" id="again" onClick={again}><Again /><span>Watch again</span></button>}
         {!atRule && !(solved && asks(beat)) && <button className="link" id="skip" onClick={() => open(beats.length)}>Skip to the rule</button>}

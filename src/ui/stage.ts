@@ -18,7 +18,7 @@ export function draw(el: HTMLElement, inside: Html, time: number, was = time) {
   if (was !== time) { setTime(el, was); el.getBoundingClientRect(); }
   const before = tops(el);
   setTime(el, time);
-  if (time <= was || time > was + 2) return;
+  if (time <= was || time > was + 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   // One step forward: the math of this step happens. On a short phone the lines above it move up to make room.
   for (const { line, top } of before) {
     const slid = top - line.offsetTop, next = line.nextElementSibling, from = Number(line.dataset.on?.split(',')[0]);

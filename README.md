@@ -13,7 +13,7 @@ Keep it fast, clean and free of distractions.
 ## The pages
 
 - **Today** (`/`) shows what is due and starts the practice.
-- **Cards** (`/cards`) has every rule, with search and filters. Each card has its own page, with its explanation and extra problems.
+- **Cards** (`/cards`) has every rule, with search and filters. Each card has its own page, with its explanation and rounds of up to 10 extra problems.
 - **Progress** (`/progress`) shows how well the student knows each topic.
 - **Settings** (`/settings`) changes the grades, the number of new rules a day and the colors, and erases progress. Students can pick several grades.
 

@@ -1,14 +1,14 @@
 // One card: its page, and practice with only that rule.
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
-import type { Card } from '../cards/types';
+import type { Card, Problem } from '../cards/types';
 import { status } from '../practice/progress';
 import type { Result } from '../practice/recall';
 import { useApp } from './app';
-import { Body, Brief, Tag, Title } from './bits';
+import { Body, Brief, Rule, Tag, Title } from './bits';
 import { Back, Next } from './icons';
 import { neighbors } from './library';
-import { Top } from './player';
+import { Dock, Top } from './player';
 import { ProblemView } from './problem';
 
 export function CardPage({ card }: { card: Card }) {
@@ -31,14 +31,25 @@ export function CardPage({ card }: { card: Card }) {
   );
 }
 
-/** One problem after another about the same rule, as many as the student wants. It does not change when the card comes back. */
+/** The problems of one round, all different. A card that has fewer than 10 gets a shorter round. */
+function round(card: Card): Problem[] {
+  const made = new Map<string, Problem>();
+  for (let tries = 0; made.size < 10 && tries < 300; tries++) { const problem = card.gen(); made.set(`${problem.q} ${problem.a}`, problem); }
+  return [...made.values()];
+}
+
+/** A round of problems about the same rule. The student can ask for another one. It does not change when the card comes back. */
 export function FreePractice({ card }: { card: Card }) {
-  const [round, setRound] = useState(() => ({ n: 0, problem: card.gen() })), [score, setScore] = useState({ right: 0, asked: 0 });
-  const onAnswer = (result: Result) => setScore({ right: score.right + (result === 'missed' ? 0 : 1), asked: score.asked + 1 });
+  const begin = () => ({ problems: round(card), at: 0, right: 0 }), [{ problems, at, right }, setRound] = useState(begin);
+  const exit = { to: '/cards/$id', params: { id: card.id } } as const, total = problems.length, over = at === total;
+  const onAnswer = (result: Result) => { if (result !== 'missed') setRound({ problems, at, right: right + 1 }); };
   return (
     <>
-      <Top exit={{ to: '/cards/$id', params: { id: card.id } }}><span className="name">{card.name}</span><span className="count">{score.asked > 0 && `${score.right} of ${score.asked} right`}</span></Top>
-      <ProblemView key={round.n} card={card} problem={round.problem} cold onAnswer={onAnswer} onNext={() => setRound({ n: round.n + 1, problem: card.gen() })} />
+      <Top exit={exit}><span className="name">{card.name}</span>{!over && <span className="count">Question {at + 1} of {total}</span>}</Top>
+      {over ? <>
+        <main className="play-area ask"><Title text={`${right} of ${total} right.`} />{right < total && <Rule card={card} />}</main>
+        <Dock><button id="again" onClick={() => setRound(begin())}>Practice more</button><span className="gap" /><Link {...exit} id="done" className="btn main">Done</Link></Dock>
+      </> : <ProblemView key={at} card={card} problem={problems[at]} cold onAnswer={onAnswer} onNext={() => setRound({ problems, at: at + 1, right })} />}
     </>
   );
 }

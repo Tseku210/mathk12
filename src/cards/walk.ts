@@ -1,5 +1,6 @@
 // A walk shows a worked example one small step at a time. There is nothing to answer.
 import { mv, on } from './draw';
+import { whole } from './helpers';
 import type { Html, Lesson } from './types';
 
 // What every walk keeps to:
@@ -29,6 +30,9 @@ function align(lines: Html[]) {
   return lines.map(l => l.startsWith('= ') ? lead && `<span class="hid">${lead}</span>${l}` || l : l.includes(' = ') ? l : `<span class="hid">= </span>${l}`);
 }
 
+/** Is this line too wide for the big letters next to a picture? A fraction is narrower than its letters say. */
+const long = (line: Html) => !line.includes('class="fr"') && line.replace(/<[^>]+>|&nbsp;/g, '').length > 27;
+
 /** end: what is said under the rule. */
 export function walk(stops: Stop[], end: Html): Lesson {
   // Each layer is there until the next one starts.
@@ -38,7 +42,7 @@ export function walk(stops: Stop[], end: Html): Lesson {
     if (clear) examples.push({ step: i + 1, lines: [] });
     if (line) examples[examples.length - 1].lines.push([i + 1, line]);
   });
-  const math = examples.map(({ step, lines }) => { const aligned = align(lines.map(l => l[1])); return { step, inside: lines.map(([at], k) => `<div class="ln" ${S(at)}>${aligned[k]}</div>`).join('') }; });
+  const math = examples.map(({ step, lines }) => { const aligned = align(lines.map(l => l[1])); return { step, inside: lines.map(([at], k) => `<div class="ln${long(lines[k][1]) ? ' long' : ''}" ${S(at)}>${aligned[k]}</div>`).join('') }; });
   const picture = `<div class="walk"><div class="layers">${layers(pics)}</div>${stops.some(s => s.line) ? `<div class="layers math">${layers(math)}</div>` : ''}</div>`;
   // Does something happen at this step that can be watched again?
   // Does the math move? It does when a part of the line above was worked on, when something is added to that line, and in 5 × 5 = 25.
@@ -48,7 +52,5 @@ export function walk(stops: Stop[], end: Html): Lesson {
     return line.includes('<b>') && (above.includes('<u>') || /\d[^=]*= ?(<[^b][^>]*>)*<b>/.test(line) || !!above && plain(line) === above.replace(/<[^>]+>|\s|^=/g, ''));
   };
   const plays = (i: number) => i > 0 && (moves(i) || !!pics.findLast(p => p.step <= i)?.inside.includes(`"${2 * i + 1}":`));
-  // "2 × 6" stays on one line.
-  const whole = (s: Html) => s.replace(/(?<=[\d)]) ([×÷+−]) (?=[\d(])/g, '\u00a0$1\u00a0');
   return { v: {}, draw: () => picture, beats: stops.map(({ say }, i) => ({ q: whole(say), plays: plays(i) })), end };
 }

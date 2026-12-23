@@ -2,6 +2,7 @@
 i{font-family:"STIX Two Text",Georgia,serif}
 sup,sub{font-size:.65em;line-height:0;vertical-align:.55em}sub{vertical-align:-.25em}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.2;margin:0 .15em}.fr>span{padding:0 .2em}.fr>span+span{border-top:1.5px solid}
+.nb{white-space:nowrap}
 svg{display:block;width:230px;max-width:100%;margin:24px 0 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 svg text{fill:currentColor;stroke:none;font:italic 17px "STIX Two Text",Georgia,serif;text-anchor:middle}svg .p{stroke:var(--pen);stroke-dasharray:5 4}svg .a{stroke:var(--pen)}svg .f{fill:var(--pen);stroke:var(--pen)}svg .s{fill:color-mix(in srgb,var(--pen) 22%,transparent);stroke:var(--pen)}svg .d{fill:color-mix(in srgb,var(--pen) 50%,transparent);stroke:var(--pen)}
 /* Cards */
@@ -22,19 +23,13 @@ svg text{fill:currentColor;stroke:none;font:italic 17px "STIX Two Text",Georgia,
 .under{font:500 18px/1.4 Figtree,system-ui,sans-serif;white-space:nowrap;margin-top:6px;height:26px}
 .num .head .under,.num .hot1 .under{min-width:120px;text-align:center}
 .dg{all:unset;padding:0 2px;border-radius:6px;cursor:pointer;border-bottom:3px dotted var(--pen)}.dg:disabled{cursor:default;border-color:transparent}.dg:hover:enabled{background:var(--tint)}.dg:focus-visible{outline:2px solid var(--pen)}
-.sum .grp{margin-right:26px}.line{font-size:32px;margin-top:14px}
-.cols{display:grid;grid-template-columns:64px repeat(4,34px);font-size:32px;text-align:center;margin-top:12px;line-height:1.3}.cols .lab{font:500 16px/42px Figtree,system-ui,sans-serif;color:var(--soft);text-align:left}.cols .bar{grid-column:1/-1;border-top:2px solid}
-.two{font-size:40px}.stage:not([data-step="0"],[data-step="1"]) .cols .mid{color:var(--pen);background:var(--tint)}
+.line{font-size:32px;margin-top:14px}
 .pows{display:flex;flex-wrap:wrap;gap:0}.pows .grp{margin-right:44px;gap:10px}.join .grp{margin-right:0}.join .dot{width:44px;text-align:center}.stage:is([data-step="2"],[data-step="3"]) .join .l{transform:translateX(22px)}.stage:is([data-step="2"],[data-step="3"]) .join .r{transform:translateX(-22px)}
 .tl{display:inline-grid;grid-auto-flow:column;place-items:center;width:38px;height:38px;margin:0 3px 3px 0;border-radius:7px;font-size:23px;background:var(--tint);color:var(--pen)}
 .frac{display:grid;grid-template-columns:auto 1fr;gap:4px 28px;align-items:center;width:fit-content;font-size:38px}.frac hr{grid-column:1/-1;width:100%;border:0;border-top:2px solid;margin:2px 0}
 .stage:is([data-step="2"],[data-step="3"]) .cut2{opacity:.25;text-decoration:line-through;transform:scale(.86)}
-svg.dem{margin:0;max-width:100%;overflow:hidden}svg.dem text{font-size:18px}svg.dem .gr{stroke:currentColor;stroke-width:1;opacity:.16}svg.dem .ax{stroke-width:1.4;opacity:.6}svg.dem .ln{stroke-width:3}svg.dem .go{stroke:var(--pen);stroke-width:5}
-svg.dem .s1{fill:color-mix(in srgb,var(--pen) 20%,transparent)}svg.dem .s2{fill:color-mix(in srgb,var(--red) 16%,transparent)}
 .cap{font-size:20px;line-height:1.45;margin-top:16px;min-height:58px;max-width:34em}
 .play{margin-top:22px}.play p{margin:0;color:var(--pen);font-weight:500}.play input{accent-color:var(--pen);height:28px;margin:0}.play output{width:32px;text-align:right;font-weight:600}.play label{display:grid;grid-template-columns:138px 1fr 32px;align-items:center;gap:12px;margin-top:6px;max-width:430px}
-#demo:has(svg.dem){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:36px;margin-top:22px}#demo:has(svg.dem) .stage{grid-row:1/3;margin:0}#demo .play{margin-top:4px}#demo .play label{grid-template-columns:66px 1fr 32px}#demo:has(svg.dem) .cap{margin:0;min-height:88px}
-@media(max-width:640px){#demo:has(svg.dem){display:block}}
 /* Tiles */
 .pic{display:flex;align-items:center;justify-content:center;gap:12px;height:104px;padding:8px 12px;background:var(--t);color:var(--k);--pen:var(--k)}
 .pic svg{width:112px;flex:none;margin:0;stroke-width:2.6}.pic svg text,.pic:has(.sym.long) svg{display:none}
@@ -65,5 +60,6 @@ svg.wk{width:400px}svg.les .mute{fill:var(--soft)}svg.les .huge{font-size:40px;l
 .hid{visibility:hidden}.piece,.copy{display:inline-block;white-space:pre}.copy{position:absolute;translate:-50% -50%;pointer-events:none}.copy.work{color:var(--pen)}.copy.rule{height:1.5px;background:currentColor}
 /* Here the math is what to look at. */
 .walk:has(.flat){grid-template-columns:minmax(0,1fr);gap:20px}.walk:has(.flat) .ln{font-size:34px;padding:4px 0}
+.math>:has(.long) .ln{font-size:22px}
 @media(max-width:760px){.walk{grid-template-columns:minmax(0,1fr)}svg.wk{width:100%;max-width:400px;margin:0 auto}.ln{font-size:22px;padding:2px 0;text-align:center}.walk:has(.flat) .ln{font-size:min(30px,7.6vw)}
   .math>:has(.hid){width:max-content;margin:0 auto}.math>:has(.hid) .ln{text-align:left}}

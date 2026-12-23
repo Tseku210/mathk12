@@ -5,7 +5,7 @@ Helps students remember the math formulas, theorems and tricks they keep forgett
 - **Who it's for:** middle school students first. It has cards for all of K–12.
 - **What it does:** a student puts a rule back together from its pieces, uses it on a new problem, and sees it again just before they would forget it.
 - **How it grades:** the app checks every answer and says what went wrong. Students never grade themselves.
-- **How it explains:** one small step at a time. Each step does one calculation or shows one picture, and the rule comes last. When a step calculates something, the math changes on the screen: `(5 − 2)` closes up and becomes `3`. All cards for grades 6 to 8 work this way. Many cards for other grades still show only the rule, a picture and an example.
+- **How it explains:** one small step at a time. Each step does one calculation or shows one picture, and the rule comes last. When a step calculates something, the math changes on the screen: `(5 − 2)` closes up and becomes `3`. Every card has an explanation like this, except 8 that have a picture students can play with instead.
 - **What it isn't:** a full math course or mental math practice. Students already use other apps for those.
 
 Keep it fast, clean and free of distractions.

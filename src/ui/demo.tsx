@@ -26,7 +26,7 @@ export function DemoScreen({ card, demo, exit, done, onDone }: { card: Card; dem
         <Words card={card} />
         <Rule card={card} />
         <DemoStage player={player} />
-        {!demo.side && <Play player={player} />}
+        <Play player={player} />
       </main>
       <Dock>
         {step > 1 && <button id="prev" className="icon" aria-label="Back one step" onClick={() => open(step - 1)}><Back /></button>}
@@ -62,7 +62,6 @@ function DemoStage({ player }: { player: Player }) {
     <div id="demo">
       <div className="stage" data-step={0} ref={el => { stage.current = el; if (el) sync(el); }} onClick={count} {...html(demo.draw(v))} />
       <p className="cap" aria-live="polite" {...html(demo.steps(v)[step - 1])} />
-      {demo.side && <Play player={player} />}
     </div>
   );
 }

@@ -5,6 +5,7 @@ export default defineConfig({
     name: 'math-tool',
     compatibilityDate: '2026-12-17',
     entrypoint: '@tanstack/react-start/server-entry',
+    domains: ['math.tseku.dev'],
     observability: { enabled: true },
   },
 });

@@ -3,7 +3,7 @@
 import { runnerImport } from 'vite';
 
 const load = async name => (await runnerImport(new URL(`../src/${name}.ts`, import.meta.url).pathname, { configFile: false, logLevel: 'error' })).module;
-const [{ PROBLEMS }, { WALKS }, { CARDS, nameOf }, { ALIKE }, { same, answer }, { parse }] = await Promise.all(['cards/problems/index', 'cards/walks/index', 'cards/deck', 'cards/alike', 'practice/answer', 'cards/helpers'].map(load));
+const [{ PROBLEMS }, { WALKS }, { CARDS, nameOf }, { ALIKE }, { same, decimals, answer }, { parse }] = await Promise.all(['cards/problems/index', 'cards/walks/index', 'cards/deck', 'cards/alike', 'practice/answer', 'cards/helpers'].map(load));
 
 const RUNS = 300, asked = process.argv.slice(2), faults = new Map(), notes = new Map(), stepless = new Set(), silent = [];
 const add = (to, where, what, sample) => { const key = `${where}: ${what}`; if (!to.has(key)) to.set(key, sample); };
@@ -116,7 +116,7 @@ function checkProblem(where, p) {
   } else {
     if (!Number.isFinite(p.a)) bad('has no number for an answer');
     if (!canType(p.a, p.frac)) bad('has an answer that nobody can type (round it, or set frac)', `${plain(p.q)} ${p.a}`);
-    if (p.show) { const shown = parse(plain(p.show).replace(/\(\((.*?)\)\/\((.*?)\)\)/, ' $1/$2').replace(p.unit ?? '', '')); if (Number.isFinite(shown) && !same(shown, p.a, { frac: 1 })) bad('shows another answer than it wants', `${plain(p.q)} ${p.a} ≠ ${plain(p.show)}`); }
+    if (p.show) { const shown = parse(plain(p.show).replace(/\(\((.*?)\)\/\((.*?)\)\)/, ' $1/$2').replace(p.unit ?? '', '')); if (Number.isFinite(shown) && !same(shown, p.a, decimals(p.show))) bad('shows another answer than it wants', `${plain(p.q)} ${p.a} ≠ ${plain(p.show)}`); }
   }
 }
 
@@ -142,7 +142,7 @@ for (const card of CARDS) {
   if (w) { checkText(`${id} walk`, w.flatMap(s => [s.say, s.ask ?? '', ...(s.miss ?? []).map(m => m[1])])); checkLines(`${id} walk`, w); if (!w.some(s => s.ask)) silent.push(id); }
   (kinds[g] ??= []).push(`${id} (${what.join(', ')})`);
 }
-/** Times tricks: the number each one is for. A problem with the number of another one could be solved with that. */
+/** Times tricks: the number each one is for, or 0 when it is for many. A problem with the number of another one could be solved with that. */
 const TRICKS = { x4: 4, x5: 5, x9: 9, x11: 11, x25: 25, x99: 99, sq5: 0 };
 for (const id of Object.keys(TRICKS).filter(only)) for (const make of PROBLEMS[id]) for (let run = 0; run < RUNS; run++) {
   const p = make(), numbers = p.kind ? [] : plain(p.q).replace(/,(?=\d{3})/g, '').match(/\d+/g) ?? [], other = Object.keys(TRICKS).find(k => k !== id && numbers.includes(`${TRICKS[k]}`));

@@ -4,7 +4,7 @@ import type { KeyboardEvent, PointerEvent, ReactNode, SubmitEvent } from 'react'
 import { flushSync } from 'react-dom';
 import { F, parse } from '../cards/helpers';
 import type { AllProblem, ChoiceProblem, Html, MistakeProblem, NumberProblem, PlaceProblem } from '../cards/types';
-import { same } from '../practice/answer';
+import { decimals, same } from '../practice/answer';
 import type { Result } from '../practice/recall';
 import { html, useKeys, useMountEffect } from './hooks';
 import { reveal } from './player';
@@ -50,9 +50,8 @@ export function Typed({ problem, ...rest }: Props<NumberProblem>) {
     if (Number.isNaN(x)) return say({ text: problem.frac ? 'Type a number or a fraction, such as 3/4.' : 'Type a number.' });
     // The same answer again is a second press, not a second try.
     if (x === tried) return box.select();
-    // Only a decimal may be rounded. A fraction has to be exact.
-    const rounded = { frac: box.value.includes('/') ? undefined : problem.frac }, right = same(x, problem.a, rounded);
-    flushSync(() => { setTried(x); setWrong(!right); end(right, problem.miss?.find(([answer]) => same(x, answer, rounded))?.[1]); });
+    const places = problem.frac && decimals(box.value), right = same(x, problem.a, places);
+    flushSync(() => { setTried(x); setWrong(!right); end(right, problem.miss?.find(([answer]) => same(x, answer, places))?.[1]); });
     if (right) return;
     box.select();
     reveal(box);

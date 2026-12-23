@@ -2,13 +2,13 @@
 import { F } from '../cards/helpers';
 import type { Html, NumberProblem, Problem } from '../cards/types';
 
-/** Is x this answer? A decimal for a fraction may be rounded or cut off, such as 0.67 or 0.66 for 2/3. With only one decimal it has to be close, such as 13.3 for 40/3. */
-export function same(x: number, answer: number, { frac }: Pick<NumberProblem, 'frac'> = {}) {
-  if (Math.abs(x - answer) <= 1e-6) return true;
-  const decimals = String(x).split('.')[1]?.length;
-  if (!frac || !decimals) return false;
-  const shifted = answer * 10 ** decimals, digits = Math.round(x * 10 ** decimals);
-  return (digits === Math.round(shifted) || digits === Math.trunc(shifted)) && (decimals > 1 || Math.abs(x - answer) <= Math.abs(answer) * .01);
+/** How many decimals a typed number has. A fraction such as 3/4 has none. */
+export const decimals = (text: string) => text.match(/^[^/]*\.(\d+)[^/]*$/)?.[1].length ?? 0;
+/** Is x this answer? places: x may be rounded or cut off after this many decimals, such as 0.67 or 0.66 for 2/3. After only one it has to be close, such as 13.3 for 40/3. */
+export function same(x: number, answer: number, places = 0) {
+  const off = Math.abs(x - answer), shifted = Math.abs(answer) * 10 ** places + 1e-9, digits = Math.round(Math.abs(x) * 10 ** places);
+  if (off <= 1e-6) return true;
+  return places > 0 && digits > 0 && x * answer > 0 && (digits === Math.round(shifted) || digits === Math.trunc(shifted)) && (places > 1 || off <= Math.abs(answer) * .01);
 }
 
 function typed(p: NumberProblem): Html {

@@ -58,8 +58,8 @@ export function Library({ filter, onFilter }: { filter: Filter; onFilter: (to: F
   const { s: { progress } } = useApp(), { q, grade, type } = filter, grades = grade ?? progress.grades, box = useRef<HTMLInputElement>(null);
   const search = (cards: Card[]) => q ? cards.filter(c => matches(c, q)) : cards, ofType = (cards: Card[]) => type ? cards.filter(c => c.kind === type) : cards;
   const found = search(grade ? CARDS.filter(c => grade.includes(c.g)) : mine(progress)), shown = ofType(found), elsewhere = shown.length ? 0 : ofType(search(CARDS)).length;
-  // The groups with at least two of these cards, and at least two that the student can have met.
-  const alike = q || type ? [] : ALIKE.filter(group => shown.filter(c => c.id in group.rules).length > 1 && metIn(progress, group).length > 1);
+  // The groups with at least two of these cards that the student can have met.
+  const alike = q || type ? [] : ALIKE.filter(group => metIn(progress, group).filter(c => shown.includes(c)).length > 1);
   const clear = () => { if (box.current) box.current.value = ''; onFilter({}); };
   return (
     <>

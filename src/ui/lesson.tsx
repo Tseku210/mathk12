@@ -4,7 +4,7 @@ import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Beat, Card, Html, Lesson, Values } from '../cards/types';
 import { parse } from '../cards/helpers';
-import { same } from '../practice/answer';
+import { decimals, same } from '../practice/answer';
 import { Title } from './bits';
 import { html, isMain, mainKeys, useKeys, useMountEffect } from './hooks';
 import { Again, Back } from './icons';
@@ -49,6 +49,8 @@ const text = (s: Html) => {
   return html(long ? kept.replaceAll('=\u00a0', '= ') : kept);
 };
 const EMPTY = 'Type a number in the box.';
+/** A decimal that has to be rounded somewhere, such as 0.3333 for 1/3. */
+const ENDLESS = /\.\d{5}/;
 const notQuite = (hint: Html) => `<b class="bad">Not quite.</b> ${hint}`;
 
 interface Props {
@@ -129,7 +131,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
     const box = slot(), n = parse(box?.value ?? '');
     if (!box || beat?.type === undefined || solved) return;
     if (Number.isNaN(n)) flushSync(() => update({ said: EMPTY }));
-    else if (same(n, beat.type, { frac: 1 })) return solve(v, '<b class="ok">Right.</b> ');
+    else if (same(n, beat.type, ENDLESS.test(`${beat.type}`) ? decimals(box.value) : 0)) return solve(v, '<b class="ok">Right.</b> ');
     else miss(beat.miss?.find(([answer]) => same(n, answer))?.[1] ?? 'Work out the part with the color behind it once more.', {});
     box.select();
   };
@@ -156,7 +158,6 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
   };
   const drop = () => { drag.current = null; };
 
-  // Draws the picture when its values or its time changed.
   const paint = (el: HTMLDivElement) => {
     const was = drawn.current;
     if (was?.v === v && was.time === time) return;

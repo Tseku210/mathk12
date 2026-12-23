@@ -19,13 +19,14 @@ function twoWays(steps: number, places = rnd(0, Math.min(steps, 2))) {
 /** The same, to go from one unit to the other. walk: every stair on the way. sum: the calculation. */
 function change(steps: number) {
   const { units, big, small } = twoWays(steps), down = rnd(0, 1) === 1, [from, to] = down ? [big, small] : [small, big];
-  const stairs = units.slice(big.stair, small.stair + 1), way = (down ? stairs : stairs.reverse()).join(' → ');
-  return { units, from, to, down, walk: `${way} is ${steps} ${steps === 1 ? 'step' : 'steps'} ${down ? 'down' : 'up'}`, sum: `${num(from.n)} ${down ? '×' : '÷'} ${num(10 ** steps)} = ${num(to.n)}` };
+  const stairs = units.slice(big.stair, small.stair + 1); if (!down) stairs.reverse();
+  const way = stairs.join(' → ');
+  return { units, from, to, down, stairs, way, walk: `${way} is ${steps} ${steps === 1 ? 'step' : 'steps'} ${down ? 'down' : 'up'}`, sum: `${num(from.n)} ${down ? '×' : '÷'} ${num(10 ** steps)} = ${num(to.n)}` };
 }
 
 /** 3.5 km = ? m */
 function convert(): NumberProblem {
-  const steps = pick([1, 1, 2, 2, 3, 3, 4, 5]), { from, to, down, walk, sum } = change(steps);
+  const steps = pick([1, 1, 2, 2, 3, 3, 4, 5]), { from, to, down, stairs, walk, sum } = change(steps);
   const after = (k: number) => down ? from.n * 10 ** k : from.n / 10 ** k;
   return {
     q: `${text(from)} = ?`, a: to.n, unit: to.unit,
@@ -36,16 +37,24 @@ function convert(): NumberProblem {
     ],
     tip: `Count the steps from ${from.unit} to ${to.unit}. Do you go down or up?`,
     how: `${walk}, so ${down ? 'multiply' : 'divide'} by ${num(10 ** steps)}: ${sum}.`,
+    steps: stairs.slice(1).map((unit, k) => ({
+      say: `${k ? '' : `The new unit is ${down ? 'smaller, so you need more' : 'bigger, so you need fewer'} of them. `}From ${stairs[k]} to ${unit} is one step ${down ? 'down' : 'up'}. ${down ? 'Multiply' : 'Divide'} by 10.`,
+      line: `${num(after(k))} ${down ? '×' : '÷'} 10 = <b>${text({ n: after(k + 1), unit })}</b>`,
+    })),
   };
 }
 
 /** 3.5 km = 3,500 of which unit? */
 function missingUnit(): ChoiceProblem {
-  const { units, from, to, walk, sum } = change(rnd(1, 3)), others = shuffle(units.filter(unit => unit !== from.unit && unit !== to.unit)).slice(0, 3);
+  const steps = rnd(1, 3), { units, from, to, down, way, walk, sum } = change(steps), others = shuffle(units.filter(unit => unit !== from.unit && unit !== to.unit)).slice(0, 3);
   return {
     q: `${text(from)} = ${num(to.n)} ?<small>Which unit is missing?</small>`, a: to.unit, choices: shuffle([to.unit, ...others]),
     no: Object.fromEntries(others.map(unit => [unit, `${text(from)} is ${num(from.n * 10 ** (units.indexOf(unit) - from.stair))} ${unit}.`])),
     how: `${walk}, and ${sum}.`,
+    steps: [
+      { say: `The number got ${down ? 'bigger, so the new unit is smaller' : 'smaller, so the new unit is bigger'}. How many times? Divide the bigger number by the smaller one.`, line: `${num(Math.max(from.n, to.n))} ÷ ${num(Math.min(from.n, to.n))} = <b>${num(10 ** steps)}</b>` },
+      { say: `Each step on the ladder is 10 times. ${num(10 ** steps)} is ${steps === 1 ? 'one step' : `${Array(steps).fill(10).join(' × ')}, so it is ${steps} steps`}. Go ${down ? 'down' : 'up'} from ${from.unit}. The unit is ${to.unit}.`, line: way },
+    ],
   };
 }
 
@@ -57,6 +66,10 @@ function compare(): ChoiceProblem {
   return {
     q: `Which is ${MORE[base]}, ${first} or ${second}?`, a, choices: [first, second, EQUAL],
     how: `Change both to ${small.unit}. ${text(big)} is ${text(small)}${a === EQUAL ? ', so they are equal' : `, and the other is ${text(other)}. So ${a} is ${MORE[base]}`}.`,
+    steps: [
+      { say: `Change both to the same unit. From ${big.unit} to ${small.unit} is ${steps === 1 ? '1 step' : `${steps} steps`} down, so multiply by ${num(10 ** steps)}.`, line: `${num(big.n)} × ${num(10 ** steps)} = <b>${text(small)}</b>` },
+      { say: `The other one is ${text(other)}. ${a === EQUAL ? 'That is the same. They are equal.' : `So ${a} is ${MORE[base]}.`}`, line: `${text(small)} ${other.n === small.n ? '=' : other.n > small.n ? '&lt;' : '&gt;'} ${text(other)}` },
+    ],
   };
 }
 
@@ -75,6 +88,10 @@ function split(): NumberProblem {
     miss: [[all, `That is ${n} ${big} in ${small}. Now divide by ${part}.`], ...[10, 100, 1000].filter(k => k !== per).map((k): [number, string] => [n * k / part, `There are ${num(per)} ${small} in 1 ${big}.`])],
     tip: `First change ${n} ${big} to ${small}.`,
     how: `${n} ${big} is ${num(all)} ${small}, and ${num(all)} ÷ ${part} = ${all / part}.`,
+    steps: [
+      { say: `Change ${n} ${big} to ${small} first. There are ${num(per)} ${small} in 1 ${big}.`, line: `${n} × ${num(per)} = <b>${text({ n: all, unit: small })}</b>` },
+      { say: `How many times does ${part} ${small} fit in ${num(all)} ${small}? Divide. It is ${all / part}.`, line: `${num(all)} ÷ ${part} = <b>${all / part}</b>` },
+    ],
   };
 }
 

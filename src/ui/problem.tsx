@@ -12,10 +12,12 @@ import { html, useKeys, useMountEffect } from './hooks';
 export function ProblemView({ screen, onAnswer, onNext }: { screen: ProblemScreen; onAnswer: (result: Result) => void; onNext: () => void }) {
   const { card, problem, guided, cold } = screen;
   const [over, setOver] = useState<Result>(), [said, setSaid] = useState<Html>('');
+  // The working stays on the screen until the student moves on. A right answer needs it only the first time, right after the lesson.
+  const stay = over === 'missed' || (!!over && guided);
   /** why: what the last answer got wrong. */
   const end = (result: Result, why: Html = '') => {
     setOver(result);
-    setSaid(result !== 'missed' ? '<b class="ok">Right.</b>' : `${why && `<p>${why}</p>`}<p><b class="ok">The answer is ${shown(problem)}.</b> ${problem.how}</p>${cold ? `<div class="rule">${card.rule}</div>` : ''}`);
+    setSaid(result !== 'missed' ? `<b class="ok">Right.</b>${guided ? ` ${problem.how}` : ''}` : `${why && `<p>${why}</p>`}<p><b class="ok">The answer is ${shown(problem)}.</b> ${problem.how}</p>${cold ? `<div class="rule">${card.rule}</div>` : ''}`);
     onAnswer(result);
   };
   return (
@@ -25,10 +27,10 @@ export function ProblemView({ screen, onAnswer, onNext }: { screen: ProblemScree
         : <Typed problem={problem} hint={guided ? 'Look at the rule again.' : `This is the rule.<div class="rule">${card.rule}</div>`} over={!!over} onEnd={end} say={setSaid} />}
       <div id="fb" role="status" {...html(said)} />
       <div className="acts" id="end">
-        {over === 'missed' && <button id="nx" className="main" onClick={onNext}>Next</button>}
+        {stay && <button id="nx" className="main" onClick={onNext}>Next</button>}
         {!over && <button id="how" className="link" onClick={() => end('missed')}>I don’t know. Show me how.</button>}
       </div>
-      {over && <Onward onNext={onNext} after={over === 'missed' ? undefined : 650} />}
+      {over && <Onward onNext={onNext} after={stay ? undefined : 650} />}
     </>
   );
 }

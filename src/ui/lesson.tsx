@@ -18,8 +18,8 @@ interface Now {
   tried: number[];
 }
 
-/** A drag that started at (x, y), with the slider at from. Moving by (dx, dy) in the picture takes the slider from min to max. */
-interface Drag { key: string; min: number; max: number; from: number; x: number; y: number; dx: number; dy: number; scale: number }
+/** A drag that started at (x, y). It moves one slider or more. Moving by (dx, dy) in the picture takes a slider from min to max. */
+interface Drag { x: number; y: number; scale: number; moves: { key: string; min: number; max: number; from: number; dx: number; dy: number }[] }
 
 /** Shows each part of a picture at its time. lessons.ts sets data-on and data-mv. */
 function setTime(pic: HTMLElement, time: number) {
@@ -40,7 +40,8 @@ export function LessonScreen({ card, lesson, done, onDone }: { card: Card; lesso
   const say = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), fb = useRef<HTMLDivElement>(null), pic = useRef<HTMLDivElement>(null), drag = useRef<Drag>(null), drawn = useRef<{ v: Values; time: number }>(null);
   const atRule = k === beats.length, beat = atRule ? undefined : beats[k];
   const time = 2 * k + (solved && !atRule ? 1 : 0);
-  const live = !solved && !!(beat?.tap || beat?.slide);
+  // Has the student nothing left to move? The sliders that come with a choice stay free, to check the answer with.
+  const still = solved && !(beat?.pick && beat.slide), live = !still && !!(beat?.tap || beat?.slide);
 
   // The question gets the focus when it is asked, and the button once it is solved. On a small screen each one is scrolled into view.
   const move = (to: Now) => {
@@ -61,13 +62,13 @@ export function LessonScreen({ card, lesson, done, onDone }: { card: Card; lesso
     if (j === beat.a) solve(v, '<b class="ok">Right.</b> ');
     else miss(beat.no[j], { tried: [...now.tried, j] });
   };
-  const slide = (key: string, x: number) => {
-    if (!beat?.slide || solved) return;
-    const to = { ...v, [key]: x };
-    if (!beat.exact && beat.ok(to)) solve(to); else setNow({ ...now, v: to });
+  const slide = (moved: Partial<Values>) => {
+    if (!beat?.slide || still) return;
+    const to = change(v, moved);
+    if (!beat.pick && !beat.exact && beat.ok(to)) solve(to); else setNow({ ...now, v: to });
   };
   // React has no event for letting go of a slider, so the page listens for the browser's own change event below.
-  const letGo = () => { if (beat?.slide && !solved && beat.ok(v)) solve(v); };
+  const letGo = () => { if (beat?.slide && !beat.pick && !solved && beat.ok(v)) solve(v); };
   const tap = (e: MouseEvent | KeyboardEvent) => {
     const what = (e.target as Element).closest<SVGElement>('[data-tap]')?.dataset.tap;
     if (what === undefined || !beat?.tap || solved) return;
@@ -78,20 +79,25 @@ export function LessonScreen({ card, lesson, done, onDone }: { card: Card; lesso
     if (e.type === 'keydown') pic.current?.querySelector<SVGElement>(`[data-tap="${what}"]`)?.focus();
   };
 
-  // Dragging a piece of the picture moves the slider it belongs to.
+  // Dragging a piece of the picture moves the sliders it belongs to.
   const grab = (e: PointerEvent<HTMLDivElement>) => {
-    const piece = (e.target as Element).closest<SVGElement>('[data-drag]'), svg = e.currentTarget.querySelector('svg');
-    if (!piece?.dataset.drag || !svg || solved) return;
-    const [key, dx, dy] = piece.dataset.drag.split(','), slider = beat?.slide?.find(s => s[0] === key), scale = svg.getScreenCTM()?.inverse().a;
-    if (!slider || !scale) return;
+    const piece = (e.target as Element).closest<SVGElement>('[data-drag]'), scale = e.currentTarget.querySelector('svg')?.getScreenCTM()?.inverse().a;
+    if (!piece?.dataset.drag || !scale || still) return;
+    const moves = piece.dataset.drag.split(';').flatMap(part => {
+      const [key, dx, dy] = part.split(','), slider = beat?.slide?.find(s => s[0] === key);
+      return slider ? [{ key, min: slider[2], max: slider[3], from: Number(v[key]), dx: Number(dx), dy: Number(dy) }] : [];
+    });
+    if (!moves.length) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { key, min: slider[2], max: slider[3], from: Number(v[key]), x: e.clientX, y: e.clientY, dx: Number(dx), dy: Number(dy), scale };
+    drag.current = { x: e.clientX, y: e.clientY, scale, moves };
   };
   const pull = (e: PointerEvent) => {
     const d = drag.current;
     if (!d) return;
-    const along = d.scale * ((e.clientX - d.x) * d.dx + (e.clientY - d.y) * d.dy) / (d.dx ** 2 + d.dy ** 2);
-    slide(d.key, Math.min(d.max, Math.max(d.min, d.from + (d.max - d.min) * along)));
+    slide(Object.fromEntries(d.moves.map(({ key, min, max, from, dx, dy }) => {
+      const along = d.scale * ((e.clientX - d.x) * dx + (e.clientY - d.y) * dy) / (dx ** 2 + dy ** 2);
+      return [key, Math.min(max, Math.max(min, from + (max - min) * along))];
+    })));
   };
   const drop = () => { drag.current = null; };
 
@@ -116,18 +122,18 @@ export function LessonScreen({ card, lesson, done, onDone }: { card: Card; lesso
         onClick={tap} onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}
         onKeyDown={e => { if (isMain(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tap(e); } }} />
       <div id="reply">
-        {beat?.pick && <div className={beat.pick.every(short) ? 'picks short' : 'picks'} key={k}>{beat.pick.map((x, j) => (
-          <button key={j} className={solved && j === beat.a ? 'yes' : now.tried.includes(j) ? 'no' : undefined} disabled={solved || now.tried.includes(j)} onClick={() => choose(j)} {...text(x)} />
+        {beat?.slide && <div className="play" key={`slide ${k}`} ref={el => { el?.addEventListener('change', letGo); return () => el?.removeEventListener('change', letGo); }}>{beat.slide.map(([key, label, min, max, step]) => (
+          <label key={key}><span>{label}</span><input type="range" min={min} max={max} step={step} value={Number(v[key])} disabled={still} onChange={e => slide({ [key]: e.target.valueAsNumber })} /><output>{step < 1 ? '' : Number(v[key])}</output></label>
         ))}</div>}
-        {beat?.slide && <div className="play" key={k} ref={el => { el?.addEventListener('change', letGo); return () => el?.removeEventListener('change', letGo); }}>{beat.slide.map(([key, label, min, max, step]) => (
-          <label key={key}><span>{label}</span><input type="range" min={min} max={max} step={step} value={Number(v[key])} disabled={solved} onChange={e => slide(key, e.target.valueAsNumber)} /><output>{step < 1 ? '' : Number(v[key])}</output></label>
+        {beat?.pick && <div className={beat.pick.every(short) ? 'picks short' : 'picks'} key={`pick ${k}`}>{beat.pick.map((x, j) => (
+          <button key={j} className={solved && j === beat.a ? 'yes' : now.tried.includes(j) ? 'no' : undefined} disabled={solved || now.tried.includes(j)} onClick={() => choose(j)} {...text(x)} />
         ))}</div>}
       </div>
       <div id="fb" role="status" ref={fb} {...text(now.said)} />
       <div className="acts">
         <button id="go" className="main" ref={go} hidden={!solved} onClick={onward}>{atRule ? done : 'Continue'}</button>
-        <button id="hint" hidden={solved || !(beat?.slide || (beat?.tap && now.misses > 1))} onClick={() => solve(v)}>Show me</button>
-        <button className="link" id="skip" hidden={atRule} onClick={rule}>Skip to the rule</button>
+        <button id="hint" hidden={solved || !!beat?.pick || !(beat?.slide || (beat?.tap && now.misses > 1))} onClick={() => solve(v)}>Show me</button>
+        <button className="link" id="skip" hidden={atRule || (solved && k + 1 === beats.length)} onClick={rule}>Skip to the rule</button>
       </div>
     </>
   );

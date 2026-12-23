@@ -46,9 +46,11 @@ form{display:flex;align-items:baseline;gap:10px;margin-top:30px;font:500 30px/1.
 input{width:190px;font:inherit;color:inherit;background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:6px 2px;outline:0}
 input:focus{border-color:var(--pen);box-shadow:0 1px 0 var(--pen)}
 input.no{border-color:var(--red);color:var(--red)}
+/* An answer with a unit, such as 89°, reads as one thing. */
+@supports(field-sizing:content){form input:not(:last-child){field-sizing:content;width:auto;min-width:76px;text-align:right}form input+span{margin-left:-5px}}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
 button{font:500 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
-button:hover{border-color:var(--ink)}button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+@media(hover:hover){button:hover{border-color:var(--ink)}}button:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
 button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
 .choices button{font:500 24px "STIX Two Text",Georgia,serif;min-height:62px}
@@ -109,7 +111,7 @@ svg.les .k0{fill:light-dark(#f3f5fa,#20232b);stroke:var(--soft);stroke-width:1.5
 svg.les .hi{fill:color-mix(in srgb,var(--pen) 45%,var(--bg))}svg.les .ink{fill:var(--ink);stroke:var(--bg);stroke-width:1}svg.les .none{fill:transparent;stroke:none}svg.les .cut{stroke:var(--soft);stroke-width:1.5}svg.les .gone{stroke:var(--soft);stroke-dasharray:5 4;stroke-width:1.5}svg.les .ring{stroke:var(--ink);stroke-width:3.5}svg.les .new{fill:var(--pen)}
 svg.les .thin{stroke-width:1;opacity:.35}svg.les .thin2{stroke-width:1.4;opacity:.65}svg.les .w0{stroke-width:2}svg.les .w1{stroke:var(--pen);stroke-width:3}svg.les .w2{stroke:var(--two);stroke-width:3}svg.les .w9{stroke-width:4.5}svg.les .dash{stroke-dasharray:6 5}svg.les .dot1{fill:var(--pen);stroke:none}svg.les .dot2{fill:var(--two);stroke:none}
 .live [data-drag]{cursor:grab;touch-action:none}.live [data-tap]{cursor:pointer}[data-tap]{outline:0}[data-tap]:focus-visible>:first-child{stroke:var(--ink);stroke-width:3}.live [data-tap]:hover>:first-child{stroke:var(--ink);stroke-width:2.5}
-#reply{margin-top:16px}#reply .play{margin:0}#reply .play label{grid-template-columns:160px 1fr 32px;max-width:460px}.picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;max-width:640px}.picks button{font:500 20px/1.25 "STIX Two Text",Georgia,serif;min-height:52px;padding:6px 12px;justify-content:center;display:block;text-align:center}.picks .yes{border:2px solid var(--pen);color:var(--pen)}.picks .no{border-color:var(--red);color:var(--red);opacity:.75}
+#reply{margin-top:16px}#reply .play{margin:0}.play+.picks{margin-top:14px}#reply .play label{grid-template-columns:160px 1fr 32px;max-width:460px}.picks{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;max-width:640px}.picks button{font:500 20px/1.25 "STIX Two Text",Georgia,serif;min-height:52px;padding:6px 12px;justify-content:center;display:block;text-align:center}.picks .yes{border:2px solid var(--pen);color:var(--pen)}.picks .no{border-color:var(--red);color:var(--red);opacity:.75}
 main:has(#pic) #fb{min-height:54px;margin-top:16px;font-size:18px;max-width:37em}main:has(#pic) .acts{margin-top:16px}
 svg.les .mid{fill:color-mix(in srgb,var(--ink) 14%,var(--bg));stroke-width:1.5}svg.les .pour{animation:pour .9s}svg.les .fill{animation:fill .5s .3s backwards}@keyframes pour{45%{transform:scale(0)}}@keyframes fill{from{opacity:0}}
 svg.les .huge text:not(.sm,.big2){font-size:32px}svg.les .large text{font-size:24px}svg.les .page{fill:light-dark(#fff,#2a2e39);stroke:var(--pen);stroke-width:1.2}svg.les .turnx{animation:turnx .6s}svg.les .turny{animation:turny .6s}@keyframes turnx{from{transform:scaleX(-1)}}@keyframes turny{from{transform:scaleY(-1)}}

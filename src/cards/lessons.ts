@@ -233,25 +233,30 @@ export const LESSONS: Record<string, Lesson> = {
     end: `${F(3, 4)} is the second number, so flip it. That does both steps: × 4 and ÷ 3.`,
   }),
   trisum: lesson({
-    v: { x: 0, w: 0 },
-    draw: v => { const [a, b, h] = v.w ? [30, 40, 112] : [50, 60, 132], R = Math.PI / 180, C: Point = [v.w ? 262 : 247, 36], y = C[1] + h, A: Point = [C[0] - h / Math.tan(a * R), y], B: Point = [C[0] + h / Math.tan(b * R), y], r = 36;
+    v: { x: 0, t: .56, h: .78 },
+    draw: v => { const R = Math.PI / 180, y = 186, A: Point = [136, y], B: Point = [323, y], C: Point = [80 + 300 * v.t, 116 - 80 * v.h], r = 36, deg = (dx: number) => Math.round(Math.atan2(y - C[1], dx) / R), a = deg(C[0] - A[0]), b = deg(B[0] - C[0]), c = 180 - a - b + '°';
       const wedge = ([x, y]: Point, p: number, q: number, k: string) => line(`M${px(x)} ${px(y)}L${px(x + r * Math.cos(p * R))} ${px(y - r * Math.sin(p * R))}A${r} ${r} 0 0 0 ${px(x + r * Math.cos(q * R))} ${px(y - r * Math.sin(q * R))}Z`, k);
       const torn = (P: Point, p: number, q: number, k: string) => { const dx = C[0] - P[0], dy = C[1] - P[1]; return wedge(P, p, q, 'gone') + G(`${drag('x', dx, dy)} style="transform:translate(${px(P[0] + v.x * dx)}px,${px(P[1] + v.x * dy)}px) rotate(${px(180 * v.x)}deg)"`, wedge([0, 0], p, q, k)); };
-      const at = ([x, y]: Point, t: number, n: number, k?: string) => say(x + 58 * Math.cos(t * R), y - 58 * Math.sin(t * R) + 6, n + '°', k), top = v.x > .5;
-      return les(212, shape([A, B, C], 'k0') + wedge(C, 180 + a, 360 - b, 'mid') + torn(A, 0, a, 'k1') + torn(B, 180 - b, 180, 'k2') + line(`M${C[0] - 120} ${C[1]}h240`, 'w0', on(2))
-        + G(on(3), (top ? at(C, 180 + a / 2, a, 't1') + at(C, 360 - b / 2, b, 't2') : at(A, a / 2, a, 't1') + at(B, 180 - b / 2, b, 't2')) + at(C, 270 + (a - b) / 2, 180 - a - b))
-        + say(230, 202, `<tspan class="t1">${a}</tspan> + <tspan class="t2">${b}</tspan> + ${180 - a - b} = 180`, 'big2', on(4)), 'A triangle with its three corners colored'); },
+      const sum = (third: string, total: string, when: string) => say(230, 222, `<tspan class="t1">${a}°</tspan> + ${third} + <tspan class="t2">${b}°</tspan> = ${total}`, 'big2', when);
+      const up = C[1] - 11, dot = (r: number, k: string) => `<circle cx="${px(C[0])}" cy="${px(C[1])}" r="${r}" class="${k}"/>`;
+      return les(230, shape([A, B, C], 'k0') + wedge(C, 180 + a, 360 - b, 'mid') + torn(A, 0, a, 'k1') + torn(B, 180 - b, 180, 'k2') + line(`M20 ${px(C[1])}h420`, 'w0', on(2))
+        + say(A[0] - 27, y + 12, a + '°', 't1') + say(B[0] + 29, y + 12, b + '°', 't2') + say(C[0], up, c, '', on(0, 5)) + say(C[0], up, '?', 'big2', on(6, 6)) + say(C[0], up, c, '', on(7)) + G(on(3), say(C[0] - 52, up, a + '°', 't1') + say(C[0] + 52, up, b + '°', 't2'))
+        + G(on(4), wedge(A, 0, a, 'k1') + wedge(B, 180 - b, 180, 'k2') + sum(c, '?', on(4, 4)) + sum(c, '180°', on(5, 5)) + sum('?', '180°', on(6, 6)) + sum(c, '180°', on(7)))
+        + G(`${on(4, 5)} data-drag="t,300,0;h,0,-80"`, dot(26, 'none') + dot(9, 'ink')), 'A triangle with its three corners colored'); },
     beats: [
       { q: 'Tear off the two bottom corners. Drag them up next to the top corner.', slide: [['x', 'Move the corners', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
         yes: 'The three corners fit together, and their top edge is a straight line.' },
-      { q: 'How many degrees are there along a straight line?', pick: ['90°', '180°', '360°'], a: 1,
+      { q: 'The three corners make a straight line. How many degrees is that?', pick: ['90°', '180°', '360°'], a: 1,
         no: { 0: 'That is a square corner. A straight line is two of those, side by side.', 2: 'That is a full turn, all the way around. A straight line is half of that.' },
-        yes: `So ${c1('50')} + ${c2('60')} + 70 has to be 180.` },
-      { q: 'Now the triangle gets wider and flatter. What do its angles add up to?', pick: ['More than 180°', 'Still 180°', 'Less than 180°'], a: 1, start: { x: 0 }, goal: { x: 1, w: 1 },
-        no: { 0: 'The top angle gets wider. But what happens to the two at the bottom?', 2: 'The bottom angles get narrower. But what happens to the one at the top?' },
-        yes: 'The top angle gained 40°, and the other two lost 20° each. The corners still make a straight line.' },
+        yes: `The three corners fill the line, so ${c1('50°')} + 70° + ${c2('60°')} = 180°.` },
+      { q: 'Drag the top corner to make new triangles. What happens to the total?', slide: [['t', 'Left or right', 0, 1, .01], ['h', 'Flat or tall', 0, 1, .01]], pick: ['It changes', 'Stays 180°'], a: 1,
+        no: { 0: 'Each angle changes. But do the three corners still fill the straight line? Drag and look.' },
+        yes: 'The three corners always fill the straight line, so the total stays 180°. Drag again and see.' },
+      { q: 'Here you know two of the angles. How big is the third one?', pick: ['80°', '100°', '130°'], a: 1, start: { t: .6066, h: .0341 },
+        no: { 0: `That is ${c1('30°')} + ${c2('50°')}. How much is left of the 180°?`, 2: `That is 180° − ${c2('50°')}. Take away the ${c1('30°')} too.` },
+        yes: `180° − ${c1('30°')} − ${c2('50°')} = 100°. That fills the rest of the line.` },
     ],
-    end: 'If you know two of the angles, take them away from 180° to find the third.',
+    end: 'Why? The three corners fit together into a straight line, and that is 180°. To find a missing angle, take the other two away from 180°.',
   }),
   atri: lesson({
     v: { x: 0, a: 3 },

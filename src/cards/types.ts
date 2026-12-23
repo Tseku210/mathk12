@@ -124,7 +124,8 @@ interface PickBeat<V> extends Asked<V> {
   a: number;
   /** What to say about each wrong one. */
   no: Record<number, Html>
-  slide?: undefined;
+  /** Sliders to try things out with, before and after choosing. */
+  slide?: [...Slider, step: number][];
   tap?: undefined;
 }
 interface SlideBeat<V> extends Asked<V> {

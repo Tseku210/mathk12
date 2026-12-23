@@ -57,7 +57,7 @@ function checkLines(where, stops) {
     const bare = s => plain(s).replace(/^\s*=/, '').replace(/\s/g, ''), text = plain(line).trim();
     if (above?.includes('<u>') && line.includes('<b>') && bare(above.replace(/<u>.*?<\/u>/g, '')) !== bare(line.replace(/<b>.*?<\/b>/g, ''))) add(where.endsWith('walk') ? notes : faults, where, 'changes more in a line than what is in <u> and <b>', `${plain(above)}   →   ${text}`);
     if (above && !above.includes('<u>') && line.startsWith('= ')) add(notes, where, 'the line above a new one has nothing in <u>', `${plain(above)}   →   ${text}`);
-    if (plain(line).length > 40 && !line.includes('class="fr"')) add(notes, where, 'a line that is long for a phone', text);
+    if (plain(line).length > (where.endsWith('walk') ? 40 : 32) && !line.includes('class="fr"')) add(notes, where, 'a line that is long for a phone', text);
     if (!/≈/.test(text)) {
       const sides = text.replace(/^=/, '').split('=').map(value), known = sides.filter(v => v !== undefined);
       if (known.some(v => !close(v, known[0])) && sides.length === known.length) add(faults, where, 'has a line that is not true', text);

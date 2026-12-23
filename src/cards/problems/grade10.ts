@@ -463,12 +463,12 @@ export const GRADE10: Record<string, Make[]> = {
       };
     },
     () => {
-      const n = pick([5, 5, 6]), as = insideAngles(n), k = rnd(0, n - 1), rest = as.filter((_, j) => j !== k), known = rest.reduce((s, a) => s + a, 0), all = (n - 2) * 180, a = as[k];
+      const n = pick([5, 5, 6]), as = insideAngles(n), k = rnd(0, n - 1), rest = as.filter((_, j) => j !== k), total = (angles: number[]) => angles.reduce((s, a) => s + a, 0), known = total(rest), some = rest.slice(0, -2), all = (n - 2) * 180, a = as[k];
       return {
         q: 'What is the missing angle of this polygon?', pic: polygon(as, as.map((s, j) => j === k ? '?' : `${s}°`)), a, unit: '°',
         miss: slips(a, [[known, `That is what the other angles add up to. Take it away from ${c(all)}.`], [all, `That is what all ${n} angles add up to. Take away the ones that you know.`], [n * 180 - known, `${n} sides make ${n - 2} triangles, not ${n}.`]]),
         tip: `Count the sides. What do all ${n} angles add up to?`, how: `All ${n} angles make ${n - 2} × 180 = ${c(all)}. The others make ${known}, and ${c(all)} − ${known} = ${a}.`,
-        steps: [...sumSteps(n), { say: 'Add the angles that you know.', line: `${rest.join(' + ')} = <b>${known}</b>`, clear: true }, { say: `The missing angle is what is left of ${c(all)}°.`, line: `${c(all)} − ${known} = <b>${a}°</b>` }],
+        steps: [...sumSteps(n), { say: `Add the angles that you know. Start with the first ${some.length}.`, line: `${some.join(' + ')} = <b>${total(some)}</b>`, clear: true }, { say: 'Then add the last 2.', line: `${total(some)} + ${rest.slice(-2).join(' + ')} = <b>${known}</b>` }, { say: `The missing angle is what is left of ${c(all)}°.`, line: `${c(all)} − ${known} = <b>${a}°</b>` }],
       };
     },
     () => {

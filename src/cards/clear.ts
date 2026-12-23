@@ -210,7 +210,7 @@ export const CLEAR: Record<string, Clearer> = {
     why: `${i('x')} + 9 and 15 are the same length. Take 9 off both and what is left still matches. So ${i('x')} is 6.` },
   subneg: { pic: pattern(['4 − 1 = 3', '4 − 0 = 4', '4 − (−1) = 5', '4 − (−2) = 6', '4 − (−3) = 7'], '+1', 2), ex: st3('4 − (−3)', 'becomes 4 + 3', '= <b>7</b>'),
     why: 'Go down the list. Each time you take away 1 less, so you have 1 more. It is like money: if someone takes away a $3 debt, you are $3 better off.' },
-  addneg: { rule: 'Ignore the signs and subtract. Keep the sign of the number farther from 0.', pic: jump(-10, 1, -9, -5, '+4'),
+  addneg: { rule: 'With different signs, ignore them and subtract. Keep the sign of the number farther from 0.', pic: jump(-10, 1, -9, -5, '+4'),
     ex: st3('−9 + 4', '9 − 4 = 5', '−9 is farther from 0, so <b>−5</b>', '−4 + 9: now 9 is farther, so <b>5</b>'),
     why: 'Start at −9 and move 4 to the right. You stop before 0, so the answer is negative. If you get past 0, it is positive.' },
   abs: { words: [[`|${i('x')}|`, `say “the absolute value of ${i('x')}”`]],

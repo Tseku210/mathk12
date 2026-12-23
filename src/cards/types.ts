@@ -134,8 +134,6 @@ interface SlideBeat<V> extends Asked<V> {
   slide: [...Slider, step: number][];
   /** Is it solved? */
   ok(v: V): boolean;
-  /** Set to look only when the student lets go of the slider. */
-  exact?: 1;
   pick?: undefined;
   tap?: undefined;
 }

@@ -166,7 +166,7 @@ export const RECALL: Record<string, Recall> = {
   unitrate: r('[Divide] the total by [how many there are].', { Multiply: 'One costs less than all of them together.', 'the total': 'A number divided by itself is just 1.' }),
   inverse: r('Do the [opposite] operation to [both sides].', { same: 'You want to undo what was done to _x_.', 'one side': 'Then the two sides are not equal any more.' }),
   subneg: r('_a_ − (−_b_) = _a_ [+] _b_', { '−': 'Taking away lost points leaves you with more, not less.', '×': 'Nothing is multiplied here.' }),
-  addneg: r('Ignore the signs and [subtract]. Keep the sign of the number [farther from 0].', { add: 'One is positive and one is negative, so they cancel out.', 'closer to 0': 'The number farther from 0 has something left over, so it decides.' }),
+  addneg: r('With different signs, ignore them and [subtract]. Keep the sign of the number [farther from 0].', { add: 'One is positive and one is negative, so they cancel out.', 'closer to 0': 'The number farther from 0 has something left over, so it decides.' }),
   ykx: r(`_y_ = [_kx_], where _k_ = [${F(y, x)}]`, { '_k_ + _x_': '_y_ is always the same number of times _x_, so multiply.', [F(x, y)]: 'If _y_ is 12 and _x_ is 4, then _k_ is 12 ÷ 4.' }),
   ineq: r('Flip the sign when you [multiply or divide] by a [negative] number.', { 'add or subtract': '2 &lt; 3, and 2 − 5 &lt; 3 − 5. Nothing flips.', positive: '2 &lt; 3, and 2 × 5 &lt; 3 × 5. Nothing flips.' }),
   sci: r('A number that is at least [1] and less than [10], times a power of [10]', { 0: '0.45 is too small in front. Use 4.5.', 100: '45 is too big in front. Use 4.5.', 1: 'The powers here are 10, 100, 1,000 and so on.', 10: 'The number in front has to be less than 10, such as 4.5.' }),

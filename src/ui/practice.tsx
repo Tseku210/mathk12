@@ -1,71 +1,91 @@
-// The screens of a practice session, except for recalling a rule and using it.
-import type { Card, Demo } from '../cards/types';
-import { explained, jump, learnMore, teach, test } from '../practice/practice';
-import type { Screen, State } from '../practice/practice';
-import { today } from '../practice/progress';
+// A practice session: the screens of practice.ts, one at a time.
+import { Link } from '@tanstack/react-router';
+import { byId } from '../cards/deck';
+import type { Card } from '../cards/types';
+import { answered, enter, explained, jump, learnMore, next, slip, teach, test } from '../practice/practice';
+import { status } from '../practice/progress';
 import { NEW_PER_DAY, unseen } from '../practice/queue';
+import { useApp } from './app';
 import type { Act } from './app';
-import { Body, Rule, Title, Words } from './bits';
-import { DemoPlay, DemoStage, useDemo } from './demo';
-import { mainKeys, useKeys } from './hooks';
+import { Body, Title, plural } from './bits';
+import { DemoScreen } from './demo';
+import { mainKeys, useKeys, useMountEffect } from './hooks';
 import { LessonScreen } from './lesson';
+import { Bar, Dock, Top } from './player';
+import type { Exit } from './player';
+import { ProblemView } from './problem';
+import { Ask } from './recall';
+import { WhatNext } from './today';
 
-type At<K extends Screen['at']> = Extract<Screen, { at: K }>;
+const HOME: Exit = { to: '/' };
 
-export function Learn({ card, act }: { card: Card; act: Act }) {
-  const onTeach = () => act(s => teach(s, card)), onTest = () => act(test);
-  useKeys({ ...mainKeys(onTeach), t: onTest });
-  return <><Title text={card.ask} /><div className="acts"><button id="teach" className="main" onClick={onTeach}>Teach me</button><button id="test" onClick={onTest}>Test me</button></div></>;
+export function Practice() {
+  const { s, act } = useApp();
+  useMountEffect(() => act(enter));
+  return <Screen key={s.visit} />;
 }
 
-/** The answer, explained. A lesson asks its way to the rule. A demo walks through it one step at a time. */
-export function Explain({ screen, act }: { screen: At<'explain'>; act: Act }) {
-  const { card } = screen, onDone = () => act(s => explained(s, screen)), done = screen.then === 'problem' ? 'Try one' : 'Back to the card';
-  if (card.lesson) return <LessonScreen card={card} lesson={card.lesson} done={done} onDone={onDone} />;
-  if (card.demo) return <ExplainDemo card={card} demo={card.demo} done={done} onDone={onDone} />;
-  return <ExplainPlain card={card} onDone={onDone} />;
-}
-
-function ExplainPlain({ card, onDone }: { card: Card; onDone: () => void }) {
-  useKeys(mainKeys(onDone));
-  return <><Title small text={card.ask} /><Body card={card} /><div className="acts"><button id="go" className="main" onClick={onDone}>Try one</button></div></>;
-}
-
-function ExplainDemo({ card, demo, done, onDone }: { card: Card; demo: Demo; done: string; onDone: () => void }) {
-  const player = useDemo(demo), go = player.last ? onDone : player.next;
-  useKeys(mainKeys(go));
+function Screen() {
+  const { s, act } = useApp(), { screen, queue } = s;
+  if (screen.at === 'explain') return <Explain card={screen.card} exit={HOME} done="Try one" onDone={() => act(s => explained(s, screen.card))} />;
   return (
     <>
-      <Title small text={card.ask} />
-      <Words card={card} />
-      <Rule card={card} />
-      <DemoStage player={player} />
-      <div className="acts"><button id="go" className="main" onClick={go}>{player.last ? done : 'Next step'}</button><button id="skip" hidden={player.last} onClick={onDone}>Skip</button></div>
-      <DemoPlay player={player} />
+      <Top exit={HOME}>{screen.at !== 'done' && <Bar done={s.bar} label="Today’s practice">{`${queue.length} left`}</Bar>}</Top>
+      {screen.at === 'learn' ? <Learn card={screen.card} act={act} />
+        : screen.at === 'ask' ? <Ask card={screen.card} bank={screen.bank} act={act} />
+        : screen.at === 'problem' ? <ProblemView {...screen} onSlip={() => act(slip)} onAnswer={result => act(s => answered(s, screen, result))} onNext={() => act(next)} />
+        : <Done />}
     </>
   );
 }
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+function Learn({ card, act }: { card: Card; act: Act }) {
+  const onTeach = () => act(s => teach(s, card)), onTest = () => act(test);
+  useKeys({ ...mainKeys(onTeach), t: onTest });
+  return (
+    <>
+      <main className="play-area ask"><p className="new">New rule</p><Title text={card.ask} /></main>
+      <Dock><button id="test" className="link" onClick={onTest}>I know this one. Test me.</button><span className="gap" /><button id="teach" className="main" onClick={onTeach}>Teach me</button></Dock>
+    </>
+  );
+}
 
-export function Done({ s, minutes, act }: { s: State; minutes: number; act: Act }) {
-  const { tally, progress } = s, d = today(progress), left = unseen(progress).length;
-  const dues = Object.values(progress.cards).flatMap(c => c.s ? [c.due] : []), first = dues.length ? Math.min(...dues) : 0;
-  const by = (day: number) => plural(dues.filter(due => due <= day).length, 'review');
+/** Explains a card. A lesson asks its way to the rule. A demo walks through it one step at a time. */
+export function Explain(props: { card: Card; exit: Exit; done: string; onDone: () => void }) {
+  const { card } = props;
+  if (card.lesson) return <LessonScreen {...props} lesson={card.lesson} />;
+  if (card.demo) return <DemoScreen {...props} demo={card.demo} />;
+  return <ExplainPlain {...props} />;
+}
+
+function ExplainPlain({ card, exit, done, onDone }: { card: Card; exit: Exit; done: string; onDone: () => void }) {
+  useKeys(mainKeys(onDone));
+  return (
+    <>
+      <Top exit={exit} />
+      <main className="play-area"><Title small text={card.ask} /><Body card={card} /></main>
+      <Dock><span className="gap" /><button id="go" className="main" onClick={onDone}>{done}</button></Dock>
+    </>
+  );
+}
+
+function Done() {
+  const { s, act } = useApp(), { tally, progress } = s, left = unseen(progress).length;
   // ?test in the address adds a button that jumps a day ahead.
   const testing = new URLSearchParams(location.search).has('test');
   return (
     <>
-      <Title text="Done for today." />
-      {tally.asked > 0 && <p>{plural(tally.cards.length, 'card')} in {plural(minutes, 'minute')}, {tally.right} of {tally.asked} problems right.</p>}
-      <p>{left
-        ? `Tomorrow: ${by(d + 1)} and ${plural(Math.min(NEW_PER_DAY, left), 'new card')}.`
-        : `Next: ${by(Math.max(first, d + 1))} ${first - d === 1 ? 'tomorrow' : `in ${first - d} days`}.`}</p>
-      {left === 0 && <p>You have started every card in the grades you picked.</p>}
-      {(left > 0 || testing) && <div className="acts">
-        {left > 0 && <button id="more" onClick={() => act(learnMore)}>Learn 3 more</button>}
+      <main className="play-area ask">
+        <Title text="Done for today." />
+        {tally.asked > 0 && <p>{plural(tally.cards.length, 'rule')} practiced, {tally.right} of {plural(tally.asked, 'problem')} right.</p>}
+        {tally.cards.length > 0 && <ul className="rows">{tally.cards.map(id => <li key={id}><span>{byId[id]?.name}</span><span>{status(progress, id)}</span></li>)}</ul>}
+        <WhatNext progress={progress} />
+      </main>
+      <Dock>
+        {left > 0 && <button id="more" onClick={() => act(learnMore)}>Learn {Math.min(NEW_PER_DAY, left)} more</button>}
         {testing && <button id="skip" onClick={() => act(jump)}>Jump to tomorrow (for testing)</button>}
-      </div>}
+        <span className="gap" /><Link to="/" id="home" className="btn main">Done</Link>
+      </Dock>
     </>
   );
 }

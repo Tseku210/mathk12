@@ -22,6 +22,8 @@ export interface NumberProblem {
   unit?: string;
   /** Answers that common mistakes lead to, and what to say about each. The first match is used. */
   miss?: [answer: number, why: Html][];
+  /** How to start, said after any other wrong answer. */
+  tip?: Html;
   choices?: undefined;
 }
 /** A question answered by picking one of `choices`. `a` is the text of the right one. */

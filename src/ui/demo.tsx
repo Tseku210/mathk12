@@ -4,16 +4,41 @@ import type { ChangeEvent, MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { LAST } from '../cards/demos';
 import { neg } from '../cards/helpers';
-import type { Demo, Values } from '../cards/types';
-import { html } from './hooks';
+import type { Card, Demo, Values } from '../cards/types';
+import { Rule, Title, Words } from './bits';
+import { html, mainKeys, useKeys } from './hooks';
+import { Back } from './icons';
+import { Dock, Steps, Top } from './player';
+import type { Exit } from './player';
 
-export function useDemo(demo: Demo) {
-  const [v, setV] = useState(demo.start), [step, setStep] = useState(1);
-  return { demo, v, setV, step, last: step === LAST, next: () => setStep(step + 1), again: () => setStep(1) };
+interface Player { demo: Demo; v: Values; setV: (v: Values) => void; step: number; last: boolean }
+
+export function DemoScreen({ card, demo, exit, done, onDone }: { card: Card; demo: Demo; exit: Exit; done: string; onDone: () => void }) {
+  const [v, setV] = useState(demo.start), [step, setStep] = useState(1), [reached, setReached] = useState(1);
+  const last = step === LAST, player = { demo, v, setV, step, last };
+  const open = (to: number) => { setStep(to); setReached(Math.max(reached, to)); }, onward = () => last ? onDone() : open(step + 1);
+  useKeys({ ...mainKeys(onward), ArrowLeft: () => { if (step > 1) open(step - 1); }, ArrowRight: () => { if (!last) open(step + 1); } });
+  return (
+    <>
+      <Top exit={exit}><Steps names={Array.from({ length: LAST }, (_, k) => `Step ${k + 1}`)} at={step - 1} reached={reached - 1} onOpen={k => open(k + 1)} /></Top>
+      <main className="play-area">
+        <Title small text={card.ask} />
+        <Words card={card} />
+        <Rule card={card} />
+        <DemoStage player={player} />
+        {!demo.side && <Play player={player} />}
+      </main>
+      <Dock>
+        {step > 1 && <button id="prev" className="icon" aria-label="Back one step" onClick={() => open(step - 1)}><Back /></button>}
+        {!last && <button id="skip" className="link" onClick={onDone}>Skip</button>}
+        <span className="gap" />
+        <button id="go" className="main" onClick={onward}>{last ? done : 'Next step'}</button>
+      </Dock>
+    </>
+  );
 }
-type Player = ReturnType<typeof useDemo>;
 
-export function DemoStage({ player }: { player: Player }) {
+function DemoStage({ player }: { player: Player }) {
   const { demo, v, setV, step, last } = player, stage = useRef<HTMLDivElement>(null);
   // CSS animates the picture from one data-step to the next. Step 1 animates in from step 0, which is never shown.
   const sync = (el: HTMLDivElement) => {
@@ -42,9 +67,7 @@ export function DemoStage({ player }: { player: Player }) {
   );
 }
 
-/** The tip and the sliders. They sit below the buttons, so that they never push them down. */
-export const DemoPlay = ({ player }: { player: Player }) => !player.demo.side && <Play player={player} />;
-
+/** What to try at the end, and the sliders for it. */
 function Play({ player: { demo, v, setV, last } }: { player: Player }) {
   const slide = (key: string) => (e: ChangeEvent<HTMLInputElement>) => {
     const w: Values = { ...v, [key]: e.target.valueAsNumber };

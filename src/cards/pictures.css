@@ -1,0 +1,55 @@
+/* How the content of a card looks: formulas, pictures, demos and lessons. The screens around it are in ../ui/ui.css. */
+i{font-family:"STIX Two Text",Georgia,serif}
+sup,sub{font-size:.65em;line-height:0;vertical-align:.55em}sub{vertical-align:-.25em}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.78em;line-height:1.2;margin:0 .15em}.fr>span{padding:0 .2em}.fr>span+span{border-top:1.5px solid}
+svg{display:block;width:230px;max-width:100%;margin:24px 0 0;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+svg text{fill:currentColor;stroke:none;font:italic 17px "STIX Two Text",Georgia,serif;text-anchor:middle}svg .p{stroke:var(--pen);stroke-dasharray:5 4}svg .a{stroke:var(--pen)}svg .f{fill:var(--pen);stroke:var(--pen)}svg .s{fill:color-mix(in srgb,var(--pen) 22%,transparent);stroke:var(--pen)}svg .d{fill:color-mix(in srgb,var(--pen) 50%,transparent);stroke:var(--pen)}
+/* Cards */
+.yn{display:grid;grid-template-columns:auto auto auto;gap:4px 22px;align-items:baseline}.yn>:nth-child(3n){font-size:19px;color:var(--soft)}.yn b{font:600 16px/1.4 Figtree,system-ui,sans-serif}.yn u{text-decoration-color:var(--pen);text-decoration-thickness:3px;text-underline-offset:5px}
+.words{margin:14px 0 0;display:grid;gap:4px}.words div{display:flex;gap:10px;align-items:baseline}.words dt{flex:none;font-weight:600}.words dd{margin:0}
+.duo{display:flex;flex-wrap:wrap;align-items:center;gap:0 34px;margin-top:22px}.duo>svg{margin:0;flex:none}.duo>.ex{margin:0;flex:0 1 auto;max-width:440px}
+.st{display:grid;gap:5px}.st b{font-weight:600;color:var(--pen)}
+.gl{display:grid;gap:16px;margin-top:20px;font:500 22px/1.5 "STIX Two Text",Georgia,serif}.gl>div{display:grid;grid-template-columns:130px 1fr;align-items:baseline}.gl .lab{font:500 16px/1.5 Figtree,system-ui,sans-serif;color:var(--soft)}.gl b{display:inline-block;min-width:34px;padding:0 5px;text-align:center;font-weight:500;border-radius:6px;border:2px solid transparent}.gl .sh{background:var(--tint)}.gl .hit{border-color:var(--pen);color:var(--pen);font-weight:600}.gl .ok{font-weight:600}
+.tiles2 .tl.gone{opacity:.4;text-decoration:line-through}@media(min-width:641px){.gl{grid-template-columns:auto auto;justify-content:start;gap:0 40px}.gl>div{grid-template-columns:118px 1fr}}.duo .gl,.duo .tiles2{margin-top:0}.duo .tiles2.low{margin-top:6px}.duo{row-gap:18px}
+.tiles2{display:flex;flex-wrap:wrap;align-items:center;margin-top:20px;font:500 24px/1 "STIX Two Text",Georgia,serif}.tiles2.low{margin-top:6px}.tiles2 .tl{width:52px;height:44px;font-size:24px;margin:0 5px 0 0;background:var(--fill);color:var(--ink)}.tiles2 .tl.op{background:var(--tint);color:var(--pen)}.tiles2 .wide{width:86px}.tiles2 .mid{margin:0 10px 0 4px}
+/* Demos */
+.stage{margin-top:24px;min-height:128px;font:500 52px/1.15 "STIX Two Text",Georgia,serif}
+.stage *{transition:opacity .25s,transform .25s cubic-bezier(.25,1,.5,1),color .25s,background-color .25s}.stage :is(.l,.r,.cut2){transition-timing-function:cubic-bezier(.645,.045,.355,1)}
+.stage[data-step="0"] :is(.in1,.in2,.in3),.stage[data-step="1"] :is(.in2,.in3),.stage[data-step="2"] .in3{opacity:0;transform:translateY(6px)}
+.stage[data-step="2"] .dim2,.stage[data-step="3"] .dim2:not(.head){opacity:.32}
+.stage .bad{color:var(--red)}
+.num{display:flex;gap:0}.grp{display:inline-flex;flex-direction:column;align-items:center}.head{margin-right:44px}.hot1{color:var(--pen)}
+.under{font:500 18px/1.4 Figtree,system-ui,sans-serif;white-space:nowrap;margin-top:6px;height:26px}
+.num .head .under,.num .hot1 .under{min-width:120px;text-align:center}
+.dg{all:unset;padding:0 2px;border-radius:6px;cursor:pointer;border-bottom:3px dotted var(--pen)}.dg:disabled{cursor:default;border-color:transparent}.dg:hover:enabled{background:var(--tint)}.dg:focus-visible{outline:2px solid var(--pen)}
+.sum .grp{margin-right:26px}.line{font-size:32px;margin-top:14px}
+.cols{display:grid;grid-template-columns:64px repeat(4,34px);font-size:32px;text-align:center;margin-top:12px;line-height:1.3}.cols .lab{font:500 16px/42px Figtree,system-ui,sans-serif;color:var(--soft);text-align:left}.cols .bar{grid-column:1/-1;border-top:2px solid}
+.two{font-size:40px}.stage:not([data-step="0"],[data-step="1"]) .cols .mid{color:var(--pen);background:var(--tint)}
+.pows{display:flex;flex-wrap:wrap;gap:0}.pows .grp{margin-right:44px;gap:10px}.join .grp{margin-right:0}.join .dot{width:44px;text-align:center}.stage:is([data-step="2"],[data-step="3"]) .join .l{transform:translateX(22px)}.stage:is([data-step="2"],[data-step="3"]) .join .r{transform:translateX(-22px)}
+.tl{display:inline-grid;grid-auto-flow:column;place-items:center;width:38px;height:38px;margin:0 3px 3px 0;border-radius:7px;font-size:23px;background:var(--tint);color:var(--pen)}
+.frac{display:grid;grid-template-columns:auto 1fr;gap:4px 28px;align-items:center;width:fit-content;font-size:38px}.frac hr{grid-column:1/-1;width:100%;border:0;border-top:2px solid;margin:2px 0}
+.stage:is([data-step="2"],[data-step="3"]) .cut2{opacity:.25;text-decoration:line-through;transform:scale(.86)}
+svg.dem{margin:0;max-width:100%;overflow:hidden}svg.dem text{font-size:18px}svg.dem .gr{stroke:currentColor;stroke-width:1;opacity:.16}svg.dem .ax{stroke-width:1.4;opacity:.6}svg.dem .ln{stroke-width:3}svg.dem .go{stroke:var(--pen);stroke-width:5}
+svg.dem .s1{fill:color-mix(in srgb,var(--pen) 20%,transparent)}svg.dem .s2{fill:color-mix(in srgb,var(--red) 16%,transparent)}
+.cap{font-size:20px;line-height:1.45;margin-top:16px;min-height:58px;max-width:34em}
+.play{margin-top:22px}.play p{margin:0;color:var(--pen);font-weight:500}.play input{accent-color:var(--pen);height:28px;margin:0}.play output{width:32px;text-align:right;font-weight:600}.play label{display:grid;grid-template-columns:138px 1fr 32px;align-items:center;gap:12px;margin-top:6px;max-width:430px}
+#demo:has(svg.dem){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:36px;margin-top:22px}#demo:has(svg.dem) .stage{grid-row:1/3;margin:0}#demo .play{margin-top:4px}#demo .play label{grid-template-columns:66px 1fr 32px}#demo:has(svg.dem) .cap{margin:0;min-height:88px}
+@media(max-width:640px){#demo:has(svg.dem){display:block}}
+/* Tiles */
+.pic{display:flex;align-items:center;justify-content:center;gap:12px;height:104px;padding:8px 12px;background:var(--t);color:var(--k);--pen:var(--k)}
+.pic svg{width:112px;flex:none;margin:0;stroke-width:2.6}.pic svg text,.pic:has(.sym.long) svg{display:none}
+.sym{font:500 23px/1.2 "STIX Two Text",Georgia,serif;text-align:center}.pic svg+.sym{font-size:19px}.sym.long,.pic svg+.sym.long{font-size:17px}
+.sym u{text-decoration-thickness:2px;text-underline-offset:4px}
+/* Lessons */
+.c1,.t1{color:var(--pen)}.c2,.t2{color:var(--two)}b.c1,b.c2{font-weight:600}
+#pic{margin-top:14px;touch-action:pan-y}svg.les{width:560px;margin:0;user-select:none;-webkit-user-select:none}
+svg.les *{transition:opacity .3s,visibility .3s,transform .5s cubic-bezier(.645,.045,.355,1)}svg.les .off{opacity:0;visibility:hidden;pointer-events:none}
+svg.les text{font:500 19px "STIX Two Text",Georgia,serif}svg.les .v{font-style:italic}svg.les .big{font-size:27px}svg.les .big2{font-size:22px}svg.les .sm{font-size:16px}svg.les .eq{font-size:25px}svg.les .st{text-anchor:start}svg.les .end{text-anchor:end}svg.les .lab{font:500 15px Figtree,system-ui,sans-serif;text-anchor:start}
+svg.les .t1{fill:var(--pen)}svg.les .t2{fill:var(--two)}svg.les .inv{fill:var(--bg)}svg.les .halo{paint-order:stroke;stroke:var(--bg);stroke-width:4}
+svg.les .k0{fill:var(--fill);stroke:var(--soft);stroke-width:1.5}svg.les .k1{fill:color-mix(in srgb,var(--pen) 18%,var(--bg));stroke:var(--pen);stroke-width:1.5}svg.les .k2{fill:color-mix(in srgb,var(--two) 20%,var(--bg));stroke:var(--two);stroke-width:1.5}
+svg.les .hi{fill:color-mix(in srgb,var(--pen) 45%,var(--bg))}svg.les .ink{fill:var(--ink);stroke:var(--bg);stroke-width:1}svg.les .none{fill:transparent;stroke:none}svg.les .cut{stroke:var(--soft);stroke-width:1.5}svg.les .gone{stroke:var(--soft);stroke-dasharray:5 4;stroke-width:1.5}svg.les .ring{stroke:var(--ink);stroke-width:3.5}svg.les .new{fill:var(--pen)}
+svg.les .thin{stroke-width:1;opacity:.35}svg.les .thin2{stroke-width:1.4;opacity:.65}svg.les .w0{stroke-width:2}svg.les .w1{stroke:var(--pen);stroke-width:3}svg.les .w2{stroke:var(--two);stroke-width:3}svg.les .w9{stroke-width:4.5}svg.les .dash{stroke-dasharray:6 5}svg.les .dot1{fill:var(--pen);stroke:none}svg.les .dot2{fill:var(--two);stroke:none}
+.live [data-drag]{cursor:grab;touch-action:none}.live [data-tap]{cursor:pointer}[data-tap]{outline:0}[data-tap]:focus-visible>:first-child{stroke:var(--ink);stroke-width:3}.live [data-tap]:hover>:first-child{stroke:var(--ink);stroke-width:2.5}
+svg.les .mid{fill:color-mix(in srgb,var(--ink) 14%,var(--bg));stroke-width:1.5}svg.les .pour{animation:pour .9s}svg.les .fill{animation:fill .5s .3s backwards}@keyframes pour{45%{transform:scale(0)}}@keyframes fill{from{opacity:0}}
+svg.les .huge text:not(.sm,.big2){font-size:32px}svg.les .large text{font-size:24px}svg.les .paper{fill:light-dark(#fff,#2a2e39);stroke:var(--pen);stroke-width:1.2}svg.les .turnx{animation:turnx .6s}svg.les .turny{animation:turny .6s}@keyframes turnx{from{transform:scaleX(-1)}}@keyframes turny{from{transform:scaleY(-1)}}
+@media(max-width:560px){svg.les text{font-size:23px}svg.les :is(.sm,.big2){font-size:20px}svg.les .big2{font-size:23px}svg.les .lab{font-size:18px}}

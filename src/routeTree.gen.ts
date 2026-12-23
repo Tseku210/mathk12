@@ -9,50 +9,250 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AppTabsRouteImport } from './routes/_app/_tabs'
+import { Route as AppPracticeRouteImport } from './routes/_app/practice'
+import { Route as AppTabsIndexRouteImport } from './routes/_app/_tabs/index'
+import { Route as AppTabsProgressRouteImport } from './routes/_app/_tabs/progress'
+import { Route as AppTabsSettingsRouteImport } from './routes/_app/_tabs/settings'
+import { Route as AppTabsCardsIndexRouteImport } from './routes/_app/_tabs/cards.index'
+import { Route as AppCardsIdLessonRouteImport } from './routes/_app/cards.$id.lesson'
+import { Route as AppCardsIdPracticeRouteImport } from './routes/_app/cards.$id.practice'
+import { Route as AppTabsCardsIdIndexRouteImport } from './routes/_app/_tabs/cards.$id.index'
 
-const IndexRoute = IndexRouteImport.update({
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppTabsRoute = AppTabsRouteImport.update({
+  id: '/_tabs',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPracticeRoute = AppPracticeRouteImport.update({
+  id: '/practice',
+  path: '/practice',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTabsIndexRoute = AppTabsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AppTabsRoute,
+} as any)
+const AppTabsProgressRoute = AppTabsProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => AppTabsRoute,
+} as any)
+const AppTabsSettingsRoute = AppTabsSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppTabsRoute,
+} as any)
+const AppTabsCardsIndexRoute = AppTabsCardsIndexRouteImport.update({
+  id: '/cards/',
+  path: '/cards/',
+  getParentRoute: () => AppTabsRoute,
+} as any)
+const AppCardsIdLessonRoute = AppCardsIdLessonRouteImport.update({
+  id: '/cards/$id/lesson',
+  path: '/cards/$id/lesson',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppCardsIdPracticeRoute = AppCardsIdPracticeRouteImport.update({
+  id: '/cards/$id/practice',
+  path: '/cards/$id/practice',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTabsCardsIdIndexRoute = AppTabsCardsIdIndexRouteImport.update({
+  id: '/cards/$id/',
+  path: '/cards/$id/',
+  getParentRoute: () => AppTabsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AppTabsIndexRoute
+  '/practice': typeof AppPracticeRoute
+  '/progress': typeof AppTabsProgressRoute
+  '/settings': typeof AppTabsSettingsRoute
+  '/cards/$id/lesson': typeof AppCardsIdLessonRoute
+  '/cards/$id/practice': typeof AppCardsIdPracticeRoute
+  '/cards/': typeof AppTabsCardsIndexRoute
+  '/cards/$id/': typeof AppTabsCardsIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/': typeof AppTabsIndexRoute
+  '/practice': typeof AppPracticeRoute
+  '/progress': typeof AppTabsProgressRoute
+  '/settings': typeof AppTabsSettingsRoute
+  '/cards/$id/lesson': typeof AppCardsIdLessonRoute
+  '/cards/$id/practice': typeof AppCardsIdPracticeRoute
+  '/cards': typeof AppTabsCardsIndexRoute
+  '/cards/$id': typeof AppTabsCardsIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/_tabs': typeof AppTabsRouteWithChildren
+  '/_app/practice': typeof AppPracticeRoute
+  '/_app/_tabs/progress': typeof AppTabsProgressRoute
+  '/_app/_tabs/settings': typeof AppTabsSettingsRoute
+  '/_app/_tabs/': typeof AppTabsIndexRoute
+  '/_app/cards/$id/lesson': typeof AppCardsIdLessonRoute
+  '/_app/cards/$id/practice': typeof AppCardsIdPracticeRoute
+  '/_app/_tabs/cards/': typeof AppTabsCardsIndexRoute
+  '/_app/_tabs/cards/$id/': typeof AppTabsCardsIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/practice'
+    | '/progress'
+    | '/settings'
+    | '/cards/$id/lesson'
+    | '/cards/$id/practice'
+    | '/cards/'
+    | '/cards/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/practice'
+    | '/progress'
+    | '/settings'
+    | '/cards/$id/lesson'
+    | '/cards/$id/practice'
+    | '/cards'
+    | '/cards/$id'
+  id:
+    | '__root__'
+    | '/_app'
+    | '/_app/_tabs'
+    | '/_app/practice'
+    | '/_app/_tabs/progress'
+    | '/_app/_tabs/settings'
+    | '/_app/_tabs/'
+    | '/_app/cards/$id/lesson'
+    | '/_app/cards/$id/practice'
+    | '/_app/_tabs/cards/'
+    | '/_app/_tabs/cards/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/_tabs': {
+      id: '/_app/_tabs'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppTabsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/practice': {
+      id: '/_app/practice'
+      path: '/practice'
+      fullPath: '/practice'
+      preLoaderRoute: typeof AppPracticeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/_tabs/': {
+      id: '/_app/_tabs/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AppTabsIndexRouteImport
+      parentRoute: typeof AppTabsRoute
+    }
+    '/_app/_tabs/progress': {
+      id: '/_app/_tabs/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof AppTabsProgressRouteImport
+      parentRoute: typeof AppTabsRoute
+    }
+    '/_app/_tabs/settings': {
+      id: '/_app/_tabs/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppTabsSettingsRouteImport
+      parentRoute: typeof AppTabsRoute
+    }
+    '/_app/_tabs/cards/': {
+      id: '/_app/_tabs/cards/'
+      path: '/cards'
+      fullPath: '/cards/'
+      preLoaderRoute: typeof AppTabsCardsIndexRouteImport
+      parentRoute: typeof AppTabsRoute
+    }
+    '/_app/cards/$id/lesson': {
+      id: '/_app/cards/$id/lesson'
+      path: '/cards/$id/lesson'
+      fullPath: '/cards/$id/lesson'
+      preLoaderRoute: typeof AppCardsIdLessonRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/cards/$id/practice': {
+      id: '/_app/cards/$id/practice'
+      path: '/cards/$id/practice'
+      fullPath: '/cards/$id/practice'
+      preLoaderRoute: typeof AppCardsIdPracticeRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/_tabs/cards/$id/': {
+      id: '/_app/_tabs/cards/$id/'
+      path: '/cards/$id'
+      fullPath: '/cards/$id/'
+      preLoaderRoute: typeof AppTabsCardsIdIndexRouteImport
+      parentRoute: typeof AppTabsRoute
     }
   }
 }
 
+interface AppTabsRouteChildren {
+  AppTabsProgressRoute: typeof AppTabsProgressRoute
+  AppTabsSettingsRoute: typeof AppTabsSettingsRoute
+  AppTabsIndexRoute: typeof AppTabsIndexRoute
+  AppTabsCardsIndexRoute: typeof AppTabsCardsIndexRoute
+  AppTabsCardsIdIndexRoute: typeof AppTabsCardsIdIndexRoute
+}
+
+const AppTabsRouteChildren: AppTabsRouteChildren = {
+  AppTabsProgressRoute: AppTabsProgressRoute,
+  AppTabsSettingsRoute: AppTabsSettingsRoute,
+  AppTabsIndexRoute: AppTabsIndexRoute,
+  AppTabsCardsIndexRoute: AppTabsCardsIndexRoute,
+  AppTabsCardsIdIndexRoute: AppTabsCardsIdIndexRoute,
+}
+
+const AppTabsRouteWithChildren =
+  AppTabsRoute._addFileChildren(AppTabsRouteChildren)
+
+interface AppRouteChildren {
+  AppTabsRoute: typeof AppTabsRouteWithChildren
+  AppPracticeRoute: typeof AppPracticeRoute
+  AppCardsIdLessonRoute: typeof AppCardsIdLessonRoute
+  AppCardsIdPracticeRoute: typeof AppCardsIdPracticeRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppTabsRoute: AppTabsRouteWithChildren,
+  AppPracticeRoute: AppPracticeRoute,
+  AppCardsIdLessonRoute: AppCardsIdLessonRoute,
+  AppCardsIdPracticeRoute: AppCardsIdPracticeRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

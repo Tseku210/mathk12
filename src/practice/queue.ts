@@ -13,12 +13,19 @@ export interface Item {
   mode: 'learn' | 'test' | 'again';
   /** How far the student got with this card. teach and test: what they picked for a new card. missed: they could not recall the rule. */
   stage?: 'teach' | 'test' | 'missed';
+  /** The rule was explained, and only the problem about it is left. */
+  read?: true;
+  /** The first try was wrong. It still counts when the student leaves and gets another problem. */
+  slipped?: true;
 }
 
 const topic = (id: string) => byId[id]?.t;
 
 /** The cards in the grades the student picked. */
 export const picked = (p: Progress) => CARDS.filter(r => p.grades.includes(r.g));
+
+/** The student's cards: the ones in their grades, and the ones they started before they changed the grades. */
+export const mine = (p: Progress) => CARDS.filter(r => p.grades.includes(r.g) || p.cards[r.id]);
 
 /** The cards not started yet: lowest grade first, one topic at a time in rotation. */
 export function unseen(p: Progress) {
@@ -37,8 +44,9 @@ export function build(p: Progress, extra: number): Item[] {
     const last = mixed.at(-1), prev = last && topic(last);
     mixed.push(...due.splice(Math.max(0, due.findIndex(id => topic(id) !== prev)), 1));
   }
-  const taught = all.filter(([, c]) => !c.s).map(([id]) => id);
-  const reviews = [...mixed, ...taught].map((id): Item => ({ id, mode: 'test' }));
+  // A lesson that was left before its problem starts again.
+  const taught = all.flatMap(([id, c]): Item[] => c.s ? [] : [{ id, mode: 'test', stage: c.taught ? undefined : 'teach' }]);
+  const reviews = [...mixed.map((id): Item => ({ id, mode: 'test' })), ...taught];
   const news = unseen(p).slice(0, Math.max(0, NEW_PER_DAY + extra - p.newN)).map((id): Item => ({ id, mode: 'learn' }));
   // Two reviews, then a new card.
   const queue: Item[] = [];

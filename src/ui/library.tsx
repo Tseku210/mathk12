@@ -1,118 +1,95 @@
-import { useState } from 'react';
-import type { MouseEvent } from 'react';
-import { flushSync } from 'react-dom';
-import { GRADES } from '../cards/rules';
-import type { Card, Kind } from '../cards/types';
+// All cards, with a search and filters. The filters are in the address, so that the Back button brings them back.
+import { Link } from '@tanstack/react-router';
+import { useRef } from 'react';
+import { CARDS } from '../cards/deck';
+import { GRADES, TOPICS } from '../cards/rules';
+import type { Card, Kind, Topic } from '../cards/types';
 import { FIG, KINDS } from '../cards/visuals';
-import { closeList, erase, openCard, pickGrade, pickKind, why } from '../practice/practice';
-import type { Screen, State } from '../practice/practice';
 import { status } from '../practice/progress';
-import { picked } from '../practice/queue';
-import type { Act } from './app';
-import { Body, Brief, Picture, Rule, Tag, Title, Words } from './bits';
-import { DemoPlay, DemoStage, useDemo } from './demo';
-import { html, mainKeys, useKeys, useMountEffect } from './hooks';
+import type { Progress } from '../practice/progress';
+import { mine } from '../practice/queue';
+import { useApp } from './app';
+import { Picture, Title } from './bits';
+import { html } from './hooks';
+import { Search } from './icons';
 
-const kinds = Object.keys(KINDS) as Kind[];
+export interface Filter {
+  /** The words searched for. */
+  q?: string;
+  /** Left out: the student's own cards. */
+  grade?: number | 'all';
+  type?: Kind;
+}
 
-export function Library({ s, y, act }: { s: State; y: number; act: Act }) {
-  const [sure, setSure] = useState(false);
-  const { grades } = s.progress, cards = picked(s.progress), shown = cards.filter(c => !s.kind || c.kind === s.kind);
-  useMountEffect(() => {
-    document.body.classList.add('list');
-    if (y) scrollTo(0, y);
-    return () => document.body.classList.remove('list');
-  });
-  useKeys({ Escape: () => act(closeList) });
+const kinds = Object.keys(KINDS) as Kind[], topics = Object.keys(TOPICS) as Topic[];
 
-  const grade = (g: number | 'all') => (e: MouseEvent<HTMLButtonElement>) => {
-    const button = e.currentTarget;
-    flushSync(() => { setSure(false); act(s => pickGrade(s, g)); });
-    scrollTo(0, 0);
-    button.focus();
+/** Reads the filter from an address, where anything can be written. */
+export function readFilter({ q, grade, type }: Record<string, unknown>): Filter {
+  return {
+    q: q ? String(q) : undefined,
+    grade: grade === 'all' || (typeof grade === 'number' && grade in GRADES) ? grade as Filter['grade'] : undefined,
+    type: kinds.find(k => k === type),
   };
-  // The page stays where it is, even when the list below gets shorter.
-  const kind = (k: Kind) => (e: MouseEvent<HTMLButtonElement>) => {
-    const button = e.currentTarget, at = scrollY;
-    flushSync(() => { setSure(false); act(s => pickKind(s, k)); });
-    scrollTo(0, at);
-    button.focus({ preventScroll: true });
-  };
+}
+
+/** The cards by topic, in the order they are shown. */
+export const shelves = (cards: Card[]) => topics.map(t => [t, cards.filter(c => c.t === t).sort((a, b) => a.g - b.g)] as const).filter(([, on]) => on.length);
+
+/** The cards before and after this one in the library. */
+export function neighbors(p: Progress, card: Card): [Card | undefined, Card | undefined] {
+  const cards = shelves(p.grades.includes(card.g) || p.cards[card.id] ? mine(p) : CARDS.filter(c => c.g === card.g)).flatMap(([, on]) => on), k = cards.indexOf(card);
+  return [cards[k - 1], cards[k + 1]];
+}
+
+const plain = (s: string) => s.replace(/<[^>]*>/g, '').toLowerCase();
+/** The name of a topic finds its cards. Other words are looked for in the name and the question. */
+const matches = (card: Card, q: string) => { const topic = topics.find(t => TOPICS[t].toLowerCase() === q.toLowerCase()); if (topic) return card.t === topic; const text = plain(`${card.name} ${TOPICS[card.t]} ${card.ask}`); return q.toLowerCase().split(/\s+/).every(word => text.includes(word)); };
+
+/** "grades 6, 7 and 8" */
+function span({ grades }: Progress) {
+  const names = grades.map(g => g || 'K');
+  return names.length === GRADES.length ? 'all grades' : names.length === 1 ? `grade ${names[0]}` : `grades ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+}
+
+export function Library({ filter, onFilter }: { filter: Filter; onFilter: (to: Filter) => void }) {
+  const { s: { progress } } = useApp(), { q, grade, type } = filter, box = useRef<HTMLInputElement>(null);
+  const search = (cards: Card[]) => q ? cards.filter(c => matches(c, q)) : cards, ofType = (cards: Card[]) => type ? cards.filter(c => c.kind === type) : cards;
+  const found = search(grade === 'all' ? CARDS : grade === undefined ? mine(progress) : CARDS.filter(c => c.g === grade)), shown = ofType(found), elsewhere = shown.length ? 0 : ofType(search(CARDS)).length;
+  const clear = () => { if (box.current) box.current.value = ''; onFilter({}); };
   return (
     <>
-      <Title text="All cards" />
-      <p>New cards come from the grades you pick. Cards already started keep coming back, whatever their grade.</p>
-      <div id="grades">
-        {GRADES.map((name, g) => <button key={g} aria-label={name} aria-pressed={grades.includes(g)} onClick={grade(g)}>{g || 'K'}</button>)}
-        <button aria-pressed={grades.length === GRADES.length} onClick={grade('all')}>All</button>
+      <Title text="Cards" />
+      <div className="filters">
+        <label className="search"><Search /><input ref={box} type="search" defaultValue={q} placeholder="Search, such as area or slope" aria-label="Search cards" onChange={e => onFilter({ ...filter, q: e.target.value.trim() || undefined })} /></label>
+        <select aria-label="Grade" value={grade ?? ''} onChange={e => { const { value } = e.target; onFilter({ ...filter, grade: value === '' ? undefined : value === 'all' ? 'all' : Number(value) }); }}>
+          <option value="">My cards: {span(progress)}</option>
+          <option value="all">All grades</option>
+          {GRADES.map((name, g) => <option key={g} value={g}>{name}</option>)}
+        </select>
       </div>
-      <div id="kinds" aria-label="Show one type">
-        {kinds.map(k => <button key={k} className={k} aria-pressed={s.kind === k} onClick={kind(k)}><b>{KINDS[k][0]} <span>{cards.filter(c => c.kind === k).length}</span></b><small>{KINDS[k][1]}</small></button>)}
+      <div className="kinds" role="group" aria-label="Type of card">
+        {kinds.map(k => <button key={k} className={k} aria-pressed={type === k} onClick={() => onFilter({ ...filter, type: type === k ? undefined : k })}>{KINDS[k][0]} <span>{found.filter(c => c.kind === k).length}</span></button>)}
       </div>
+      {type && <p className="about">{KINDS[type][0]}: {KINDS[type][1].toLowerCase()}.</p>}
       <div id="list">
-        {shown.length ? grades.map(g => <Grade key={g} name={GRADES[g]} cards={shown.filter(c => c.g === g)} s={s} act={act} />) : <p>None of this type in the grades you picked.</p>}
+        {shelves(shown).map(([t, cards]) => <section key={t}><h2>{TOPICS[t]} <span>{cards.length}</span></h2><div className="tiles">{cards.map(card => <Tile key={card.id} card={card} />)}</div></section>)}
+        {!shown.length && (elsewhere ? <div className="empty"><p>Nothing here, but {elsewhere === 1 ? '1 card in another grade matches' : `${elsewhere} cards in other grades match`}.</p><button id="wider" onClick={() => onFilter({ ...filter, grade: 'all' })}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>
+          : <div className="empty"><p>No card matches that.</p><button id="clear" onClick={clear}>Show my cards</button></div>)}
       </div>
-      <p className="keys">Keyboard shortcuts: Space or Enter for the main button, T for Test me, the number keys to pick an answer or a piece, Backspace to take a piece back, Esc to go back.</p>
-      <div className="acts"><button id="wipe" onClick={() => sure ? act(erase) : setSure(true)}>{sure ? 'Erase everything? Click again' : 'Erase progress'}</button></div>
     </>
   );
 }
 
-const Grade = ({ name, cards, s, act }: { name: string; cards: Card[]; s: State; act: Act }) => cards.length > 0 && (
-  <>
-    <h2>{name} <span>{cards.length}</span></h2>
-    <div className="tiles">{kinds.flatMap(k => cards.filter(c => c.kind === k)).map(c => (
-      <button key={c.id} className={`tile ${c.kind}`} onClick={() => act(s => openCard(s, c, scrollY))}>
-        <span className="pic">
-          {c.fig && <Picture inside={FIG[c.fig]} />}
-          {c.sym && <span className={c.sym.replace(/<[^>]*>/g, '').length > 13 ? 'sym long' : 'sym'} {...html(c.sym)} />}
-        </span>
-        <b>{c.name}</b>
-        <span className="meta"><span className="k">{KINDS[c.kind][0]}</span><span>{status(s.progress, c.id)}</span></span>
-      </button>
-    ))}</div>
-  </>
-);
-
-type CardScreen = Extract<Screen, { at: 'card' }>;
-interface CardProps { screen: CardScreen; act: Act; onBack: () => void }
-
-/** A card opened from the library. */
-export function CardView(props: CardProps) {
-  const { card } = props.screen;
+export function Tile({ card }: { card: Card }) {
+  const { s: { progress } } = useApp();
   return (
-    <>
-      <Tag card={card} />
-      <Title text={card.name} />
-      <p {...html(card.ask)} />
-      {card.lesson ? <LessonCard {...props} /> : card.demo ? <DemoCard {...props} demo={card.demo} /> : <PlainCard {...props} />}
-    </>
+    <Link to="/cards/$id" params={{ id: card.id }} className={`tile ${card.kind}`}>
+      <span className="pic">
+        {card.fig && <Picture inside={FIG[card.fig]} />}
+        {card.sym && <span className={plain(card.sym).length > 13 ? 'sym long' : 'sym'} {...html(card.sym)} />}
+      </span>
+      <b>{card.name}</b>
+      <span className="meta"><span className="k">{KINDS[card.kind][0]}</span><span>{status(progress, card.id)}</span></span>
+    </Link>
   );
-}
-
-const Back = ({ onBack }: { onBack: () => void }) => <button id="bk" onClick={onBack}>Back</button>;
-
-function LessonCard({ screen, act, onBack }: CardProps) {
-  const go = () => act(s => why(s, screen));
-  useKeys({ ...mainKeys(go), Escape: onBack });
-  return <><Brief card={screen.card} /><div className="acts"><button id="go" className="main" onClick={go}>Show me why it works</button><Back onBack={onBack} /></div></>;
-}
-
-function DemoCard({ screen: { card }, demo, onBack }: CardProps & { demo: NonNullable<Card['demo']> }) {
-  const player = useDemo(demo), go = player.last ? player.again : player.next;
-  useKeys({ ...mainKeys(go), Escape: onBack });
-  return (
-    <>
-      <Words card={card} />
-      <Rule card={card} />
-      <DemoStage player={player} />
-      <div className="acts"><button id="go" className="main" onClick={go}>{player.last ? 'Watch again' : 'Next step'}</button><Back onBack={onBack} /></div>
-      <DemoPlay player={player} />
-    </>
-  );
-}
-
-function PlainCard({ screen: { card }, onBack }: CardProps) {
-  useKeys({ Escape: onBack });
-  return <><Body card={card} /><div className="acts"><Back onBack={onBack} /></div></>;
 }

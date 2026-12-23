@@ -10,6 +10,15 @@ Helps students remember the math formulas, theorems and tricks they keep forgett
 
 Keep it fast, clean and free of distractions.
 
+## The pages
+
+- **Today** (`/`) shows what is due and starts the practice.
+- **Cards** (`/cards`) has every rule, with search and filters. Each card has its own page, with its explanation and extra problems.
+- **Progress** (`/progress`) shows how well the student knows each topic.
+- **Settings** (`/settings`) changes the grades and the colors, and erases progress.
+
+An explanation goes one step at a time. Students can go back to any step they have seen, or skip to the rule.
+
 ## Run it
 
 You need Node 22.19 or later and pnpm.
@@ -25,8 +34,9 @@ pnpm dev
 
 - `src/cards` has what the cards teach: rules, problems, pictures, lessons and demos.
 - `src/practice` decides which card comes next, checks and grades answers, and saves progress in the browser.
-- `src/ui` has the screens.
+- `src/ui` has the screens. `ui.css` styles them, and `src/cards/pictures.css` styles the pictures in the cards.
+- `src/routes` gives each page its address.
 
 To add a card, put the rule in `rules.ts` or `rules-more.ts`, its pieces in `recall.ts` and its type in `visuals.ts`. The other files in `src/cards` are optional for a card.
 
-Add `?test` to the address to get a button that jumps a day ahead. It shows on the "Done for today" screen.
+Open `/practice?test` to get a button that jumps a day ahead. It shows when the practice for today is done.

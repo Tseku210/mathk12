@@ -3,12 +3,13 @@ import { useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Card, Html } from '../cards/types';
-import { forgot, next, use } from '../practice/practice';
+import { forgot, next, slip, use } from '../practice/practice';
 import { begin, check, isFull, place, takeBack } from '../practice/recall';
 import type { Try } from '../practice/recall';
 import type { Act } from './app';
 import { Onward, Title } from './bits';
 import { html, mainKeys, useKeys } from './hooks';
+import { Dock, reveal } from './player';
 
 const plain = (s: Html) => s.replace(/<sup>/g, ' to the power ').replace(/<\/span><span>/g, ' over ').replace(/<[^>]*>/g, '').replace(/"/g, '&quot;');
 
@@ -31,10 +32,9 @@ export function Ask({ card, bank, act }: { card: Card; bank: Html[]; act: Act })
   // The button that was pressed may be gone now, so the next useful one gets the focus.
   const move = (to: Try) => {
     if (to === t) return;
-    flushSync(() => { setT(to); if (to.over === 'missed') act(forgot); });
-    if (document.activeElement === document.body) (go.current ?? tiles.current?.querySelector<HTMLButtonElement>('button:enabled'))?.focus({ preventScroll: true });
-    // On a small screen the main button can be below the fold.
-    go.current?.scrollIntoView({ block: 'nearest' });
+    flushSync(() => { setT(to); if (to.over === 'missed') act(forgot); else if (to.wrong.length && to.wrong !== t.wrong) act(slip); });
+    if (document.activeElement === document.body || document.activeElement?.matches(':disabled')) (go.current ?? tiles.current?.querySelector<HTMLButtonElement>('button:enabled'))?.focus({ preventScroll: true });
+    if (to.said !== t.said) reveal(tiles.current);
   };
   const put = (at: number) => move(place(recall, bank, t, at)), submit = () => move(check(recall, bank, t));
   const take = (e: MouseEvent) => { const blank = (e.target as Element).closest<HTMLElement>('[data-k]')?.dataset.k; if (blank !== undefined) move(takeBack(t, Number(blank))); };
@@ -44,19 +44,19 @@ export function Ask({ card, bank, act }: { card: Card; bank: Html[]; act: Act })
   useKeys(over ? {} : { ...Object.fromEntries(bank.map((_, at) => [at + 1, () => put(at)])), Backspace: undo, ...(ready ? mainKeys(submit) : {}) });
   return (
     <>
-      <Title text={card.ask} />
-      <div className="rule" id="build" onClick={take} {...html(drawn(card, bank, t))} />
-      {!over && <div id="bank" ref={tiles}>{bank.map((piece, at) => (
-        <button key={at} className={t.out.includes(at) ? 'no' : used(at) ? 'used' : undefined} disabled={t.out.includes(at) || used(at)} onClick={() => put(at)} {...html(piece)} />
-      ))}</div>}
-      <div id="fb" role="status" {...html(over === 'missed' ? `<b class="ok">This is the rule.</b> ${t.said}` : t.said)} />
-      <div className="acts">
-        {over === 'missed' ? <button id="go" className="main" ref={go} onClick={onward}>Show me why</button> : <>
-          {!over && recall.blanks.length > 1 && <button id="check" className="main" ref={ready ? go : undefined} disabled={!ready} onClick={submit}>Check</button>}
-          {!over && <button id="forgot" className="link" onClick={onward}>I forgot</button>}
-        </>}
-      </div>
-      {over && <Onward onNext={onward} after={over === 'missed' ? undefined : 1200} />}
+      <main className="play-area ask">
+        <Title text={card.ask} />
+        <div className="rule" id="build" onClick={take} {...html(drawn(card, bank, t))} />
+        {!over && <div id="bank" ref={tiles}>{bank.map((piece, at) => (
+          <button key={at} className={t.out.includes(at) ? 'no' : used(at) ? 'used' : undefined} disabled={t.out.includes(at) || used(at)} onClick={() => put(at)} {...html(piece)} />
+        ))}</div>}
+      </main>
+      <Dock tone={over === 'missed' ? undefined : over ? 'good' : t.said ? 'bad' : undefined} said={over === 'missed' ? `<b>This is the rule.</b> ${t.said}` : t.said}>
+        {!over && <button id="forgot" className="link" onClick={onward}>I forgot</button>}
+        <span className="gap" />
+        {over === 'missed' ? <Onward id="go" onNext={onward}>Show me why</Onward> : over ? <Onward id="check" onNext={onward} after={1200}>Next</Onward>
+          : recall.blanks.length > 1 && <button id="check" className="main" ref={ready ? go : undefined} disabled={!ready} onClick={submit}>Check</button>}
+      </Dock>
     </>
   );
 }

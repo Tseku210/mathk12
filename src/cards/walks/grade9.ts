@@ -3,7 +3,7 @@ import type { Point } from '../draw';
 import { F, X } from '../helpers';
 import type { Html } from '../types';
 import { M, S, pic } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 const x = '<i>x</i>', y = '<i>y</i>', m = '<i>m</i>', a = '<i>a</i>', b = '<i>b</i>', cc = '<i>c</i>', d = '<i>d</i>', n = '<i>n</i>', rr = '<i>r</i>', t = '<i>t</i>', ix = '<tspan class="v">x</tspan>';
 

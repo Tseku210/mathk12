@@ -1,7 +1,7 @@
 import { G, bar, box, dot, each, grid, hop, line, nline, over, polar, px, say } from '../draw';
 import { F } from '../helpers';
 import { M, S, pic } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 // 1,000 − 368 in columns. The middle of each column.
 const COL = [43, 121, 199, 277], cell = (i: number, n: string, a: string) => say(COL[i], 80, n, 'big', a);

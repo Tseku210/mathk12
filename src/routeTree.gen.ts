@@ -15,6 +15,7 @@ import { Route as AppPracticeRouteImport } from './routes/_app/practice'
 import { Route as AppTabsIndexRouteImport } from './routes/_app/_tabs/index'
 import { Route as AppTabsProgressRouteImport } from './routes/_app/_tabs/progress'
 import { Route as AppTabsSettingsRouteImport } from './routes/_app/_tabs/settings'
+import { Route as AppMixIdRouteImport } from './routes/_app/mix.$id'
 import { Route as AppTabsCardsIndexRouteImport } from './routes/_app/_tabs/cards.index'
 import { Route as AppCardsIdLessonRouteImport } from './routes/_app/cards.$id.lesson'
 import { Route as AppCardsIdPracticeRouteImport } from './routes/_app/cards.$id.practice'
@@ -48,6 +49,11 @@ const AppTabsSettingsRoute = AppTabsSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => AppTabsRoute,
 } as any)
+const AppMixIdRoute = AppMixIdRouteImport.update({
+  id: '/mix/$id',
+  path: '/mix/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTabsCardsIndexRoute = AppTabsCardsIndexRouteImport.update({
   id: '/cards/',
   path: '/cards/',
@@ -74,6 +80,7 @@ export interface FileRoutesByFullPath {
   '/practice': typeof AppPracticeRoute
   '/progress': typeof AppTabsProgressRoute
   '/settings': typeof AppTabsSettingsRoute
+  '/mix/$id': typeof AppMixIdRoute
   '/cards/$id/lesson': typeof AppCardsIdLessonRoute
   '/cards/$id/practice': typeof AppCardsIdPracticeRoute
   '/cards/': typeof AppTabsCardsIndexRoute
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/practice': typeof AppPracticeRoute
   '/progress': typeof AppTabsProgressRoute
   '/settings': typeof AppTabsSettingsRoute
+  '/mix/$id': typeof AppMixIdRoute
   '/cards/$id/lesson': typeof AppCardsIdLessonRoute
   '/cards/$id/practice': typeof AppCardsIdPracticeRoute
   '/cards': typeof AppTabsCardsIndexRoute
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/_app/practice': typeof AppPracticeRoute
   '/_app/_tabs/progress': typeof AppTabsProgressRoute
   '/_app/_tabs/settings': typeof AppTabsSettingsRoute
+  '/_app/mix/$id': typeof AppMixIdRoute
   '/_app/_tabs/': typeof AppTabsIndexRoute
   '/_app/cards/$id/lesson': typeof AppCardsIdLessonRoute
   '/_app/cards/$id/practice': typeof AppCardsIdPracticeRoute
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/practice'
     | '/progress'
     | '/settings'
+    | '/mix/$id'
     | '/cards/$id/lesson'
     | '/cards/$id/practice'
     | '/cards/'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/practice'
     | '/progress'
     | '/settings'
+    | '/mix/$id'
     | '/cards/$id/lesson'
     | '/cards/$id/practice'
     | '/cards'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/_app/practice'
     | '/_app/_tabs/progress'
     | '/_app/_tabs/settings'
+    | '/_app/mix/$id'
     | '/_app/_tabs/'
     | '/_app/cards/$id/lesson'
     | '/_app/cards/$id/practice'
@@ -185,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTabsSettingsRouteImport
       parentRoute: typeof AppTabsRoute
     }
+    '/_app/mix/$id': {
+      id: '/_app/mix/$id'
+      path: '/mix/$id'
+      fullPath: '/mix/$id'
+      preLoaderRoute: typeof AppMixIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/_tabs/cards/': {
       id: '/_app/_tabs/cards/'
       path: '/cards'
@@ -238,6 +257,7 @@ const AppTabsRouteWithChildren =
 interface AppRouteChildren {
   AppTabsRoute: typeof AppTabsRouteWithChildren
   AppPracticeRoute: typeof AppPracticeRoute
+  AppMixIdRoute: typeof AppMixIdRoute
   AppCardsIdLessonRoute: typeof AppCardsIdLessonRoute
   AppCardsIdPracticeRoute: typeof AppCardsIdPracticeRoute
 }
@@ -245,6 +265,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppTabsRoute: AppTabsRouteWithChildren,
   AppPracticeRoute: AppPracticeRoute,
+  AppMixIdRoute: AppMixIdRoute,
   AppCardsIdLessonRoute: AppCardsIdLessonRoute,
   AppCardsIdPracticeRoute: AppCardsIdPracticeRoute,
 }

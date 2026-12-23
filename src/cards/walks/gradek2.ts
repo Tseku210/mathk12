@@ -2,7 +2,7 @@ import { G, arc, arrow, box, dot, each, grid, hop, line, nline, polar, say, shap
 import type { Point } from '../draw';
 import type { Html } from '../types';
 import { M, S, pic } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 /** Square blocks, u wide, in rows of `per`. (x, y) is the corner of the first one. */
 const blocks = (n: number, x: number, y: number, u: number, k = 'k1', per = n, a: (i: number) => string = () => '') => each(n, i => box(x + u * (i % per), y + u * Math.floor(i / per), u, u, k, a(i)));

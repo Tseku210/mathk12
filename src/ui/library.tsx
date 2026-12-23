@@ -1,6 +1,7 @@
 // All cards, with a search and filters. The filters are in the address, so that the Back button brings them back.
 import { Link } from '@tanstack/react-router';
 import { useRef } from 'react';
+import { ALIKE } from '../cards/alike';
 import { CARDS } from '../cards/deck';
 import { GRADES, TOPICS } from '../cards/rules';
 import type { Card, Grade, Kind, Topic } from '../cards/types';
@@ -57,6 +58,8 @@ export function Library({ filter, onFilter }: { filter: Filter; onFilter: (to: F
   const { s: { progress } } = useApp(), { q, grade, type } = filter, grades = grade ?? progress.grades, box = useRef<HTMLInputElement>(null);
   const search = (cards: Card[]) => q ? cards.filter(c => matches(c, q)) : cards, ofType = (cards: Card[]) => type ? cards.filter(c => c.kind === type) : cards;
   const found = search(grade ? CARDS.filter(c => grade.includes(c.g)) : mine(progress)), shown = ofType(found), elsewhere = shown.length ? 0 : ofType(search(CARDS)).length;
+  // The groups with at least two of these cards.
+  const alike = q || type ? [] : ALIKE.filter(({ rules }) => shown.filter(c => c.id in rules).length > 1);
   const clear = () => { if (box.current) box.current.value = ''; onFilter({}); };
   return (
     <>
@@ -74,6 +77,7 @@ export function Library({ filter, onFilter }: { filter: Filter; onFilter: (to: F
       </div>
       {type && <p className="about">{KINDS[type][0]}: {KINDS[type][1].toLowerCase()}.</p>}
       <div id="list">
+        {alike.length > 0 && <section><h2>Easy to mix up</h2><p className="about">Get problems from rules that look alike, and tell which rule each one needs.</p><div className="mixes">{alike.map(({ id, name }) => <Link key={id} to="/mix/$id" params={{ id }} className="btn">{name}</Link>)}</div></section>}
         {shelves(shown).map(([t, cards]) => <section key={t}><h2>{TOPICS[t]} <span>{cards.length}</span></h2><div className="tiles">{cards.map(card => <Tile key={card.id} card={card} />)}</div></section>)}
         {!shown.length && (elsewhere ? <div className="empty"><p>Nothing here, but {elsewhere === 1 ? '1 card in another grade matches' : `${elsewhere} cards in other grades match`}.</p><button id="wider" onClick={() => onFilter({ ...filter, grade: ALL })}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>
           : <div className="empty"><p>No card matches that.</p><button id="clear" onClick={clear}>Show my cards</button></div>)}

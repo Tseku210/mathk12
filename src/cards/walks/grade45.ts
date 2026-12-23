@@ -2,7 +2,7 @@ import { G, arc, bar, box, dot, each, grid, hop, line, over, polar, px, range, s
 import type { Point } from '../draw';
 import { F } from '../helpers';
 import { M, S, pic, strip } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 const blue = (s: string | number) => `<span class="c1">${s}</span>`, orange = (s: string | number) => `<span class="c2">${s}</span>`;
 

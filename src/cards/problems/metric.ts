@@ -1,6 +1,6 @@
 // Problems for the metric ladder. They use all seven stairs and ask in four ways, so that no one trick solves them all.
-import { pick, rnd, shuffle } from './helpers';
-import type { ChoiceProblem, NumberProblem, Problem } from './types';
+import { pick, rnd, shuffle } from '../helpers';
+import type { ChoiceProblem, NumberProblem, Problem } from '../types';
 
 const PREFIXES = ['k', 'h', 'da', '', 'd', 'c', 'm'];
 const num = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: 8 });

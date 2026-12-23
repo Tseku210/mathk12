@@ -2,7 +2,7 @@ import { G, arc, bar, box, dot, dots, each, grid, line, nline, over, polar, px, 
 import type { Point } from '../draw';
 import { F, X } from '../helpers';
 import { M, S, pic } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 const x = '<i>x</i>', y = '<i>y</i>', k = '<i>k</i>', ix = '<tspan class="v">x</tspan>';
 const big = (cx: number, cy: number, s: string) => `<g transform="translate(${cx} ${cy}) scale(1.5)">${s}</g>`;

@@ -2,7 +2,7 @@ import { G, arc, box, cross, dot, each, grid, hop, line, nline, polar, pow, px, 
 import type { Point } from '../draw';
 import { F, X } from '../helpers';
 import { M, S, pic, strip } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 const x = '<i>x</i>', y = '<i>y</i>', [ir, ih] = ['r', 'h'].map(v => `<tspan class="v">${v}</tspan>`);
 // The numbers of the first point and of the second one, in a line and in a picture.

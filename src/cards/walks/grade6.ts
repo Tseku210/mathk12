@@ -1,7 +1,7 @@
 import { G, bar, box, cross, dot, each, grid, hop, line, nline, say, shape, slash } from '../draw';
 import { F, X } from '../helpers';
 import { M, S, pic, strip } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 // The digits of a number. Each one says how much is over or short in groups of 11. The digits at `over`, `over` + 2 and so on are over.
 const overShort = (ds: string[], over: number) => ds.map((n, i) => { const x = 160 + 78 * (i - (ds.length - 1) / 2), up = i % 2 === over; return box(x - 27, 44, 54, 60, up ? 'k1' : 'k2', 'rx="10"') + say(x, 85, n, 'huge') + say(x, 132, up ? 'over' : 'short', up ? 't1' : 't2'); }).join('');
@@ -54,8 +54,12 @@ export const GRADE6: Record<string, Stop[]> = {
     { say: '<b>Parentheses</b> come first. 5 − 2 is 3, so (5 − 2) turns into 3.', line: '= 2 + 12 ÷ <b>3</b> × <u>2²</u>', pic: turns(0) },
     { say: 'Next is the <b>exponent</b>. 2² means 2 × 2, so it turns into 4.', line: '= 2 + <u>12 ÷ 3</u> × <b>4</b>', pic: turns(1) },
     { say: 'Now <b>× and ÷</b>, from left to right. Here the ÷ comes first. 12 ÷ 3 turns into 4.', line: '= 2 + <u><b>4</b> × 4</u>', pic: turns(2) },
-    { say: 'The × is still left. 4 × 4 turns into 16.', line: '= <u>2 + <b>16</b></u>' },
+    { ask: 'The × is still left. What does 4 × 4 turn into?', say: '4 × 4 turns into 16.', line: '= <u>2 + <b>16</b></u>', miss: [[8, '× means 4 groups of 4, not 4 + 4.'], [6, 'Leave the 2 alone for now. × comes before +.'], [24, 'Leave the 2 alone for now. × comes before +.']] },
     { say: 'Last, <b>+ and −</b>. 2 + 16 is 18. That is the answer.', line: '= <b>18</b>', pic: turns(3) },
+    { say: 'Now you do the work. The <b>parentheses</b> come first.', line: '20 − 2 × <u>(1 + 3)</u>', pic: turns(0), clear: 'more' },
+    { ask: 'What does (1 + 3) turn into?', say: '1 + 3 is 4.', line: '= 20 − <u>2 × <b>4</b></u>' },
+    { ask: 'There is a − and a ×. The × comes first. What is 2 × 4?', say: '2 × 4 is 8.', line: '= <u>20 − <b>8</b></u>', pic: turns(2), miss: [[72, 'That is 18 × 4. × comes before −, so leave the 20 alone.']] },
+    { ask: 'Only the − is left. What comes out?', say: '20 − 8 is 12. That is the answer.', line: '= <b>12</b>', pic: turns(3) },
   ],
   sq5: [
     { say: `${X(65, 2)} means 65 × 65. Think of a square that is 65 long and 65 tall.`, line: `${X(65, 2)} = 65 × 65`,
@@ -200,8 +204,10 @@ export const GRADE6: Record<string, Stop[]> = {
     { say: 'Walk from −7 to 0 and count the steps. It is 7 steps.', line: '|−7| = <b>7</b>' },
     { say: 'Now 7. It is on the other side, and it is 7 steps from 0 too.', line: '|7| = <b>7</b>' },
     { say: 'You can’t walk “minus 7” steps. So the answer is never negative.' },
-    { say: 'Try |−7| + |2|. Do each one first. −7 is 7 steps away, and 2 is 2 steps away.', line: '|−7| + |2| = <b>7 + 2</b>', clear: true, pic: steps(5) },
-    { say: 'Then add.', line: '7 + 2 = <b>9</b>' },
+    { say: 'Try |−7| + |2|. The bars come first. Start with −7.', line: '<u>|−7|</u> + |2|', clear: 'more', pic: steps(5) },
+    { ask: 'How far is −7 from 0?', say: '−7 is 7 steps away.', line: '= <b>7</b> + <u>|2|</u>', miss: [[-7, 'A distance has no minus sign. Count the steps.']] },
+    { say: '2 is 2 steps away.', line: '= <u>7 + <b>2</b></u>' },
+    { ask: 'Both bars are gone. What comes out?', say: '7 + 2 is 9.', line: '= <b>9</b>', miss: [[-5, 'The bars turned −7 into 7.'], [5, 'Add the two distances.']] },
   ],
   unitrate: [
     { say: '4 pounds of apples cost $12. How much is just 1 pound?', line: '$12 for 4 pounds',

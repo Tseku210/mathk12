@@ -1,4 +1,5 @@
 // Which cards come today, and in what order.
+import { alikeOf } from '../cards/alike';
 import { CARDS, byId } from '../cards/deck';
 import { TOPICS } from '../cards/rules';
 import { recall } from './fsrs';
@@ -13,6 +14,8 @@ export interface Item {
   stage?: 'teach' | 'test' | 'missed';
   /** The rule was explained, and only the problem about it is left. */
   read?: true;
+  /** One example was not enough, so the student gets one more. */
+  more?: true;
   /** They put the rule back together, and only the problem went wrong. So only a problem comes back. */
   recalled?: true;
   /** The first try was wrong. It still counts when the student leaves and gets another problem. */
@@ -37,12 +40,12 @@ export function unseen(p: Progress) {
 /** Today's queue. extra: new cards asked for on top of the daily ones. */
 export function build(p: Progress, extra: number): Item[] {
   const d = today(p), all = Object.entries(p.cards);
-  // Most-forgotten first, then avoid two of the same topic in a row.
+  // Most-forgotten first. Rules that are easy to mix up come together, so that the student has to tell them apart. Otherwise the topic changes from one card to the next.
   const due = all.flatMap(([id, c]) => c.s && c.due <= d ? [{ id, r: recall(d - c.last, c.s) }] : []).sort((a, b) => a.r - b.r).map(x => x.id);
   const mixed: string[] = [];
   while (due.length) {
-    const last = mixed.at(-1), prev = last && topic(last);
-    mixed.push(...due.splice(Math.max(0, due.findIndex(id => topic(id) !== prev)), 1));
+    const last = mixed.at(-1) ?? '', rules = alikeOf(last)?.rules ?? {}, alike = due.findIndex(id => id in rules);
+    mixed.push(...due.splice(Math.max(0, alike < 0 ? due.findIndex(id => topic(id) !== topic(last)) : alike), 1));
   }
   // A lesson that was left before its problem starts again.
   const taught = all.flatMap(([id, c]): Item[] => c.s ? [] : [{ id, mode: 'test', stage: c.taught ? undefined : 'teach' }]);

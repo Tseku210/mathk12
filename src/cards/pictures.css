@@ -59,7 +59,9 @@ svg.wk{width:400px}svg.les .mute{fill:var(--soft)}svg.les .huge{font-size:40px;l
 /* The pieces that morph.ts moves. A copy is what the step works on. */
 .hid{visibility:hidden}.piece,.copy{display:inline-block;white-space:pre}.copy{position:absolute;translate:-50% -50%;pointer-events:none}.copy.work{color:var(--pen)}.copy.rule{height:1.5px;background:currentColor}
 /* Here the math is what to look at. */
-.walk:has(.flat){grid-template-columns:minmax(0,1fr);gap:20px}.walk:has(.flat) .ln{font-size:34px;padding:4px 0}
+.walk:is(.flat,:has(.flat)){grid-template-columns:minmax(0,1fr);gap:20px}.walk:is(.flat,:has(.flat)) .ln{font-size:34px;padding:4px 0}.working .walk .ln{font-size:27px;padding:4px 0}
+/* Where the student types what a step makes. */
+.ln:not(.asks) .slot,.ln.asks b{display:none}/* Visible before its line has faded in, so that it can take the focus at once. */.slot{visibility:visible;width:4em;field-sizing:content;min-width:2.4em;max-width:7em;padding:0 .2em;font:inherit;line-height:1.2;text-align:center;color:var(--ink);background:var(--tint);border:0;border-bottom:2px solid var(--pen);border-radius:6px 6px 0 0;outline:0}.slot:focus{box-shadow:0 1px 0 var(--pen)}
 .math>:has(.long) .ln{font-size:22px}
-@media(max-width:760px){.walk{grid-template-columns:minmax(0,1fr)}svg.wk{width:100%;max-width:400px;margin:0 auto}.ln{font-size:22px;padding:2px 0;text-align:center}.walk:has(.flat) .ln{font-size:min(30px,7.6vw)}
+@media(max-width:760px){.walk{grid-template-columns:minmax(0,1fr)}svg.wk{width:100%;max-width:400px;margin:0 auto}.ln{font-size:22px;padding:2px 0;text-align:center}.walk:is(.flat,:has(.flat)) .ln{font-size:min(30px,7.6vw)}.working .walk .ln{font-size:min(25px,6.6vw)}
   .math>:has(.hid){width:max-content;margin:0 auto}.math>:has(.hid) .ln{text-align:left}}

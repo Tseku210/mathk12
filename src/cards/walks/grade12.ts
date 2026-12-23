@@ -2,7 +2,7 @@ import { G, arc, box, cross, dot, each, grid, line, polar, pow, px, range, say, 
 import type { Point } from '../draw';
 import { F, X } from '../helpers';
 import { M, S, pic } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 const [x, y, a, b, c, h, r, f, g, q, A, B, C, e] = ['x', 'y', 'a', 'b', 'c', 'h', 'r', 'f', 'g', 'q', 'A', 'B', 'C', 'e'].map(s => `<i>${s}</i>`);
 const one = (s: string) => `<span class="c1">${s}</span>`, two = (s: string) => `<span class="c2">${s}</span>`;

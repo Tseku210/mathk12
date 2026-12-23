@@ -2,7 +2,7 @@ import { G, arc, box, dot, each, grid, line, polar, px, range, say, shape } from
 import type { Point } from '../draw';
 import { F, X } from '../helpers';
 import { M, S, pic } from '../walk';
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 
 const x = '<i>x</i>', y = '<i>y</i>', c = '<i>c</i>', b = '<i>b</i>', v = (t: string) => `<tspan class="v">${t}</tspan>`;
 

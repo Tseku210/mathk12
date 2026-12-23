@@ -1,5 +1,6 @@
 // A practice session: the screens of practice.ts, one at a time.
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { byId } from '../cards/deck';
 import type { Card } from '../cards/types';
 import { answered, enter, explained, jump, learnMore, next, slip, teach, test } from '../practice/practice';
@@ -27,13 +28,13 @@ export function Practice() {
 
 function Screen() {
   const { s, act } = useApp(), { screen, queue } = s;
-  if (screen.at === 'explain') return <Explain card={screen.card} exit={HOME} done="Try one" onDone={() => act(s => explained(s, screen.card))} />;
+  if (screen.at === 'explain') return <Explain card={screen.card} more={screen.more} exit={HOME} done="Try one" onDone={() => act(s => explained(s, screen.card))} />;
   return (
     <>
       <Top exit={HOME}>{screen.at !== 'done' && <Bar done={s.bar} label="Today’s practice">{`${queue.length} left`}</Bar>}</Top>
       {screen.at === 'learn' ? <Learn card={screen.card} act={act} />
         : screen.at === 'ask' ? <Ask card={screen.card} bank={screen.bank} act={act} />
-        : screen.at === 'problem' ? <ProblemView {...screen} onSlip={() => act(slip)} onAnswer={result => act(s => answered(s, screen, result))} onNext={() => act(next)} />
+        : screen.at === 'problem' ? <ProblemView {...screen} onMixUp={() => act(slip)} onSlip={() => act(slip)} onAnswer={result => act(s => answered(s, screen, result))} onNext={() => act(next)} />
         : <Done />}
     </>
   );
@@ -50,10 +51,10 @@ function Learn({ card, act }: { card: Card; act: Act }) {
   );
 }
 
-/** Explains a card. A lesson asks its way to the rule. A demo walks through it one step at a time. */
-export function Explain(props: { card: Card; exit: Exit; done: string; onDone: () => void }) {
-  const { card } = props;
-  if (card.lesson) return <LessonScreen {...props} lesson={card.lesson} />;
+/** Explains a card. A lesson takes small steps to the rule. A demo walks through it. more: starts with one more example, because the first one was not enough. */
+export function Explain({ more: starts, ...props }: { card: Card; exit: Exit; done: string; onDone: () => void; more?: boolean }) {
+  const { card } = props, [more, setMore] = useState(starts);
+  if (card.lesson) return <LessonScreen key={String(more)} {...props} lesson={card.lesson} more={more} onMore={() => setMore(true)} />;
   if (card.demo) return <DemoScreen {...props} demo={card.demo} />;
   return <ExplainPlain {...props} />;
 }

@@ -23,10 +23,10 @@ for (const id of [...kindOf.keys(), ...Object.keys({ ...SYM, ...RECALL, ...CLEAR
 const wrapped = <K,>(all?: [K, Html][]): [K, Html][] | undefined => all?.map(([answer, why]) => [answer, whole(why)]);
 function problem(p: Problem): Problem {
   const said = { q: whole(p.q), how: whole(p.how) };
-  if (p.kind === 'mistake') return { ...p, ...said, why: whole(p.why) };
-  if (p.kind === 'all') return { ...p, ...said, all: p.all.map(o => ({ ...o, why: whole(o.why) })) };
+  if (p.kind === 'mistake') return { ...p, ...said, lines: p.lines.map(whole), why: whole(p.why) };
+  if (p.kind === 'all') return { ...p, ...said, all: p.all.map(o => ({ ...o, x: whole(o.x), why: whole(o.why) })) };
   if (p.kind === 'place') return { ...p, ...said, tip: p.tip && whole(p.tip), miss: wrapped(p.miss) };
-  if (p.choices) return { ...p, ...said, no: p.no && Object.fromEntries(wrapped(Object.entries(p.no)) ?? []) };
+  if (p.choices) return { ...p, ...said, a: whole(p.a), choices: p.choices.map(whole), no: p.no && Object.fromEntries(Object.entries(p.no).map(([x, why]) => [whole(x), whole(why)])) };
   return { ...p, ...said, tip: p.tip && whole(p.tip), miss: wrapped(p.miss) };
 }
 

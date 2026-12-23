@@ -15,7 +15,7 @@ function typed(p: NumberProblem): Html {
 export function answer(p: Problem): Html {
   if (p.kind === 'mistake') return `The mistake is in line ${p.a + 1}.`;
   if (p.kind === 'place') return `${p.show} is at the green mark.`;
-  if (p.kind === 'all') { const fit = p.all.filter(o => o.fits).map(o => o.x); return `${fit.length > 1 ? 'These fit' : 'Only this fits'}: ${fit.length > 1 ? `${fit.slice(0, -1).join(', ')} and ${fit.at(-1)}` : fit[0]}.`; }
+  if (p.kind === 'all') { const fit = p.all.filter(o => o.fits).map(o => o.x); return `${fit.length > 1 ? 'These fit' : 'Only this fits'}: ${fit.join(fit.some(x => /,| and /.test(x)) ? '; ' : ', ')}${fit.at(-1)!.endsWith('…') ? '' : '.'}`; }
   if (p.choices && /^[A-Z][a-z]/.test(p.a)) return `The answer is “${p.a}”.`;
   return `The answer is ${p.choices ? p.a.replace(/^(-?\d+)\/(\d+)$/, (_, n, d) => F(n, d)) : typed(p)}.`;
 }

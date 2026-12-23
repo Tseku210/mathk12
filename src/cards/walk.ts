@@ -44,6 +44,7 @@ export function walk(stops: Stop[], end: Html): Lesson {
   const layers = (all: { step: number; inside: Html }[]) => all.map(({ step, inside }, i) => `<div ${S(step, i + 1 < all.length ? all[i + 1].step - 1 : undefined)}>${inside}</div>`).join('');
   const pics = stops.flatMap(({ pic }, i) => pic ? [{ step: i + 1, inside: pic }] : []), examples: { step: number; lines: [step: number, line: Html, asks: boolean][] }[] = [{ step: 1, lines: [] }];
   stops.forEach(({ line, clear, ask }, i) => {
+    if (clear && ask) throw Error(`An example starts with its numbers, not with a question: ${line}`);
     if (clear) examples.push({ step: i + 1, lines: [] });
     if (line) examples[examples.length - 1].lines.push([i + 1, line, !!ask]);
   });

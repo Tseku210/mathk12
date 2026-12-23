@@ -51,13 +51,16 @@ svg.les .huge text:not(.sm,.big2){font-size:32px}svg.les .large text{font-size:2
 /* Walks: the picture, and the math next to it. All the steps take up their room from the start, so nothing jumps. */
 .walk{display:grid;grid-template-columns:400px 1fr;gap:12px 40px;align-items:center}.layers{display:grid}.layers>*{grid-area:1/1}
 .walk [data-on]{transition:opacity .3s,visibility .3s}.walk .off{opacity:0;visibility:hidden}
+/* A new picture comes over the old one, so what is in both of them never gets lighter. Old lines of math leave at once. */
+.walk .layers>*{transition:opacity .2s,visibility .2s}.walk .layers>.off{transition:opacity .1s .2s,visibility 0s .3s}.walk .math>*{transition:none!important}
 svg.wk{width:400px}svg.les .mute{fill:var(--soft)}svg.les .huge{font-size:40px;letter-spacing:.02em}svg.les .tiny{font-size:13.5px}svg.les .dot0{fill:var(--line);stroke:none}svg.les .cross{stroke:var(--red);stroke-width:3;stroke-linecap:round}svg.les .good{fill:var(--good)}svg.les .wrong{fill:var(--red)}svg.les circle.good{stroke:none}svg.les .ring1{stroke:var(--pen);stroke-width:3}svg.les .ring2{stroke:var(--two);stroke-width:3}svg.les .open{fill:var(--bg);stroke:var(--pen);stroke-width:3.5}
-.ln{position:relative;font:500 25px/1.3 var(--serif);font-kerning:none;padding:5px 0;color:var(--soft);white-space:nowrap}.ln :is(b,u){font-weight:inherit;text-decoration:none;border-radius:6px;transition:color .3s,background-color .3s}
-/* The newest line is dark, and what it made is blue. In the line before it, what was worked on is marked. */
-.ln:not(.off):not(:has(~.ln:not(.off))){color:var(--ink)}.ln:not(.off):not(:has(~.ln:not(.off))) b{color:var(--pen);font-weight:600}
-.ln:has(+.ln:not(.off)):not(:has(+.ln+.ln:not(.off))) u{color:var(--ink);background:var(--tint);box-shadow:0 0 0 4px var(--tint)}
-/* The pieces that morph.ts moves. A copy is what the step works on. */
-.hid{visibility:hidden}.piece,.copy{display:inline-block;white-space:pre}.copy{position:absolute;translate:-50% -50%;pointer-events:none}.copy.work{color:var(--pen)}.copy.rule{height:1.5px;background:currentColor}
+.ln{position:relative;isolation:isolate;font:500 25px/1.3 var(--serif);font-kerning:none;padding:5px 0;color:var(--soft);white-space:nowrap}.ln :is(b,u){font-weight:inherit;text-decoration:none;transition:color .3s}
+.ln u{display:inline-block;position:relative}.ln u::before,.mark::before{content:"";position:absolute;z-index:-1;inset:-1px -3px;border-radius:9px;background:var(--tint)}.ln u::before{opacity:0;transition:opacity .2s}
+/* The newest line is dark, what it made is blue, and what the next step works on is marked. In the line before it, what was worked on stays dark. */
+.ln:not(.off):not(:has(~.ln:not(.off))){color:var(--ink)}.ln:not(.off):not(:has(~.ln:not(.off))) b{color:var(--pen)}.ln:not(.off,.busy):not(:has(~.ln:not(.off))) u::before{opacity:1}
+.ln:has(+.ln:not(.off)):not(:has(+.ln+.ln:not(.off))) u{color:var(--ink)}
+/* The pieces that morph.ts moves. A copy is what the step works on, and it is on its mark. */
+.hid{visibility:hidden}.piece,.copy{display:inline-block;white-space:pre}.copy{position:absolute;translate:-50% -50%;line-height:normal;pointer-events:none}.copy.bar{height:1.5px;background:currentColor}.mark{position:absolute;z-index:-1;pointer-events:none}
 /* Here the math is what to look at. */
 .walk:has(.flat){grid-template-columns:minmax(0,1fr);gap:20px}.walk:has(.flat) .ln{font-size:34px;padding:4px 0}
 .math>:has(.long) .ln{font-size:22px}

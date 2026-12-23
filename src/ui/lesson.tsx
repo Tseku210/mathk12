@@ -36,9 +36,6 @@ function setTime(pic: HTMLElement, time: number) {
   pic.querySelectorAll<SVGElement>('[data-mv]').forEach(e => { const moves: Record<string, string> = JSON.parse(e.dataset.mv ?? '{}'), last = Object.keys(moves).filter(t => Number(t) <= time).pop(); e.style.transform = last ? moves[last] : ''; });
 }
 
-/** Where each line of math is. */
-const tops = (pic: HTMLElement) => [...pic.querySelectorAll<HTMLElement>('.ln')].map(line => ({ line, top: line.offsetTop }));
-
 const asks = (beat?: Beat) => !!(beat?.pick || beat?.slide || beat?.tap);
 const change = (v: Values, ...to: (Partial<Values> | undefined)[]): Values => Object.assign({ ...v }, ...to);
 
@@ -137,14 +134,9 @@ export function LessonScreen({ card, lesson, exit, done, onDone }: { card: Card;
     if (was?.v === v && was.time === time) return;
     el.innerHTML = lesson.draw(v);
     if (was && was.time !== time) { setTime(el, was.time); el.getBoundingClientRect(); }
-    const before = tops(el);
-    setTime(el, time);
-    // One step forward: the math of this step happens. On a short phone the lines above it move up to make room.
-    if (was && time === was.time + 2) for (const { line, top } of before) {
-      const slid = top - line.offsetTop, next = line.nextElementSibling;
-      if (slid && line.offsetParent && !line.classList.contains('off') && next) line.animate([{ transform: `translateY(${slid}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.645,.045,.355,1)' });
-      if (Number(line.dataset.on?.split(',')[0]) === time) play(line, before.reduce((sum, b) => b.line === line.previousElementSibling ? b.top - b.line.offsetTop : sum, 0));
-    }
+    // One step forward: the math of this step happens.
+    const line = was && time === was.time + 2 ? el.querySelector<HTMLElement>(`.ln[data-on^="${time},"]`) : null, show = () => setTime(el, time);
+    if (line) play(line, show); else show();
     const tappable = !solved && !!beat?.tap;
     el.querySelectorAll('[data-tap]').forEach(piece => { piece.setAttribute('tabindex', tappable ? '0' : '-1'); piece.setAttribute('aria-disabled', String(!tappable)); });
     drawn.current = { v, time };

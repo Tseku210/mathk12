@@ -12,6 +12,13 @@ export const named = (words: Html, letters: Html): Html => `${words}<small>${let
 export const c = (n: number) => n.toLocaleString('en-US');
 export const neg = (n: number) => n < 0 ? '−' + -n : '' + n;
 export const par = (n: number) => n < 0 ? `(${neg(n)})` : '' + n;
+/** What to say about common mistakes, without one that happens to give the right answer. */
+export const slips = (right: number, all: [answer: number, why: Html][]) => all.filter(([answer]) => answer !== right);
 export const i = (s: Html): Html => `<i>${s}</i>`;
+const TERM = String.raw`(?:</?(?:i|sup|sub)>|(?<=<i>)\w|[\d.,()²³$%°√πθ])+`, SUM = new RegExp(`(?<![\\wθ])${TERM}(?: [×÷+−·] ${TERM})+`, 'g');
+/** Keeps a short sum such as "2 × 6", "sin θ", and a fraction with the comma or period behind it on one line. */
+export const whole = (s: Html): Html => s.replace(/\b(sin|cos|tan|log|ln)(²|<sub>\w+<\/sub>)? (?=(<i>)?[\wθ])/g, '$1$2\u00a0')
+  .replace(SUM, sum => sum.replace(/<[^>]+>/g, '').length > 16 ? sum : sum.replaceAll(' ', '\u00a0'))
+  .replace(/(<span class="fr"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)([,.;:?])/g, '<span class="nb">$1$2</span>');
 // A label in a picture.
 export const T = (x: number, y: number, s: Html | number): Html => `<text x="${x}" y="${y}">${s}</text>`;

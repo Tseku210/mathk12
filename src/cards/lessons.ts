@@ -56,8 +56,9 @@ export const LESSONS: Record<string, Lesson> = {
       return les(226, G(on(0, 7), is(on(4, 5)) + is(on(7))
           + G(`${on(4)} ${mv({ 4: 'translateX(114px)' })}`, big + legs(`${a}`, `${b}`) + inC('25', on(4, 5)) + inC('?', on(6, 6)) + inC(a * a + b * b, on(7)))
           + G(mv({ 4: 'translateX(-114px)' }), frame + top + moved(-b, -a, [7, 7], [b, 7], [7, a]) + moved(a, -b, [0, 7], [0, b], [b, 7]) + (v.x < .02 ? hole : '') + legs(`${a}`, `${b}`) + cut(on(1)) + inA(a * a, on(3)) + inB(b * b, on(3)) + inA('side 3', on(2, 2), 't2') + inB('side 4', on(2, 2), 't2')))
-        + G(on(8, 9), shape([[150, 72], [150, 180], [294, 180]], 'ink') + line('M150 166h14v14', 'w0', 'style="stroke:var(--bg)"') + say(140, 133, 'leg 6', 'end') + say(236, 118, 'hypotenuse 10', 'st t2') + say(222, 206, 'leg ?', '', on(8, 8)) + say(222, 206, 'leg 8', '', on(9)))
-        + G(on(10), is() + aside(114, big + legs('a', 'b', 'v') + inC(`${it('c')}²`)) + aside(-114, frame + top + tri([a, b], [0, b], [a, 0]) + tri([a, a], [a, 0], [7, a]) + legs('a', 'b', 'v') + cut() + inA(`${it('a')}²`) + inB(`${it('b')}²`))), 'Four copies of a right triangle inside a square frame'); },
+        + G(on(8, 13), shape([[150, 72], [150, 180], [294, 180]], 'ink') + line('M150 166h14v14', 'w0', 'style="stroke:var(--bg)"') + G(on(8, 9), say(140, 133, 'leg', 'end') + say(236, 118, 'hypotenuse', 'st t2') + say(222, 206, 'leg'))
+          + G(on(10), say(140, 133, 'leg 6', 'end') + say(236, 118, 'hypotenuse 10', 'st t2') + say(222, 206, 'leg ?', '', on(10, 12)) + say(222, 206, 'leg 8', '', on(13)) + say(230, 40, '36 + ? = 100', 'big', on(10, 10)) + say(230, 40, '36 + <tspan class="t1">64</tspan> = 100', 'big', on(11))))
+        + G(on(14), is() + aside(114, big + legs('a', 'b', 'v') + inC(`${it('c')}²`)) + aside(-114, frame + top + tri([a, b], [0, b], [a, 0]) + tri([a, a], [a, 0], [7, a]) + legs('a', 'b', 'v') + cut() + inA(`${it('a')}²`) + inB(`${it('b')}²`))), 'Four copies of a right triangle inside a square frame'); },
     beats: [
       { q: 'Four right triangles lie in a frame. Slide the two bottom ones up until they fit against the others.', slide: [['x', 'Move the triangles', 0, 1, .01]], ok: v => v.x > .93, goal: { x: 1 },
         yes: 'The orange part was one square. Now it is two squares. Only the triangles moved, so the two together are as big as the one before.' },
@@ -70,9 +71,13 @@ export const LESSONS: Record<string, Lesson> = {
       { q: 'Slide to change the triangles. Both frames hold the same 4 triangles. What about the orange parts?', start: { a: 2 }, slide: [['a', 'Change the triangles', 1, 6, 1]], pick: ['Always the same area', 'Only the same for 3 and 4', 'More on the right'], a: 0,
         no: { 1: 'Slide and look. Both frames are the same size and hold the same 4 triangles. So how much is left over on each side?', 2: 'The square on the right looks big. But both frames are the same size and hold the same 4 triangles. So how much is left over?' },
         yes: 'The same frame with the same 4 triangles leaves the same area, every time. The two small squares together are as big as the big one. Slide again and check the numbers.' },
-      { q: `Use it. The longest side is the ${c2('hypotenuse')}, and the two short ones are the legs. How long is the missing leg?`, start: { a: 3 }, pick: ['4', '8', '64'], a: 1,
-        no: { 0: 'That is 10 − 6. Square them first: 10 × 10 = 100 and 6 × 6 = 36.', 2: 'That is the area of the square on this leg. Which number gives 64 when you multiply it by itself?' },
-        yes: 'The two small squares make the big one, so 36 + 64 = 100. And 8 × 8 = 64, so the leg is 8.' },
+      { q: `The sides have names. The longest side is the ${c2('hypotenuse')}. The two short ones, at the square corner, are the legs.` },
+      { q: 'Use it. The square on the hypotenuse is 10 × 10 = 100. The square on one leg is 6 × 6 = 36. How big is the square on the other leg?', start: { a: 3 }, pick: ['4', '64', '136'], a: 1,
+        no: { 0: 'That is 10 − 6. Those are the sides. Use the squares, 100 and 36.', 2: 'That is 100 + 36. But the big square is only 100, and the two small ones make it together.' },
+        yes: 'The two small squares make the big one. 36 + 64 = 100, so the other one is 64.' },
+      { q: 'So the square on the missing leg has an area of 64. How long is that leg?', pick: ['8', '32', '64'], a: 0,
+        no: { 1: 'That is half of 64. You want the number that gives 64 when you multiply it by itself.', 2: 'That is the area of the square. Which number gives 64 when you multiply it by itself?' },
+        yes: '8 × 8 = 64, so the leg is 8.' },
     ],
     rule: `${V('a')}² + ${V('b')}² = ${c2(`${V('c')}²`)}<small>leg² + leg² = hypotenuse²</small>`, end: `Why? The two small squares fill the same space as the big one. To find ${c2(V('c'))}, add ${V('a')}² and ${V('b')}², then take the square root. To find a leg, subtract from ${c2(`${V('c')}²`)} instead.`,
   }),
@@ -106,10 +111,11 @@ export const LESSONS: Record<string, Lesson> = {
     v: { a: 2, b: 9, c: 4, d: -1, n: '' },
     draw: v => { const B = 176, h = 14, W = 74, ks = ['a', 'b', 'c', 'd'] as const, now = ks.map(k => Math.round(v[k])).filter(n => n >= 0), sum = (s: number[]) => s.reduce((p, n) => p + n, 0);
       const share = (s: number[]) => Math.floor(sum(s) / s.length) + ['', '⅓', '⅔'][s.length === 3 ? sum(s) % 3 : 0];
-      const pile = (s: number[]) => { const X = 230 - s.length * W / 2; return s.map((n, k) => tapper(ks[k], `Stack of ${n}`, box(X + k * W, 0, W, B + 28, 'none') + [...Array(n)].map((_, j) => box(X + k * W + 10, B - (j + 1) * h, W - 20, h - 3, 'k1' + (ks[k] === v.n && j === n - 1 ? ' new' : ''), 'rx="3"')).join('') + say(X + k * W + W / 2, B + 24, n))).join('') + line(`M${X} ${B + .5}H${X + s.length * W}`, 'thin2'); };
+      const pile = (s: number[], secret = -1) => { const X = 230 - s.length * W / 2; return s.map((n, k) => tapper(ks[k], k === secret ? 'Stack to find' : `Stack of ${n}`, box(X + k * W, 0, W, B + 28, 'none') + G(k === secret ? on(9) : '', [...Array(n)].map((_, j) => box(X + k * W + 10, B - (j + 1) * h, W - 20, h - 3, 'k1' + (ks[k] === v.n && j === n - 1 ? ' new' : ''), 'rx="3"')).join('') + say(X + k * W + W / 2, B + 24, n)) + (k === secret ? say(X + k * W + W / 2, B + 24, '?', '', on(8, 8)) : ''))).join('') + line(`M${X} ${B + .5}H${X + s.length * W}`, 'thin2'); };
       const level = (s: number[], a: string) => { const R = 230 + s.length * W / 2 + 10, y = px(B - sum(s) / s.length * h); return G(a, line(`M${460 - R} ${y}H${R}`, 'w2 dash') + say(R + 6, y + 6, 'mean', 'sm st t2')); };
       const work = (s: number[], a: string) => G(a, say(144, 230, `${s.join(' + ')} = ${sum(s)}`, 't1') + say(356, 230, `${sum(s)} ÷ <tspan class="t2">${s.length}</tspan> = ${share(s)}`));
-      return les(240, G(on(0, 7), pile(now) + level(now, on(4, 5)) + work(now, on(5, 5))) + G(on(8), pile([2, 9, 4, 1]) + level([2, 9, 4, 1], '') + work([2, 9, 4, 1], '')), 'Stacks of candy, one for each friend'); },
+      return les(240, G(on(0, 7), pile(now) + level(now, on(4, 5)) + work(now, on(5, 5))) + G(on(8, 9), pile([2, 9, 4], 2) + level([2, 9, 4], '') + G(on(9), say(144, 230, '3 × 5 = 15', 't1') + say(356, 230, '15 − 11 = 4')))
+        + G(on(10), pile([2, 9, 4, 1]) + level([2, 9, 4, 1], '') + work([2, 9, 4, 1], '')), 'Stacks of candy, one for each friend'); },
     beats: [
       { q: 'Three friends want to share these candies fairly. Tap a stack to move one candy to the smallest stack.',
         tap: (v, t) => { const k = t as 'a' | 'b' | 'c', lo = (['a', 'b', 'c'] as const).reduce((p, q) => v[q] < v[p] ? q : p); if (v[k] - v[lo] < 2) return 'That stack has none to spare. Take from a taller one.'; v[k]--; v[lo]++; v.n = lo; }, ok: v => v.a === v.b && v.b === v.c, goal: { a: 5, b: 5, c: 5 },
@@ -123,6 +129,9 @@ export const LESSONS: Record<string, Lesson> = {
       { q: 'A fourth friend comes with 1 candy. How do you find the mean now?', start: { a: 2, b: 9, c: 4, d: 1 }, goal: { a: 4, b: 4, c: 4, d: 4 }, pick: ['16 ÷ 3', '16 ÷ 4', '15 ÷ 4'], a: 1,
         no: { 0: '16 is the right total. But count the stacks it is shared among now.', 2: 'There are 4 friends now. But the new candy belongs in the total too.' },
         yes: `2 + 9 + 4 + 1 = ${c1('16')} candies, shared by ${c2('4')} friends. 16 ÷ 4 = 4, so the mean is 4.` },
+      { q: 'Now go backward. Three friends have a mean of 5. Two of them have 2 and 9. How many does the third one have?', start: { a: 2, b: 9, c: 4, d: -1 }, pick: ['4', '5', '15'], a: 0,
+        no: { 1: 'That is the mean. The friends do not all have the same.', 2: 'That is the total of all three. Take away what the first two have.' },
+        yes: `The total is ${c2('3')} × 5 = ${c1('15')}. Two friends have 2 + 9 = 11. So the third has 15 − 11 = 4.` },
     ],
     rule: `${c1('Add')} all the numbers, then ${c2('divide')} by how many there are.`, end: 'Why? Adding puts everything in one pile, and dividing shares it out equally. Each stack is one number. Here there are 4 numbers, so you divide by 4.',
   }),
@@ -132,8 +141,8 @@ export const LESSONS: Record<string, Lesson> = {
       const part = (c: number, r: 0 | 1, n: number, k: string, m?: Point) => G(m ? mv({ 5: `translate(${m[0] * W}px,${m[1] * (dn - up)}px)` }) : '', chip(X + c * W, r ? dn : up, n, 'k0') + G(on(5), chip(X + c * W, r ? dn : up, n, k))), times = (c: number, y: number, a = '') => say(X + c * W - 13, y + 28, '×', '', a);
       const gcf = (a: number, b: number): number => b ? gcf(b, a % b) : a, g = gcf(v.a, v.b), l = v.a * v.b / g, t1 = (s: Html | number) => `<tspan class="t1">${s}</tspan>`, t2 = (s: Html | number) => `<tspan class="t2">${s}</tspan>`;
       return les(180, G(on(0, 1), lab(up, 'Go into 4') + lab(dn, 'Go into 6') + row(up, [1, 2, 4], 'k1') + row(dn, [1, 2, 3, 6], 'k1'))
-        + G(on(2, 3), lab(up, 'Count by 4s') + lab(dn, 'Count by 6s') + row(up, [4, 8, 12, 16, 20, 24], 'k2') + row(dn, [6, 12, 18, 24, 30, 36], 'k2'))
-        + [on(4, 5), on(10)].map(t => G(t, box(X - 6, up - 7, 58, dn - up + 56, 'gone', 'rx="12" ' + on(4, 4)) + lab(up, '4 is', on(4, 4)) + lab(dn, '6 is', on(4, 4)) + lab(up, 'GCF', on(5)) + lab(dn, 'LCM', on(5)) + part(0, 0, 2, 'k1') + part(1, 0, 2, 'k2', [0, 1]) + part(0, 1, 2, 'k2') + part(1, 1, 3, 'k2', [1, 0]) + times(1, up, on(4, 4)) + times(1, dn) + times(2, dn, on(5)) + say(X + 58, up + 28, '= 2', 'st', on(5)) + say(X + 2 * W + 58, dn + 28, '= 12', 'st', on(5)))).join('')
+        + G(on(2, 3), lab(up, 'By 4s') + lab(dn, 'By 6s') + row(up, [4, 8, 12, 16, 20, 24], 'k2') + row(dn, [6, 12, 18, 24, 30, 36], 'k2'))
+        + [on(4, 5), on(10)].map(t => G(t, box(X - 6, up - 7, 58, 56, 'gone', 'rx="12" ' + on(4, 4)) + lab(up, '4 is', on(4, 4)) + lab(dn, '6 is', on(4, 4)) + lab(up, 'GCF', on(5)) + lab(dn, 'LCM', on(5)) + part(0, 0, 2, 'k1') + part(1, 0, 2, 'k2', [0, 1]) + part(0, 1, 2, 'k2') + part(1, 1, 3, 'k2', [1, 0]) + times(1, up, on(4, 4)) + times(1, dn) + times(2, dn, on(5)) + say(X + 58, up + 28, '= 2', 'st', on(5)) + say(X + 2 * W + 58, dn + 28, '= 12', 'st', on(5)))).join('')
         + G(on(6, 7), say(230, 36, `${v.a} and ${v.b}`, 'big') + say(140, 80, `GCF ${g}`, 'big2 t1') + say(320, 80, `LCM ${l}`, 'big2 t2') + say(230, 124, `${t1('GCF')} × ${t2('LCM')} = ${t1(g)} × ${t2(l)} = ${g * l}`, 'big2') + say(230, 164, `${v.a} × ${v.b} = ${v.a * v.b}`, 'big2', on(7)))
         + G(on(8, 9), say(226, 62, '8 × 12 =', 'big end') + say(256, 62, 4, 'big t1') + say(292, 62, '×', 'big') + say(330, 62, '?', 'big t2', on(8, 8)) + say(330, 62, 24, 'big t2', on(9)) + say(256, 88, 'GCF', 'sm t1') + say(330, 88, 'LCM', 'sm t2') + say(230, 146, `96 ÷ ${t1(4)} = ${t2(24)}`, 'big', on(9)))
         + say(230, 170, `4 × 6 = ${t1(2)} × ${t2(12)}`, 'big2', on(10)), 'Two rows of numbers, one for each of two numbers'); },
@@ -142,12 +151,12 @@ export const LESSONS: Record<string, Lesson> = {
         yes: `${c1('2')} is the biggest number that goes into both. It is the greatest common factor, or GCF.` },
       { q: 'Now count up by 4s and by 6s. Tap the first number that is in both rows.', start: { t: 0 }, tap: (v, t) => { v.t = +t; return t === '12' ? '' : t === '24' ? '24 is in both rows, but there is an earlier one.' : `${t} is only in one row.`; }, ok: v => v.t === 12, goal: { t: 12 },
         yes: `${c2('12')} is the first number they both reach. It is the least common multiple, or LCM.` },
-      { q: 'Here 4 and 6 are split into small parts. One 2 is the GCF. What do the other three parts make together?', pick: ['6', '12', '24'], a: 1,
-        no: { 0: 'That is only 2 × 3. Three parts are left: 2, 2 and 3.', 2: 'That is all four parts. Leave out one 2 for the GCF.' },
-        yes: `2 × 2 × 3 = ${c2('12')}, and that is the LCM. So 4 × 6 has the same parts as ${c1('GCF')} × ${c2('LCM')}.` },
+      { q: 'Here 4 and 6 are split into small parts. The 2 in the box is the GCF. What do the other three parts make together?', pick: ['6', '12', '24'], a: 1,
+        no: { 0: 'That is only 2 × 3. Three parts are left: 2, 2 and 3.', 2: 'That is all four parts. Leave out the 2 in the box.' },
+        yes: `4 and 6 both go into the LCM, so it needs the parts of both. But the shared 2 is needed only once: 2 × 2 × 3 = ${c2('12')}.` },
       { q: 'Choose any two numbers. What is GCF × LCM always the same as?', start: { a: 4, b: 6 }, slide: [['a', 'First number', 4, 12, 1], ['b', 'Second number', 2, 9, 1]], pick: ['The two numbers added', 'The two numbers multiplied', 'The bigger number'], a: 1,
         no: { 0: 'Add the two numbers at the top. Is that the last number in the picture?', 2: 'Try 4 and 6. Then GCF × LCM is 24, and that is more than 6.' },
-        yes: 'It works for every pair of numbers. Slide again and see.' },
+        yes: `${c1('GCF')} × ${c2('LCM')} has every part of both numbers, and no part is left out. So it works for every pair. Slide again and see.` },
       { q: 'Use it. Two numbers are 8 and 12, and their GCF is 4. What is their LCM?', pick: ['96', '48', '24'], a: 2,
         no: { 0: 'That is 8 × 12. It is the GCF times the LCM, so divide it by the GCF.', 1: 'That is 96 ÷ 2. But the GCF is 4.' },
         yes: `8 × 12 = 96, and 96 ÷ ${c1('4')} = ${c2('24')}.` },
@@ -190,9 +199,11 @@ export const LESSONS: Record<string, Lesson> = {
       const row = (n: number, j: number, q: number, a: number) => { const y = 26 + j * R; return G(on(q), say(224, y, `${neg(n)} × (−${k}) =`, 'end big') + say(234, y, '?', 'st big', on(0, a - 1)) + say(234, y, m(-k * n), 'st big ' + (n < 0 ? 't1' : ''), on(a))) + (j ? say(322, y - R / 2 + 4, `+ ${k}`, 'st sm t2', on(Math.max(3, a), 7)) : ''); };
       const group = (from: number, to: number, s: string, c: string) => line(`M300 ${6 + from * R}V${32 + to * R}`, c === 't1' ? 'w1' : 'w2') + say(312, 26 + (from + to) / 2 * R, s, 'st sm ' + c);
       return les(206, G(on(0, 1), line(ticks, 'thin2') + [-12, -8, -4, 0].map(n => say(Z + n * u, Y + 28, m(n), n === -12 ? 'end12' : '', n === -12 ? on(1) : '')).join('') + jump(0) + jump(1) + jump(2) + `<circle cx="${Z}" cy="${Y}" r="5.5" class="dot1"/>`)
-        + [on(2, 7), on(10)].map(t => G(t, row(3, 0, 2, 2) + row(2, 1, 2, 2) + row(1, 2, 2, 2) + row(0, 3, 2, 2) + row(-1, 4, 4, 5) + row(-2, 5, 5, 5))).join('')
+        + [on(2, 7), on(14)].map(t => G(t, row(3, 0, 2, 2) + row(2, 1, 2, 2) + row(1, 2, 2, 2) + row(0, 3, 2, 2) + row(-1, 4, 4, 5) + row(-2, 5, 5, 5))).join('')
         + G(on(8, 9), say(230, 62, '(−6) × (−5) = ?', 'big', on(8, 8)) + G(on(9), say(230, 62, '(−6) × (−5) = <tspan class="t1">30</tspan>', 'big') + say(230, 116, '6 × 5 = 30', 'big2') + say(230, 150, 'same signs, so positive', 'big2 t1')))
-        + G(on(10), group(0, 2, 'different signs', 't2') + group(4, 5, 'same signs', 't1')), 'A number line, then a list of multiplications by a negative number'); },
+        + G(on(10, 11), say(230, 62, '2 × (−4) = −8', 'big') + say(230, 116, '(−8) ÷ (−4) = ?', 'big', on(10, 10)) + say(230, 116, '(−8) ÷ (−4) = <tspan class="t1">2</tspan>', 'big', on(11)) + say(230, 160, 'same signs, so positive', 'big2 t1', on(11)))
+        + G(on(12, 13), say(230, 62, '2 × (−4) = −8', 'big') + say(230, 116, '(−8) ÷ 2 = ?', 'big', on(12, 12)) + say(230, 116, '(−8) ÷ 2 = <tspan class="t2">−4</tspan>', 'big', on(13)) + say(230, 160, 'different signs, so negative', 'big2 t2', on(13)))
+        + G(on(14), group(0, 2, 'different signs', 't2') + group(4, 5, 'same signs', 't1')), 'A number line, then a list of multiplications by a negative number'); },
     beats: [
       { q: '3 × (−4) means three jumps of −4, starting at 0. Where do you land?', pick: ['−12', '−7', '12'], a: 0,
         no: { 1: 'Each jump is 4 long, and you make three of them.', 2: 'Jumps of −4 go left, below 0.' },
@@ -202,15 +213,21 @@ export const LESSONS: Record<string, Lesson> = {
         yes: 'With one jump fewer to the left, you end up 4 higher every time.' },
       { q: 'Keep the list going, one fewer again. What is (−1) × (−4)?', pick: ['−4', '0', '4'], a: 2,
         no: { 0: 'The answers went up by 4 at every step. What is 4 more than 0?', 1: 'That is the row above. Go up by 4 once more.' },
-        yes: 'Up 4 again, and the list has climbed above 0. Here a negative times a negative is positive.' },
+        yes: '−1 jumps means you undo one jump. Undo a jump of −4, and you end up 4 higher again. So the answer is 4, above 0.' },
       { q: 'Slide to multiply by other negative numbers. What is a negative times a negative?', slide: [['m', 'Multiply by', -9, -2, 1]], pick: ['Always positive', 'Always negative', 'It changes'], a: 0,
         no: { 1: 'Look at the two bottom rows. Both numbers are negative there. Are the answers above 0 or below 0?', 2: 'Slide and watch the two bottom rows. Do their answers ever drop below 0?' },
         yes: 'The list climbs past 0 every time. So a negative times a negative is always positive. Slide again and see.' },
       { q: 'Use it. What is (−6) × (−5)?', start: { m: -4 }, pick: ['−30', '30', '−11'], a: 1,
         no: { 0: 'The 30 is right. Now the sign: both numbers are negative. What did that give in the list?', 2: 'That adds them. Multiply 6 × 5 first, then choose the sign.' },
         yes: 'First 6 × 5 = 30. Both numbers are negative, so the answer is positive.' },
+      { q: 'Dividing undoes multiplying. 2 × (−4) = −8, so what is (−8) ÷ (−4)?', pick: ['−2', '2', '4'], a: 1,
+        no: { 0: 'Multiply back to check. (−2) × (−4) is 8, but you need −8.', 2: 'Multiply back to check. 4 × (−4) is −16, but you need −8.' },
+        yes: 'Two jumps of −4 make −8. So same signs give a positive here too.' },
+      { q: 'Now divide −8 by the other number. What is (−8) ÷ 2?', pick: ['−4', '4', '−16'], a: 0,
+        no: { 1: 'Multiply back to check. 2 × 4 is 8, but you need −8.', 2: 'That is (−8) × 2. This one is ÷.' },
+        yes: 'Different signs give a negative. So dividing follows the same rule as multiplying.' },
     ],
-    rule: `When you multiply or divide, ${c1('same signs')} give a positive and ${c2('different signs')} give a negative.`, end: 'Why? Every row is 4 more than the row above it, so after 0 the answers are positive. To use it, multiply the numbers without their signs, then choose the sign. Dividing works the same way: (−8) ÷ (−4) = 2.',
+    rule: `When you multiply or divide, ${c1('same signs')} give a positive and ${c2('different signs')} give a negative.`, end: 'Why? Each row has one jump of −4 fewer, so it is 4 more. After the 0 row you undo jumps, and the answers are positive. To use it, multiply or divide the numbers without their signs. Then choose the sign.',
   }),
   acirc: lesson({
     v: { n: 4, R: 6 },
@@ -248,17 +265,21 @@ export const LESSONS: Record<string, Lesson> = {
       const size = (P: Point, k: string, a: string, s = k === 'ul' ? wide : nar) => { const [to, d] = k === 'ul' ? [155, 66] : [k === 'll' ? 180 + v.a / 2 : v.a / 2, far], [x, y] = dir(to); return say(P[0] + d * x, P[1] + d * y + 7, s, k === 'ul' ? 't2' : 't1', a); };
       return les(200, line(`M40 ${A[1]}H420M40 ${D[1]}H420M${px(D[0] - 58 * e[0])} ${px(D[1] - 58 * e[1])}L${px(A[0] + 58 * e[0])} ${px(A[1] + 58 * e[1])}`, 'w0')
         + cross(A) + G(on(1), cross(D, 1)) + G(`${on(0, 0)} ${drag('x', D[0] - A[0], D[1] - A[1])} style="transform:translate(${px(v.x * (D[0] - A[0]))}px,${px(v.x * (D[1] - A[1]))}px)"`, cross(A))
-        + wedge(A, 'ul', 'ring', on(2, 3)) + size(A, 'ul', on(2, 3)) + size(D, 'ul', on(3, 3)) + wedge(A, 'll', 'ring', on(4, 5)) + size(A, 'll', on(4, 5)) + size(D, 'ur', on(5, 5)) + z(on(5, 5))
-        + [A, D].map(P => size(P, 'ul', on(6, 7)) + size(P, P === A ? 'll' : 'ur', on(6, 7))).join('')
-        + wedge(D, 'ur', 'ring', on(8, 9)) + size(D, 'ur', on(8, 9)) + wedge(A, 'll', 'ring', on(8, 9)) + size(A, 'll', on(8, 8), '?') + size(A, 'll', on(9, 9)) + z(on(9, 9))
-        + [A, D].map(P => wedge(P, 'ul', 'ring', on(10)) + size(P, 'ul', on(10)) + size(P, P === A ? 'll' : 'ur', on(10))).join('') + z(on(10)), 'A slanted line crossing two parallel lines'); },
+        + wedge(A, 'ul', 'ring', on(2, 3)) + size(A, 'ul', on(2, 3)) + size(D, 'ul', on(3, 5)) + ['ur', 'll'].map(k => wedge(D, k, 'ring', on(4, 5)) + size(D, k, on(4, 4), '?') + size(D, k, on(5, 5))).join('')
+        + wedge(A, 'll', 'ring', on(6, 7)) + size(A, 'll', on(6, 7)) + size(D, 'll', on(7, 7)) + size(D, 'ur', on(7, 7)) + z(on(7, 7))
+        + [A, D].map(P => size(P, 'ul', on(8, 9)) + size(P, P === A ? 'll' : 'ur', on(8, 9))).join('')
+        + wedge(D, 'ur', 'ring', on(10, 11)) + size(D, 'ur', on(10, 11)) + wedge(A, 'll', 'ring', on(10, 11)) + size(A, 'll', on(10, 10), '?') + size(A, 'll', on(11, 11)) + z(on(11, 11))
+        + [A, D].map(P => wedge(P, 'ul', 'ring', on(12)) + size(P, 'ul', on(12)) + size(P, P === A ? 'll' : 'ur', on(12))).join('') + z(on(12)), 'A slanted line crossing two parallel lines'); },
     beats: [
       { q: 'The two flat lines are parallel. Slide the four angles down to the other crossing.', slide: [['x', 'Move the angles', 0, 1, .01]], ok: v => v.x > .95, goal: { x: 1 },
         yes: 'They fit exactly. Parallel lines never tilt toward each other, so the slanted line crosses both in the same way.' },
       { q: `The marked angle is ${c2('125°')}. Tap the angle in the same spot at the bottom crossing.`, tap: (v, t) => { v.t = t; return t === 'ul' ? '' : t === 'lr' ? 'That one is 125° too, but it is in the opposite spot. Look above the flat line, on the left.' : 'That is a narrow angle. Look above the flat line, on the left.'; }, ok: v => v.t === 'ul', goal: { t: 'ul' },
         yes: `Same spot, same size: ${c2('125°')}. These are called corresponding angles.` },
-      { q: `The marked angle is ${c1('55°')}. Tap its match between the flat lines, on the other side of the slanted line.`, start: { t: '' }, tap: (v, t) => { v.t = t; return t === 'ur' ? '' : t === 'll' ? 'That is in the same spot. Look between the two flat lines.' : 'That one is 125°. You want a narrow one.'; }, ok: v => v.t === 'ur', goal: { t: 'ur' },
-        yes: `It is ${c1('55°')} too. These are called alternate interior angles. They sit in the two corners of a Z.` },
+      { q: `At the bottom, each marked angle and the ${c2('125°')} make a straight line, 180°. How big is each one?`, start: { t: '' }, pick: ['55° and 55°', '55° and 125°', '65° and 65°'], a: 0,
+        no: { 1: 'Do the same for both of them: take 125° away from 180°.', 2: 'Check it: 125 + 65 is 190. That is more than a straight line.' },
+        yes: `180 − 125 = 55, for both of them. So angles right across from each other are equal: ${c1('55°')} and ${c1('55°')}.` },
+      { q: `Now the marked angle is ${c1('55°')}. Tap its match between the flat lines, on the other side of the slanted line.`, tap: (v, t) => { v.t = t; return t === 'ur' ? '' : t === 'll' ? 'That is in the same spot. Look between the two flat lines.' : 'That one is 125°. You want a narrow one.'; }, ok: v => v.t === 'ur', goal: { t: 'ur' },
+        yes: `It is ${c1('55°')} too, because it is right across from the angle in the same spot. These are called alternate interior angles. They sit in the two corners of a Z.` },
       { q: 'Tilt the slanted line with the slider. Do the matching angles stay equal?', start: { t: '' }, slide: [['a', 'Tilt the line', 45, 75, 1]], pick: ['Yes, at every tilt', 'Only at some tilts'], a: 0,
         no: { 1: 'Slide slowly and watch the numbers. Is there a tilt where the two blue angles are different?' },
         yes: `The lines stay parallel, so one crossing is always a copy of the other. The ${c1('blue')} angles are equal, and so are the ${c2('orange')} ones. Slide again and see.` },
@@ -266,7 +287,7 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: 'That takes 70° away from 90°. But there is no square corner here. Look for a Z.', 2: 'That is the wide orange angle next to it. The question mark is in the other corner of the Z.' },
         yes: `They are alternate interior angles, in the two corners of a Z. So both are ${c1('70°')}.` },
     ],
-    rule: `${c2('Corresponding angles')} (same spot at each crossing) and ${c1('alternate interior angles')} (a Z shape) are equal.`, end: 'Why? The lines are parallel, so one crossing is a copy of the other, just moved. To use it, find the angle in the same spot or in the other corner of the Z. It is the same size.',
+    rule: `${c2('Corresponding angles')} (same spot at each crossing) and ${c1('alternate interior angles')} (a Z shape) are equal.`, end: 'Why? The lines are parallel, so one crossing is a copy of the other, just moved. And at each crossing, angles across from each other are equal. To use it, find the angle in the same spot or in the other corner of the Z. It is the same size.',
   }),
   fdiv: lesson({
     v: { n: 3 },
@@ -350,7 +371,7 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: `That is ${c1('6')} × ${c2('7')}, the whole box around it. How much of the box is the triangle?`, 1: 'That uses the slanted side, 8. The height is the dashed line that goes straight up.' },
         yes: `${c1('6')} × ${c2('7')} = 42 is the box around it. Half of that is 21. You don’t need the slanted side.` },
     ],
-    rule: `${V('A')} = ${F(1, 2)} × ${c1(V('b'))} × ${c2(V('h'))}`, end: `Why? ${c1(V('b'))} × ${c2(V('h'))} is the box around the triangle, and the triangle is half of it. The height ${c2(V('h'))} goes straight up from the base, never along a slanted side.`,
+    rule: `${V('A')} = ${F(1, 2)} × ${c1(V('b'))} × ${c2(V('h'))}`, end: `Why? ${c1(V('b'))} × ${c2(V('h'))} is a box with the same base and height, and the triangle is half of it. The height ${c2(V('h'))} goes straight up from the base, never along a slanted side.`,
   }),
   dist: lesson({
     v: { a: 4, c: 3 },
@@ -367,7 +388,7 @@ export const LESSONS: Record<string, Lesson> = {
       { q: `One lunch is a pizza for ${c1('<i>x</i>')} dollars and a drink for ${c2('$3')}. What do you get in 4 lunches?`, pick: ['4 pizzas and 1 drink', '4 pizzas and 4 drinks', '1 pizza and 4 drinks'], a: 1,
         no: { 0: 'Every lunch comes with its own drink.', 2: 'Every lunch comes with its own pizza.' },
         yes: `You can write that as 4(${V('x')} + 3). The 4 in front means 4 of everything inside the parentheses.` },
-      { q: `The pizzas cost ${c1('4<i>x</i>')} together. How much do the drinks cost?`, pick: ['$3', '$7', '$12'], a: 2,
+      { q: `4 pizzas cost 4 × ${V('x')} dollars. We write ${c1('4<i>x</i>')}. How much do the 4 drinks cost?`, pick: ['$3', '$7', '$12'], a: 2,
         no: { 0: 'That is one drink. You bought 4.', 1: 'That adds 4 and 3. You pay $3, four times.' },
         yes: `4 × 3 = 12. So 4(${V('x')} + 3) = ${c1('4<i>x</i>')} + ${c2('12')}.` },
       { q: 'Change the lunches and the drink price. What does the number in front of the parentheses multiply?', start: { a: 3, c: 5 }, goal: { a: 3, c: 5 }, slide: [['a', 'Lunches', 2, 4, 1], ['c', 'Drink price', 1, 9, 1]], pick: ['Only the pizza price', 'Only the drink price', 'Both prices'], a: 2,
@@ -377,7 +398,7 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: 'That takes off $2 only once. Every pizza is $2 off.', 1: 'You still buy 4 pizzas, not one.' },
         yes: `$2 off, four times, is $8 off. So 4(${V('x')} − 2) = ${c1('4<i>x</i>')} − ${c2('8')}.` },
     ],
-    rule: `${V('a')}(${c1(V('b'))} + ${c2(V('c'))}) = ${V('a')}${c1(V('b'))} + ${V('a')}${c2(V('c'))}`, end: `Why? ${V('a')} lunches have ${V('a')} of each part. To use it, multiply every part inside the parentheses by ${V('a')}, not only the first one.`,
+    rule: `${V('a')}(${c1(V('b'))} + ${c2(V('c'))}) = ${V('a')}${c1(V('b'))} + ${V('a')}${c2(V('c'))}`, end: `Why? ${V('a')} lunches have ${V('a')} of each part. ${V('ab')} means ${V('a')} × ${V('b')}. So multiply every part inside the parentheses by ${V('a')}, not only the first one.`,
   }),
   addneg: lesson({
     v: { p: [0, 0, 0], l: 5, w: 3 },
@@ -397,9 +418,9 @@ export const LESSONS: Record<string, Lesson> = {
       { q: 'So what is −5 + 3?', pick: ['−8', '−2', '2'], a: 1,
         no: { 0: 'That is losing 3 more. But you won 3, and each won point cancels a lost one.', 2: 'There are 2 left. But are they won points or lost points?' },
         yes: `5 − 3 = 2 are left over, and they are lost points. So the answer is ${c2('−2')}.` },
-      { q: 'Change both numbers. Which kind of point is left over?', slide: [['l', 'Lost points', 1, 9, 1], ['w', 'Won points', 3, 7, 1]], pick: ['Always lost points', 'The kind there is more of', 'Always won points'], a: 1,
+      { q: 'Change both numbers. Which kind of point is left over?', slide: [['l', 'Lost points', 1, 9, 1], ['w', 'Won points', 3, 7, 1]], pick: ['Always lost points', 'The kind there is more of', 'Always won points'], a: 1, goal: { l: 5, w: 3 },
         no: { 0: 'Make the won number bigger than the lost number. Which kind is left over now?', 2: 'Make the lost number bigger than the won number. Which kind is left over now?' },
-        yes: 'The pairs cancel, so the kind there is more of is left over. That is the number farther from 0, and it decides the sign. Slide again and see.' },
+        yes: 'The kind there is more of is left over. −5 is 5 away from 0, and 3 is only 3 away. So the number farther from 0 decides the sign.' },
       { q: `Use it. You lose ${c2('20')} points, then win ${c1('35')}. What is −20 + 35?`, pick: ['55', '−15', '15'], a: 2,
         no: { 0: 'That adds 20 and 35. But the 20 lost points cancel 20 won points. How many are left?', 1: 'The 15 is right. Now the sign: are there more won points or more lost points?' },
         yes: `35 − 20 = 15 are left over, and they are won points. So the answer is ${c1('15')}.` },
@@ -424,7 +445,7 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 1: 'That is half of the can. How many cones did it take to fill it?', 2: 'That is 3 cans. The cone holds less than one can.' },
         yes: '3 cones fill the can, so one cone holds 36π ÷ 3 = 12π.' },
     ],
-    rule: `${V('V')} = ${F(1, 3)} × ${c2(`π${V('r')}²${V('h')}`)}`, end: `Why? The bottom of the can is a circle with an area of π${V('r')}², so the can holds ${c2(`π${V('r')}² × ${V('h')}`)}. Three cones of water fill it, so one cone is a third of that. To use it, work out the can first, then divide by 3.`,
+    rule: `${V('V')} = ${F(1, 3)} × ${c2(`π${V('r')}²${V('h')}`)}`, end: `Why? The bottom of the can is a circle with an area of π${V('r')}², so the can holds ${c2(`π${V('r')}² × ${V('h')}`)}. Three cones of water fill it, so one cone is a third of that. The pouring shows it. Why it is exactly three takes harder math. To use it, work out the can first, then divide by 3.`,
   }),
   subneg: lesson({
     v: { p: [0, 0, 0], w: 7, l: 3 },
@@ -527,7 +548,7 @@ export const LESSONS: Record<string, Lesson> = {
         yes: 'There are 3, and a bit more. It is about 3.14 diameters.' },
       { q: 'Make the wheel bigger or smaller. How many diameters fit along its edge now?', slide: [['d', 'Diameter', 4, 12, 1]], pick: ['More for a big wheel', 'Always 3 and a bit', 'More for a small wheel'], a: 1,
         no: { 0: 'A big wheel has a longer edge. But its diameter is longer too. Slide and count the blue boxes.', 2: 'A small wheel has a short diameter. But its edge is shorter too. Slide and count the blue boxes.' },
-        yes: 'Every circle is about 3.14 diameters around. This number is called π, said “pie”. Slide again and see.' },
+        yes: 'A bigger wheel is the same wheel zoomed in. So every circle is about 3.14 diameters around. This number is called π, said “pie”.' },
       { q: 'The radius of this wheel is 6. How long is the orange line?', start: { d: 12 }, pick: ['6 × π', '12 × π', '36 × π'], a: 1,
         no: { 0: 'π counts diameters, and 6 is the radius. The diameter goes all the way across.', 2: 'That is 6 × 6 × π. The line is π diameters long. How long is one diameter?' },
         yes: 'The diameter is 2 × 6 = 12. So the line is π × 12, written 12π. That is about 37.7.' },
@@ -554,6 +575,6 @@ export const LESSONS: Record<string, Lesson> = {
         no: { 0: 'Only the gray one has its top side down there. Which side of the blue one is at the bottom?', 2: 'The gray one is upside down. Which of its sides is at the bottom?' },
         yes: `It is always ${c1('top')} + ${c2('bottom')}, because the gray one is upside down. Multiply that by the height and take half, as you did before. Slide again and see.` },
     ],
-    rule: `${V('A')} = ${F(1, 2)} × (${c1(`${V('b')}<sub>1</sub>`)} + ${c2(`${V('b')}<sub>2</sub>`)}) × ${V('h')}`, end: `Why? Two trapezoids make a parallelogram. It is as long as the top ${c1(`${V('b')}<sub>1</sub>`)} plus the bottom ${c2(`${V('b')}<sub>2</sub>`)}, and ${V('h')} tall. One trapezoid is half of it.`,
+    rule: `${V('A')} = ${F(1, 2)} × (${c1(`${V('b')}<sub>1</sub>`)} + ${c2(`${V('b')}<sub>2</sub>`)}) × ${V('h')}`, end: `Why? Two copies of the trapezoid make a parallelogram. It is as long as the top ${c1(`${V('b')}<sub>1</sub>`)} plus the bottom ${c2(`${V('b')}<sub>2</sub>`)}, and ${V('h')} tall. One trapezoid is half of it.`,
   }),
 };

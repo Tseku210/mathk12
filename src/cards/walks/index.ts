@@ -1,7 +1,14 @@
+// The walks of every grade, by card.
 import type { Stop } from '../walk';
+import { GRADEK2 } from './gradek2';
+import { GRADE3 } from './grade3';
+import { GRADE45 } from './grade45';
 import { GRADE6 } from './grade6';
 import { GRADE7 } from './grade7';
 import { GRADE8 } from './grade8';
+import { GRADE9 } from './grade9';
+import { GRADE10 } from './grade10';
+import { GRADE11 } from './grade11';
+import { GRADE12 } from './grade12';
 
-/** The cards that are explained with a walk. */
-export const WALKS: Record<string, Stop[]> = { ...GRADE6, ...GRADE7, ...GRADE8 };
+export const WALKS: Record<string, Stop[]> = { ...GRADEK2, ...GRADE3, ...GRADE45, ...GRADE6, ...GRADE7, ...GRADE8, ...GRADE9, ...GRADE10, ...GRADE11, ...GRADE12 };

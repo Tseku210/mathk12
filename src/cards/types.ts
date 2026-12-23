@@ -107,8 +107,6 @@ export interface Demo<V = Values> {
   fix?(v: V, moved: string): void;
   /** What to try at the end. */
   tip: Html;
-  /** Set when the picture is tall enough to hold the tip and the sliders beside it. */
-  side?: 1;
 }
 
 interface Asked<V> {

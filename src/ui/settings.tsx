@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { GRADES } from '../cards/rules';
-import { erase, pickGrade } from '../practice/practice';
-import { save } from '../practice/progress';
+import { erase, pickGrade, pickPerDay } from '../practice/practice';
+import { PER_DAY, save } from '../practice/progress';
+import { unseen } from '../practice/queue';
 import { useApp } from './app';
-import { Title } from './bits';
+import { Grades, Title, plural } from './bits';
 import { LOOKS, look, setLook } from './look';
 import type { Look } from './look';
 
@@ -14,17 +14,21 @@ const KEYS: [keys: string[], what: string][] = [
 ];
 
 export function SettingsPage() {
-  const { s: { progress }, act } = useApp(), { grades } = progress, [saves] = useState(() => save(progress)), wipe = useRef<HTMLButtonElement>(null), [now, setNow] = useState(look), [sure, setSure] = useState(false), [erased, setErased] = useState(false);
+  const { s: { progress }, act } = useApp(), { grades, perDay } = progress, left = unseen(progress).length, [saves] = useState(() => save(progress)), wipe = useRef<HTMLButtonElement>(null), [now, setNow] = useState(look), [sure, setSure] = useState(false), [erased, setErased] = useState(false);
   const close = (done: boolean) => { flushSync(() => { if (done) act(erase); setSure(false); setErased(done); }); wipe.current?.focus(); };
   return (
     <>
       <Title text="Settings" />
       <section>
         <h2 id="grades-name">Grades</h2>
-        <p>New rules come from the grades you pick. Rules you have started keep coming back.</p>
-        <div id="grades" role="group" aria-labelledby="grades-name">
-          {GRADES.map((name, g) => <button key={g} aria-label={name} aria-pressed={grades.includes(g)} onClick={() => act(s => pickGrade(s, g))}>{g || 'K'}</button>)}
-          <button aria-pressed={grades.length === GRADES.length} onClick={() => act(s => pickGrade(s, 'all'))}>All</button>
+        <p>Pick as many as you like. New rules come from these grades. Rules you have started keep coming back.</p>
+        <Grades aria-labelledby="grades-name" on={grades} onPick={g => act(s => pickGrade(s, g))} />
+      </section>
+      <section>
+        <h2 id="per-day-name">New rules a day</h2>
+        <p>The more new rules you get, the more there is to practice again. {left > 0 && `You have ${plural(left, 'rule')} left to start. With ${perDay} a day, that takes ${plural(Math.ceil(left / perDay), 'day')}.`}</p>
+        <div className="switch" role="group" aria-labelledby="per-day-name">
+          {PER_DAY.map(n => <button key={n} aria-pressed={perDay === n} onClick={() => act(s => pickPerDay(s, n))}>{n}</button>)}
         </div>
       </section>
       <section>

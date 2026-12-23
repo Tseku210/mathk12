@@ -8,7 +8,7 @@ import { review } from './fsrs';
 import type { Score } from './fsrs';
 import { fresh, load, practiced, save, today } from './progress';
 import type { Progress } from './progress';
-import { NEW_PER_DAY, build, later } from './queue';
+import { build, later } from './queue';
 import type { Item } from './queue';
 import { pieces } from './recall';
 import type { Result } from './recall';
@@ -77,7 +77,7 @@ export function next(s: State): State {
   if (item.stage === 'teach' || item.stage === 'missed') return item.read ? explained(s, card) : show(s, { at: 'explain', card });
   if (item.mode === 'learn' && !item.stage) return show(s, { at: 'learn', card });
   // Every other review of a known rule shows only the problem, so the student has to pick the rule.
-  if (item.mode === 'test' && n >= 2 && n % 2 === 0) return show(s, { at: 'problem', card, problem: card.gen(), recalled: 'first', cold: true });
+  if (item.recalled || (item.mode === 'test' && n >= 2 && n % 2 === 0)) return show(s, { at: 'problem', card, problem: card.gen(), recalled: 'first', cold: true });
   return show(s, { at: 'ask', card, bank: pieces(card.recall) });
 }
 
@@ -136,19 +136,20 @@ export const explained = (s: State, card: Card) => show({ ...s, queue: mark(s.qu
 
 /** The problem is over. The screen stays until the student moves on. */
 export function answered(s: State, { card, recalled }: ProblemScreen, result: Result): State {
-  const { id } = card, [item, ...rest] = s.queue, { tally } = s, both = [recalled, result], missed = both.includes('missed');
+  const { id } = card, [item, ...rest] = s.queue, { tally } = s, both = [recalled, result], missed = both.includes('missed'), again: Item = { id, mode: 'again', recalled: recalled === 'missed' ? undefined : true };
   let queue = rest, progress = practiced(s.progress);
   if (item.stage === 'teach') { progress = { ...progress, cards: { ...progress.cards, [id]: { taught: true } } }; queue = later(queue, { id, mode: 'test' }); }
-  else if (item.mode === 'again') { if (missed) queue = later(queue, { id, mode: 'again' }); }
+  else if (item.mode === 'again') { if (missed) queue = later(queue, again); }
   else {
     progress = grade(progress, id, missed ? 1 : item.slipped || both.includes('second') ? 2 : item.stage === 'test' ? 4 : 3);
-    if (missed) queue = later(queue, { id, mode: 'again' });
+    if (missed) queue = later(queue, again);
   }
   save(progress);
   return { ...s, queue, progress, done: s.done + 1, tally: { cards: tally.cards.includes(id) ? tally.cards : [...tally.cards, id], right: tally.right + (result === 'missed' ? 0 : 1), asked: tally.asked + 1 } };
 }
 
-export const learnMore = (s: State) => begin({ ...s, extra: s.progress.newN - NEW_PER_DAY + 3 });
+/** Brings as many new cards as a new day does. */
+export const learnMore = (s: State) => begin({ ...s, extra: s.progress.newN });
 
 /** For testing: moves to tomorrow. */
 export function jump(s: State): State {
@@ -159,30 +160,41 @@ export function jump(s: State): State {
 
 // ---- Settings
 
-/** The first question to a new student. In middle school the grades before theirs come too, because that is what they forget. */
-export function welcome(s: State, g: Grade): State {
-  const progress = { ...s.progress, welcomed: true, grades: g > 6 && g < 9 ? [6, 7, 8].filter(k => k <= g) : [g] };
+/** The first question to a new student. */
+export function welcome(s: State, grades: Grade[]): State {
+  const progress = { ...s.progress, welcomed: true, grades };
   save(progress);
   return begin({ ...s, progress });
 }
 
-/** Picks a grade or drops it. One always stays. Today's new cards are chosen again. A new student is not asked for their grade after this. */
+const EVERY = GRADES.map((_, k) => k);
+/** Picks a grade or drops it. One always stays. When all are picked, it leaves only this one. */
+export function toggle(grades: Grade[], g: Grade | 'all'): Grade[] {
+  if (g === 'all') return EVERY;
+  if (grades.length === EVERY.length) return [g];
+  if (!grades.includes(g)) return [...grades, g].sort((a, b) => a - b);
+  return grades.length > 1 ? grades.filter(k => k !== g) : grades;
+}
+
+/** Changes the grades new cards come from. Today's new cards are chosen again. A new student is not asked for their grade after this. */
 export function pickGrade(s: State, g: Grade | 'all'): State {
-  const { grades } = s.progress, every = GRADES.map((_, k) => k);
-  let picked = grades;
-  if (g === 'all') picked = every;
-  else if (grades.length === every.length) picked = [g];
-  else if (!grades.includes(g)) picked = [...grades, g].sort((a, b) => a - b);
-  else if (grades.length > 1) picked = grades.filter(k => k !== g);
+  const { grades } = s.progress, picked = toggle(grades, g);
   if (picked.length === grades.length) return s;
   const progress = { ...s.progress, welcomed: true, grades: picked, newN: 0 };
   save(progress);
   return begin({ ...s, progress, extra: 0 });
 }
 
-/** Erases all progress, except for the grades the student picked. */
+/** Changes how many new cards a day brings, starting today. */
+export function pickPerDay(s: State, perDay: number): State {
+  const progress = { ...s.progress, perDay };
+  save(progress);
+  return begin({ ...s, progress, extra: 0 });
+}
+
+/** Erases all progress, except for what the student picked in the settings. */
 export function erase(s: State): State {
-  const progress = { ...fresh(), welcomed: true, grades: s.progress.grades };
+  const progress = { ...fresh(), welcomed: true, grades: s.progress.grades, perDay: s.progress.perDay };
   save(progress);
   return begin({ ...s, progress, extra: 0 });
 }

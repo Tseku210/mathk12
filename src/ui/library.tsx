@@ -3,13 +3,14 @@ import { Link } from '@tanstack/react-router';
 import { useRef } from 'react';
 import { CARDS } from '../cards/deck';
 import { GRADES, TOPICS } from '../cards/rules';
-import type { Card, Kind, Topic } from '../cards/types';
+import type { Card, Grade, Kind, Topic } from '../cards/types';
 import { FIG, KINDS } from '../cards/visuals';
+import { toggle } from '../practice/practice';
 import { status } from '../practice/progress';
 import type { Progress } from '../practice/progress';
 import { mine } from '../practice/queue';
 import { useApp } from './app';
-import { Picture, Title } from './bits';
+import { Grades, Picture, Title } from './bits';
 import { html } from './hooks';
 import { Search } from './icons';
 
@@ -17,17 +18,18 @@ export interface Filter {
   /** The words searched for. */
   q?: string;
   /** Left out: the student's own cards. */
-  grade?: number | 'all';
+  grade?: Grade[];
   type?: Kind;
 }
 
-const kinds = Object.keys(KINDS) as Kind[], topics = Object.keys(TOPICS) as Topic[];
+const ALL: Grade[] = GRADES.map((_, g) => g), kinds = Object.keys(KINDS) as Kind[], topics = Object.keys(TOPICS) as Topic[];
 
 /** Reads the filter from an address, where anything can be written. */
 export function readFilter({ q, grade, type }: Record<string, unknown>): Filter {
+  const asked = grade === 'all' ? ALL : [grade].flat(), some = ALL.filter(g => asked.includes(g));
   return {
     q: q ? String(q) : undefined,
-    grade: grade === 'all' || (typeof grade === 'number' && grade in GRADES) ? grade as Filter['grade'] : undefined,
+    grade: some.length ? some : undefined,
     type: kinds.find(k => k === type),
   };
 }
@@ -46,26 +48,26 @@ const plain = (s: string) => s.replace(/<[^>]*>/g, '').toLowerCase();
 const matches = (card: Card, q: string) => { const topic = topics.find(t => TOPICS[t].toLowerCase() === q.toLowerCase()); if (topic) return card.t === topic; const text = plain(`${card.name} ${TOPICS[card.t]} ${card.ask}`); return q.toLowerCase().split(/\s+/).every(word => text.includes(word)); };
 
 /** "grades 6, 7 and 8" */
-function span({ grades }: Progress) {
+function span(grades: Grade[]) {
   const names = grades.map(g => g || 'K');
   return names.length === GRADES.length ? 'all grades' : names.length === 1 ? `grade ${names[0]}` : `grades ${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
 export function Library({ filter, onFilter }: { filter: Filter; onFilter: (to: Filter) => void }) {
-  const { s: { progress } } = useApp(), { q, grade, type } = filter, box = useRef<HTMLInputElement>(null);
+  const { s: { progress } } = useApp(), { q, grade, type } = filter, grades = grade ?? progress.grades, box = useRef<HTMLInputElement>(null);
   const search = (cards: Card[]) => q ? cards.filter(c => matches(c, q)) : cards, ofType = (cards: Card[]) => type ? cards.filter(c => c.kind === type) : cards;
-  const found = search(grade === 'all' ? CARDS : grade === undefined ? mine(progress) : CARDS.filter(c => c.g === grade)), shown = ofType(found), elsewhere = shown.length ? 0 : ofType(search(CARDS)).length;
+  const found = search(grade ? CARDS.filter(c => grade.includes(c.g)) : mine(progress)), shown = ofType(found), elsewhere = shown.length ? 0 : ofType(search(CARDS)).length;
   const clear = () => { if (box.current) box.current.value = ''; onFilter({}); };
   return (
     <>
       <Title text="Cards" />
       <div className="filters">
         <label className="search"><Search /><input ref={box} type="search" defaultValue={q} placeholder="Search, such as area or slope" aria-label="Search cards" onChange={e => onFilter({ ...filter, q: e.target.value.trim() || undefined })} /></label>
-        <select aria-label="Grade" value={grade ?? ''} onChange={e => { const { value } = e.target; onFilter({ ...filter, grade: value === '' ? undefined : value === 'all' ? 'all' : Number(value) }); }}>
-          <option value="">My cards: {span(progress)}</option>
-          <option value="all">All grades</option>
-          {GRADES.map((name, g) => <option key={g} value={g}>{name}</option>)}
-        </select>
+        <details className="pick">
+          <summary>{grade ? 'Showing' : 'My cards:'} {span(grades)}</summary>
+          <Grades aria-label="Grades to show" on={grades} onPick={g => onFilter({ ...filter, grade: toggle(grades, g) })} />
+          {grade && <button id="mine" className="link" onClick={() => onFilter({ ...filter, grade: undefined })}>Show my cards</button>}
+        </details>
       </div>
       <div className="kinds" role="group" aria-label="Type of card">
         {kinds.map(k => <button key={k} className={k} aria-pressed={type === k} onClick={() => onFilter({ ...filter, type: type === k ? undefined : k })}>{KINDS[k][0]} <span>{found.filter(c => c.kind === k).length}</span></button>)}
@@ -73,7 +75,7 @@ export function Library({ filter, onFilter }: { filter: Filter; onFilter: (to: F
       {type && <p className="about">{KINDS[type][0]}: {KINDS[type][1].toLowerCase()}.</p>}
       <div id="list">
         {shelves(shown).map(([t, cards]) => <section key={t}><h2>{TOPICS[t]} <span>{cards.length}</span></h2><div className="tiles">{cards.map(card => <Tile key={card.id} card={card} />)}</div></section>)}
-        {!shown.length && (elsewhere ? <div className="empty"><p>Nothing here, but {elsewhere === 1 ? '1 card in another grade matches' : `${elsewhere} cards in other grades match`}.</p><button id="wider" onClick={() => onFilter({ ...filter, grade: 'all' })}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>
+        {!shown.length && (elsewhere ? <div className="empty"><p>Nothing here, but {elsewhere === 1 ? '1 card in another grade matches' : `${elsewhere} cards in other grades match`}.</p><button id="wider" onClick={() => onFilter({ ...filter, grade: ALL })}>Show {elsewhere === 1 ? 'it' : 'them'}</button></div>
           : <div className="empty"><p>No card matches that.</p><button id="clear" onClick={clear}>Show my cards</button></div>)}
       </div>
     </>

@@ -1,3 +1,5 @@
+import { G, arrow, box, line, mv, on, over, pow, px, say, shape } from './draw';
+import type { Point } from './draw';
 import { F, X } from './helpers';
 import { lesson } from './types';
 import type { Html, Lesson } from './types';
@@ -8,23 +10,10 @@ import type { Html, Lesson } from './types';
 // - A new word or symbol is explained where it first appears.
 // - Under the rule, the picture shows the whole rule at once, with its letters and colors.
 // - The last words add something: why it works, or how to use it.
-const on = (from: number, to = 99) => `data-on="${from},${to}"`;            // visible from one time to another
-const mv = (at: Record<number, string>) => `data-mv='${JSON.stringify(at)}'`;                // { time: CSS transform }, kept until the next one
 const drag = (k: string, dx: number, dy: number) => `data-drag="${k},${dx},${dy}"`;         // dragging by (dx, dy) takes slider k from min to max
 const c1 = (s: Html) => `<b class="c1">${s}</b>`, c2 = (s: Html) => `<b class="c2">${s}</b>`, V = (s: Html) => `<i>${s}</i>`;
-type Point = [x: number, y: number];
-const px = (n: number) => +n.toFixed(2);
 const les = (h: number, s: Html, alt: string) => `<svg class="les" viewBox="0 0 460 ${h}" role="group" aria-label="${alt}">${s}</svg>`;
-const G = (a: string, s: Html) => `<g ${a}>${s}</g>`;
-const box = (x: number, y: number, w: number, h: number, k: string, a = '') => `<rect x="${px(x)}" y="${px(y)}" width="${px(w)}" height="${px(h)}" class="${k}" ${a}/>`;
-const shape = (ps: Point[], k: string, a = '') => `<path d="M${ps.map(p => p.map(px).join(' ')).join('L')}Z" class="${k}" ${a}/>`;
-const line = (d: string, k: string, a = '') => `<path d="${d}" class="${k}" ${a}/>`;
-const arrow = (x: number, y: number, w: number, a: string) => line(`M${px(x)} ${y}h${w}m-7 -5l7 5l-7 5`, 'w0', a);
-const say = (x: number, y: number, s: Html | number, k = '', a = '') => `<text x="${px(x)}" y="${px(y)}" class="${k}" ${a}>${s}</text>`;
 const tapper = (what: string | number, label: string, s: Html, a = '') => `<g data-tap="${what}" role="button" tabindex="0" aria-label="${label}" ${a}>${s}</g>`;
-const over = (x: number, y: number, n: Html | number, d: Html | number, k = '', a = '') => G(a, say(x, y - 6, n, 'big2 ' + k) + line(`M${px(x - 15)} ${y}h30`, 'w0') + say(x, y + 21, d, 'big2 ' + k));   // a fraction
-// A power, and what follows it on the line. The exponent is bigger than the ready-made characters, so that a minus in it is easy to see.
-const pow = (base: Html | number, e: Html | number, rest = '') => `${base}<tspan dy="-.5em" style="font-size:.72em">${e}</tspan>${rest && `<tspan dy=".36em">${rest}</tspan>`}`;
 // A number in a box. Tappable when it is given a label.
 const chip = (x: number, y: number, s: number, k: string, label?: string) => { const g = box(x, y, 46, 42, k, 'rx="8"') + say(x + 23, y + 28, s); return label ? tapper(s, label, g) : g; };
 

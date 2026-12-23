@@ -19,7 +19,7 @@ export function CardPage({ card }: { card: Card }) {
       <Title text={card.name} />
       {walks ? <Brief card={card} /> : <Body card={card} />}
       <div className="acts">
-        {walks && <Link to="/cards/$id/lesson" params={params} id="go" className="btn main">See why it works</Link>}
+        {walks && <Link to="/cards/$id/lesson" params={params} id="go" className="btn main">See it step by step</Link>}
         <Link to="/cards/$id/practice" params={params} id="try" className={walks ? 'btn' : 'btn main'}>Practice this rule</Link>
       </div>
       <p className="when">{!when ? 'This rule has not come up in your daily practice yet.' : when === 'Learning' ? 'You are learning this rule.' : `You practice this rule again ${when === 'Today' ? 'today' : when === 'Tomorrow' ? 'tomorrow' : when.toLowerCase()}.`}</p>

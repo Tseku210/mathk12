@@ -2,14 +2,13 @@
 import { useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { byId } from '../cards/deck';
-import { GRADES } from '../cards/rules';
-import type { Card } from '../cards/types';
-import { learnMore, refresh, welcome } from '../practice/practice';
+import type { Card, Grade } from '../cards/types';
+import { learnMore, refresh, toggle, welcome } from '../practice/practice';
 import { today } from '../practice/progress';
 import type { Progress } from '../practice/progress';
-import { NEW_PER_DAY, unseen } from '../practice/queue';
+import { unseen } from '../practice/queue';
 import { useApp } from './app';
-import { Title, plural } from './bits';
+import { Grades, Title, plural } from './bits';
 import { Tile } from './library';
 import { useMountEffect } from './hooks';
 import { Next } from './icons';
@@ -33,7 +32,7 @@ export function TodayPage() {
         <Title text="You are done for today." />
         <WhatNext progress={progress} />
         <div className="acts">
-          {left > 0 && <Link to="/practice" id="more" className="btn" onClick={() => act(learnMore)}>Learn {Math.min(NEW_PER_DAY, left)} more</Link>}
+          {left > 0 && <Link to="/practice" id="more" className="btn" onClick={() => act(learnMore)}>Learn {Math.min(progress.perDay, left)} more</Link>}
           <Link to="/cards" className="btn">Look through the cards</Link>
         </div>
       </>}
@@ -52,7 +51,7 @@ const Names = ({ cards }: { cards: Card[] }) => (
 /** What comes after today. */
 export function WhatNext({ progress }: { progress: Progress }) {
   const d = today(progress), left = unseen(progress).length, dues = Object.values(progress.cards).flatMap(c => c.s ? [c.due] : []), first = Math.max(d + 1, Math.min(...dues));
-  const by = (day: number) => dues.filter(due => due <= day).length, back = by(d + 1), fresh = Math.min(NEW_PER_DAY, left);
+  const by = (day: number) => dues.filter(due => due <= day).length, back = by(d + 1), fresh = Math.min(progress.perDay, left);
   if (left) return <p>Tomorrow: {[back && `${back} to practice again`, plural(fresh, 'new rule')].filter(Boolean).join(' and ')}.</p>;
   return (
     <>
@@ -75,20 +74,14 @@ function Week({ progress }: { progress: Progress }) {
 }
 
 function Welcome() {
-  const { act } = useApp(), pick = (g: number) => act(s => welcome(s, g)), [other, setOther] = useState('');
+  const { act } = useApp(), [on, setOn] = useState<Grade[]>([]);
+  const onPick = (g: Grade | 'all') => setOn(on.length === 1 && on[0] === g ? [] : toggle(on, g));
   return (
     <div className="welcome">
-      <Title text="What grade are you in?" />
-      <p className="lead">You get a few math rules a day. First you see why a rule works. Then you use it. It comes back just before you would forget it.</p>
-      <div className="grade3">{[6, 7, 8].map(g => <button key={g} onClick={() => pick(g)}>Grade <b>{g}</b></button>)}</div>
-      <div className="other">
-        <label htmlFor="other">Another grade</label>
-        <select id="other" value={other} onChange={e => setOther(e.target.value)}>
-          <option value="" disabled>Pick one</option>
-          {GRADES.map((name, g) => (g < 6 || g > 8) && <option key={g} value={g}>{name}</option>)}
-        </select>
-        <button disabled={!other} onClick={() => pick(Number(other))}>Start</button>
-      </div>
+      <Title text="Which grades do you want to practice?" />
+      <p className="lead">Pick as many as you like. You get a few math rules a day. First you see why a rule works. Then you use it. It comes back just before you would forget it.</p>
+      <Grades aria-label="Grades" on={on} onPick={onPick} />
+      <div className="acts"><button id="begin" className="main big" disabled={!on.length} onClick={() => act(s => welcome(s, on))}>Start<Next /></button></div>
     </div>
   );
 }

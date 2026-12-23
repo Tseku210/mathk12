@@ -18,13 +18,18 @@ export interface Progress {
   newN: number;
   /** The grades new cards come from. */
   grades: Grade[];
+  /** How many new cards a day brings. */
+  perDay: number;
   /** The days with a finished problem, oldest first. Only the last ones are kept. */
   days: number[];
   /** Has the student said which grade they are in? */
   welcomed: boolean;
 }
 
-export const fresh = (): Progress => ({ cards: {}, shift: 0, newDay: 0, newN: 0, grades: [6, 7, 8], days: [], welcomed: false });
+/** What the student can pick from for perDay. */
+export const PER_DAY = [1, 3, 5, 10];
+
+export const fresh = (): Progress => ({ cards: {}, shift: 0, newDay: 0, newN: 0, grades: [6, 7, 8], perDay: 3, days: [], welcomed: false });
 
 export function load(): Progress {
   const p = fresh();
@@ -32,6 +37,7 @@ export function load(): Progress {
     const o = JSON.parse(localStorage.getItem(KEY) ?? 'null');
     if (o?.cards) {
       p.shift = +o.shift || 0; p.newDay = +o.newDay || 0; p.newN = +o.newN || 0; p.welcomed = o.welcomed !== false;
+      if (PER_DAY.includes(o.perDay)) p.perDay = o.perDay;
       if (Array.isArray(o.days)) p.days = o.days.filter(Number.isInteger);
       if (Array.isArray(o.grades)) { const g = GRADES.map((_, k) => k).filter(k => o.grades.includes(k)); if (g.length) p.grades = g; }
       for (const id in o.cards) { const c = o.cards[id]; if (byId[id] && c) p.cards[id] = [c.s, c.d, c.last, c.due].every(Number.isFinite) ? { ...c, n: +c.n || 0 } : c.taught ? { taught: true } : {}; }

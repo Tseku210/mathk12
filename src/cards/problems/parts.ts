@@ -2,7 +2,7 @@
 import { F, c, gcd, neg, rnd, shuffle } from '../helpers';
 import type { AllProblem, ChoiceProblem, Html, NumberProblem } from '../types';
 
-// "Which of these is divisible by n?" with exactly one right choice. test: the test for n on one of the numbers. near: also offer look-alikes.
+// "Which of these is divisible by n?" with exactly one right choice. test: the test for n on one of the numbers. near: which numbers are worth offering.
 export function divQ(n: number, test: (x: number) => string, near: (x: number) => boolean = () => true): ChoiceProblem {
   let good: number; do good = rnd(110, 9900); while (good % n || !near(good));
   const bad = new Set<number>();
@@ -21,14 +21,19 @@ export function by4(n: number) {
 }
 /** Makes things until one is all right. */
 export function find<T>(make: () => T, ok: (t: T) => boolean): T { for (;;) { const t = make(); if (ok(t)) return t; } }
+/** As many different things as asked for. */
+export const some = <T>(n: number, make: () => T): T[] => { const all = new Set<T>(); while (all.size < n) all.add(make()); return [...all]; };
+/** Of 4 or 5 things, how many fit and how many do not. */
+export const mix = (): [fits: number, not: number] => { const fits = rnd(1, 3); return [fits, rnd(4, 5) - fits]; };
 export const digits = (n: number) => [...'' + n].map(Number);
 export const dsum = (n: number) => digits(n).reduce((a, b) => a + b, 0);
 export const isPrime = (n: number) => { if (n < 2) return false; for (let k = 2; k * k <= n; k++) if (n % k === 0) return false; return true; };
-export const PARTS = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8]];   // fractions
+export const FRACTIONS = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [2, 5], [3, 5], [4, 5], [5, 6], [3, 8]];
 export const TRIPLES = [[3, 4, 5], [5, 12, 13], [8, 15, 17], [7, 24, 25]];
 
-// one: a choice problem from the right answer and the wrong ones. fr: the answer n/d in lowest terms.
+/** A choice from the right answer and the wrong ones. */
 export const one = (a: string | number, others: Iterable<string | number>): Pick<ChoiceProblem, 'a' | 'choices'> => ({ a: '' + a, choices: shuffle([a, ...others].map(String)) });
+/** The answer n/d in lowest terms. */
 export const fr = (n: number, d: number): Pick<NumberProblem, 'a' | 'show' | 'frac'> => { const k = gcd(n, d); if (d < 0) { n = -n; d = -d; } n /= k; d /= k; return d === 1 ? { a: n } : { a: n / d, show: (n < 0 ? '−' : '') + F(Math.abs(n), d), frac: 1 }; };
 export const sg = (n: number) => (n < 0 ? '− ' : '+ ') + Math.abs(n);
 export const fact = (k: number): number => k < 2 ? 1 : k * fact(k - 1);
@@ -51,5 +56,5 @@ export const list = (all: (Html | number)[]) => all.length > 1 ? `${all.slice(0,
 /** "a 7", "an 8" */
 export const aNumber = (n: number) => `${/^(8|11$|18$)/.test(`${n}`) ? 'an' : 'a'} ${n}`;
 export const point = (x: number | Html, y: number | Html) => `(${typeof x === 'number' ? neg(x) : x},\u00a0${typeof y === 'number' ? neg(y) : y})`;
-/** A figure that figures.ts does not have. */
+/** Wraps a drawing 320 wide. words: what a screen reader says. */
 export const drawing = (h: number, words: string, inside: Html) => `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}">${inside}</svg>`;

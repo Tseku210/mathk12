@@ -3,7 +3,7 @@ import { halfLine, parallelogram, parts, solidBox, trapezoid, triangle } from '.
 import { F, X, c, gcd, i, neg, pick, rnd, shuffle, slips } from '../helpers';
 import { metric } from './metric';
 import type { ChoiceProblem, Make, NumberProblem, Stop } from '../types';
-import { PARTS, WHICH, digits, divQ, drawing, dsum, find, list, one } from './parts';
+import { FRACTIONS, WHICH, digits, divQ, drawing, dsum, find, list, mix, one, some } from './parts';
 import type { Work } from './parts';
 
 const x = i('x');
@@ -17,13 +17,9 @@ const trapSteps = (a: number, b: number, h: number): Stop[] => [
 ];
 
 const SIGNS = ['&lt;', '&gt;', '≤', '≥'];
-/** The picture of an inequality: a circle at n, and an arrow to one side. */
+/** The picture of an inequality: a circle at n, and an arrow to one side. Without `right` there is no arrow yet. */
 const ray = (n: number, open: boolean, right?: boolean) => halfLine(n - 5, n + 5, n, open, right);
 
-/** As many different things as asked for. */
-const some = <T,>(n: number, make: () => T): T[] => { const all = new Set<T>(); while (all.size < n) all.add(make()); return [...all]; };
-/** Of 4 or 5 things, how many fit and how many do not. */
-const mix = (): [fits: number, not: number] => { const fits = rnd(1, 3); return [fits, rnd(4, 5) - fits]; };
 
 const eightTest = (n: number) => { const t = n % 1000; return t ? `The last three digits make ${t}. ${t} ÷ 8 = ${Math.floor(t / 8)}, with ${t % 8 ? `${t % 8} left over` : 'nothing left over'}.` : `${c(n)} is only thousands, and 8 goes into every thousand.`; };
 const eightQ = (): ChoiceProblem => {
@@ -235,10 +231,9 @@ const undoSteps = ({ n, k, a, right, op, back, did, undo, equation, sum }: Retur
   { say: `${sum} is ${a}.`, line: `${x} = <b>${a}</b>` },
 ];
 
-/** Part, whole and percent. ask: which of the three is missing. */
+/** Which of the three is not given. */
 type Missing = 'percent' | 'whole' | 'part';
 function share(most = 90) { const p = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 60, 65, 70, 75, 80, 85, 90].filter(p => p <= most)), w = 20 * rnd(1, 4); return { p, w, a: p * w / 100 }; }
-/** Everything but the question, for the missing one of the three. */
 function findShare(ask: Missing, { p, w, a }: ReturnType<typeof share>): Omit<NumberProblem, 'q'> {
   if (ask === 'percent') return {
     a: p, unit: '%', miss: [[p / 100, 'That is the decimal. Multiply it by 100 to get the percent.'], [100 * w / a, `Put the part, ${a}, over the whole, ${w}.`], [a, `${a} is the part. It is out of ${w}, and a percent is out of 100.`]],
@@ -593,7 +588,7 @@ export const GRADE6: Record<string, Make[]> = {
   ],
   fdiv: [
     () => {
-      const whole = pick([true, false]), [p, q] = pick(PARTS), [a, b] = whole ? [rnd(2, 7), 1] : pick(PARTS.filter(z => z[0] * q !== z[1] * p));
+      const whole = pick([true, false]), [p, q] = pick(FRACTIONS), [a, b] = whole ? [rnd(2, 7), 1] : pick(FRACTIONS.filter(z => z[0] * q !== z[1] * p));
       const first = over(a, b), top = a * q, bottom = b * p, g = gcd(top, bottom), show = over(top / g, bottom / g), stays = 'The first number stays as it is. Flip only the second one.';
       return {
         q: `${first} ÷ ${F(p, q)} = ?`, a: top / bottom, show, frac: 1,
@@ -614,7 +609,7 @@ export const GRADE6: Record<string, Make[]> = {
       };
     },
     () => {
-      const FROM = PARTS.filter(([top]) => top > 1); let a, b, p, q; do { [a, b] = pick(FROM); [p, q] = pick(FROM); } while (a * q === b * p || (a + q) * b * p === (b + p) * a * q);
+      const FROM = FRACTIONS.filter(([top]) => top > 1); let a, b, p, q; do { [a, b] = pick(FROM); [p, q] = pick(FROM); } while (a * q === b * p || (a + q) * b * p === (b + p) * a * q);
       const [one, two] = [F(a, b), F(p, q)];
       const [lines, wrong, why] = pick<Work>([
         [[`${one} ÷ ${two}`, `= ${one} × ${two}`, `= ${F(a * p, b * q)}`], 1, `The ÷ became ×, but ${two} was not flipped. It has to be ${one} × ${F(q, p)}.`],
@@ -624,7 +619,7 @@ export const GRADE6: Record<string, Make[]> = {
       return { kind: 'mistake', q: WHICH, lines, a: wrong, why, how: `Keep ${one}, flip ${two} and multiply: ${one} × ${F(q, p)} = ${F(a * q, b * p)}.`, steps: divideSteps(a, b, p, q) };
     },
     () => {
-      let a, b, p, q; do { [a, b] = pick(PARTS); [p, q] = pick(PARTS); } while (a * q === b * p || a === 1 || p === 1);
+      let a, b, p, q; do { [a, b] = pick(FRACTIONS); [p, q] = pick(FRACTIONS); } while (a * q === b * p || a === 1 || p === 1);
       const [one, two] = [F(a, b), F(p, q)], right = `${one} × ${F(q, p)}`;
       const no = { [`${one} × ${two}`]: `Only the sign changed here. ${two} has to be flipped too.`, [`${F(b, a)} × ${two}`]: `The wrong fraction is flipped. ${one} stays as it is.`, [`${F(b, a)} × ${F(q, p)}`]: `Both fractions are flipped. ${one} stays as it is.` };
       return {
@@ -633,7 +628,7 @@ export const GRADE6: Record<string, Make[]> = {
       };
     },
     () => {
-      const less = pick([true, false]), [p, q] = less ? pick(PARTS) : pick([[3, 2], [4, 3], [5, 4], [5, 3], [5, 2]]), n = p * rnd(Math.ceil(3 / p), Math.floor(12 / p)), a = n / p * q, [more, fewer] = ['More', 'Less'];
+      const less = pick([true, false]), [p, q] = less ? pick(FRACTIONS) : pick([[3, 2], [4, 3], [5, 4], [5, 3], [5, 2]]), n = p * rnd(Math.ceil(3 / p), Math.floor(12 / p)), a = n / p * q, [more, fewer] = ['More', 'Less'];
       return {
         q: `Is ${n} ÷ ${F(p, q)} more or less than ${n}?`, a: less ? more : fewer, choices: [more, fewer],
         no: less ? { [fewer]: `${F(p, q)} is less than 1. So it fits in ${n} more than ${n} times.` } : { [more]: `${F(p, q)} is more than 1. So it fits in ${n} fewer than ${n} times.` },
@@ -1039,7 +1034,7 @@ export const GRADE6: Record<string, Make[]> = {
       const e = rnd(2, 10), face = e * e;
       return {
         q: 'What is the surface area of this cube?', pic: solidBox(e, e, e), a: 6 * face,
-        miss: slips(6 * face, [[face, 'That is only one face. A cube has 6.'], [4 * face, 'Count the top and the bottom too. A cube has 6 faces.'], [e * face, 'That is the volume. The surface area is the six faces.']]),
+        miss: slips(6 * face, [[face, 'That is only one face. A cube has 6.'], [e * face, 'That is the volume. The surface area is the six faces.'], [4 * face, 'Count the top and the bottom too. A cube has 6 faces.']]),
         tip: `One face is a square. It is ${e} by ${e}.`, how: `One face is ${e} × ${e} = ${face}. A cube has 6 faces like that: 6 × ${face} = ${6 * face}.`,
         steps: [{ say: `Each face is a square. It is ${e} by ${e}.`, line: `${e} × ${e} = <b>${face}</b>` }, { say: 'A cube has 6 faces, and they are all the same.', line: `6 × ${face} = <b>${6 * face}</b>` }],
       };

@@ -5,15 +5,13 @@ import type { Size } from '../figures';
 import { F, X, c, gcd, i, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { Html, Make, NumberProblem, Stop } from '../types';
 import { TRIPLES, WHICH, find, fr, isPrime, list, one, point, sg, sift } from './parts';
-import type { Option } from './parts';
+import type { Option, Work } from './parts';
 
 const x = i('x'), y = i('y');
 
 type Miss = NonNullable<NumberProblem['miss']>;
-/** Someone's work: its lines, which one is wrong, and what went wrong there. */
-type Slip = [lines: Html[], a: number, why: Html];
-/** The same, with its own solution. */
-type Worked = [lines: Html[], a: number, why: Html, steps: Stop[]];
+/** Someone's work, with its own solution. */
+type Worked = [...work: Work, steps: Stop[]];
 
 /** x³, and x for x¹. */
 const pw = (v: Html | number, e: number) => e === 1 ? `${v}` : X(v, e);
@@ -181,8 +179,6 @@ function outer(): [far: number, top: number, touching: number] {
   let a: number, b: number; do { a = rnd(32, 80); b = rnd(32, 85); } while (a + b < 75 || a + b > 135 || a + b === 90);
   return [a, b, 180 - a - b];
 }
-/** A triangle with one angle outside. The angle that touches it has a label only when it is given one. */
-const withOutside = (left: Size, touching: Size, top: Size, outside: Size) => angles(left, touching, top, outside).replace(' Right: .', '');
 const outsideSlips = (a: number, b: number): Miss => slips(a + b, [[180 - a - b, 'That is the inside angle next to it. The one outside is as big as the two angles that it does not touch, together.'], [360 - a - b, 'Add the two angles. They are the ones that do not touch the angle outside.'], [180 - a, `You used only the ${a}° angle. Add the two angles that do not touch the one outside.`], [180 - b, `You used only the ${b}° angle. Add the two angles that do not touch the one outside.`]]);
 
 /** The angles of a four-sided shape without a corner that goes inward. */
@@ -379,7 +375,7 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const [p, a, q, b] = pick([[2, 3, 3, 2], [2, 3, 3, 1], [2, 2, 5, 1], [2, 4, 3, 1], [2, 2, 7, 1], [2, 3, 5, 1], [2, 4, 5, 1], [3, 3, 5, 1], [2, 5, 3, 1]]), n = p ** a * q ** b, first = `${n} = ${X(p, a)} × ${X(q, b)}`;
-      const [lines, at, why]: Slip = pick<Slip>([
+      const [lines, at, why]: Work = pick<Work>([
         [[first, `${a} × ${b}`, `${a * b} factors`], 1, 'Add 1 to each exponent before you multiply. A prime can also be used zero times.'],
         [[first, `${a} + 1 = ${a + 1} and ${b} + 1 = ${b + 1}`, `${a + 1} + ${b + 1}`, `${a + b + 2} factors`], 2, `Multiply the choices. Each choice for the ${p}s goes with each choice for the ${q}s.`],
         [[first, `(${a} + 1) × ${b}`, `${a + 1} × ${b}`, `${(a + 1) * b} factors`], 1, `Both exponents get 1 more. There are ${b + 1} choices for the ${q}s too.`],
@@ -425,7 +421,7 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const m = 10 * rnd(2, 9), d = rnd(3, 6), mm = c(m * m), first = `${m - d} × ${m + d}`;
-      const [lines, a, why]: Slip = pick<Slip>([
+      const [lines, a, why]: Work = pick<Work>([
         [[first, `= ${X(m, 2)} + ${X(d, 2)}`, `= ${mm} + ${d * d}`, `= ${c(m * m + d * d)}`], 1, `The answer is less than ${m} × ${m}. So subtract the distance squared.`],
         [[first, `= ${X(m, 2)} − ${X(d, 2)}`, `= ${mm} − ${2 * d}`, `= ${c(m * m - 2 * d)}`], 2, `${X(d, 2)} is ${d} × ${d}. That is ${d * d}, not ${2 * d}.`],
         [[first, `= ${X(m, 2)} − ${X(d, 2)}`, `= ${m * m / 10} − ${d * d}`, `= ${neg(m * m / 10 - d * d)}`], 2, `${m} × ${m} is ${mm}. Multiply ${m / 10} × ${m / 10}, then write two zeros.`],
@@ -898,7 +894,7 @@ export const GRADE8: Record<string, Make[]> = {
     () => {
       const m = rnd(2, 4), type = pick([1, 2, 3]), [x0, run] = type === 1 ? pick([[-1, 3], [-1, 4], [-2, 3], [-2, 5], [-2, 6], [-3, 5]]) : [rnd(1, 4), rnd(2, 5)], y0 = rnd(1, 5), rise = m * run, p: Point = [x0, y0], q: Point = [x0 + run, y0 + rise], points = `${point(...p)} and ${point(...q)}`, off = q[0] + x0;
       const riseLine = `rise: ${q[1]} − ${y0} = ${rise}`, runLine = `run: ${q[0]} − ${x0} = ${run}`;
-      const [lines, a, why]: Slip = type === 1 ? [[points, `run: ${q[0]} − ${-x0} = ${neg(off)}`, riseLine, `slope: ${rise} ÷ ${par(off)} = ${neg(rise / off)}`], 1, `The first ${x} is ${neg(x0)}. So the run is ${q[0]} − (${neg(x0)}), and that is ${run}.`]
+      const [lines, a, why]: Work = type === 1 ? [[points, `run: ${q[0]} − ${-x0} = ${neg(off)}`, riseLine, `slope: ${rise} ÷ ${par(off)} = ${neg(rise / off)}`], 1, `The first ${x} is ${neg(x0)}. So the run is ${q[0]} − (${neg(x0)}), and that is ${run}.`]
         : type === 2 ? [[points, riseLine, `run: ${x0} − ${q[0]} = −${run}`, `slope: ${rise} ÷ (−${run}) = −${m}`], 2, `Take the points in the same order both times. The rise starts with the second point, so the run does too: ${q[0]} − ${x0} = ${run}.`]
           : [[points, runLine, riseLine, `slope: ${run} ÷ ${rise} = ${F(1, m)}`], 3, `The slope is rise ÷ run. Here the run was divided by the rise.`];
       return { kind: 'mistake', q: `Someone finds the slope of a line through two points. ${WHICH}`, lines, a, why, how: `The run is ${run} and the rise is ${rise}. ${rise} ÷ ${run} = ${m}.`, steps: slopeSteps(p, q) };
@@ -1033,7 +1029,7 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const [across, up, far] = right(2), n = pick([1, 2].filter(k => 2 * k !== across)), p: Point = [-n, rnd(1, 4)], q: Point = [across - n, p[1] + up], first = `${point(...p)} and ${point(...q)}`, off = Math.abs(across - 2 * n), all = off * off + up * up;
-      const [lines, a, why]: Slip = pick<Slip>([
+      const [lines, a, why]: Work = pick<Work>([
         [[first, `gaps: ${across} and ${up}`, `${X(across, 2)} + ${X(up, 2)} = ${far * far}`, `distance: ${far * far}`], 3, `${far * far} is the distance squared. Take the square root: √${far * far} = ${far}.`],
         [[first, `gaps: ${across} and ${up}`, `${across} + ${up} = ${across + up}`, `distance: ${across + up}`], 2, 'Square the gaps before you add them, and take the root after that. The straight way is shorter than the two gaps together.'],
         [[first, `gaps: ${off} and ${up}`, `${X(off, 2)} + ${X(up, 2)} = ${all}`, `distance: √${all}`], 1, `From −${n} to ${q[0]} is ${q[0]} − (−${n}) = ${across} steps, because you go past 0.`],
@@ -1247,7 +1243,7 @@ export const GRADE8: Record<string, Make[]> = {
       const [a, b, far] = outer();
       return {
         q: 'How big is the angle marked ?', a: a + b, unit: '°',
-        pic: withOutside(deg(a), [far, ''], deg(b), [a + b, '?']),
+        pic: angles(deg(a), [far, ''], deg(b), [a + b, '?']),
         miss: outsideSlips(a, b),
         tip: 'Two angles of the triangle do not touch the one outside. Add them.',
         how: `The two angles that do not touch it are ${a}° and ${b}°. ${a} + ${b} = ${a + b}.`,
@@ -1258,7 +1254,7 @@ export const GRADE8: Record<string, Make[]> = {
       const [a, b, far] = outer(), left = pick([true, false]), out = a + b;
       return {
         q: 'How big is the angle marked ?', a, unit: '°',
-        pic: left ? withOutside([a, '?'], [far, ''], deg(b), deg(out)) : withOutside(deg(b), [far, ''], [a, '?'], deg(out)),
+        pic: left ? angles([a, '?'], [far, ''], deg(b), deg(out)) : angles(deg(b), [far, ''], [a, '?'], deg(out)),
         miss: slips(a, [[out + b, `The outside angle, ${out}°, is already the two far angles together. So subtract.`], [180 - out, 'That is the inside angle next to the outside one.'], [180 - b, `Use the angle outside. ${out}° is the two far angles together.`]]),
         tip: `The outside angle, ${out}°, is as big as the two angles that do not touch it.`,
         how: `${b}° and ? make the outside angle, ${out}°. ${out} − ${b} = ${a}.`,
@@ -1273,7 +1269,7 @@ export const GRADE8: Record<string, Make[]> = {
       const [z, k] = pick([[32, 2], [33, 2], [35, 2], [37, 2], [38, 2], [40, 2], [42, 2], [44, 2], [25, 3], [26, 3], [28, 3], [32, 3]]), out = z * (k + 1);
       return {
         q: `What is ${x}?`, a: z,
-        pic: withOutside([z, x], [180 - out, ''], [z * k, `${k}${x}`], deg(out)),
+        pic: angles([z, x], [180 - out, ''], [z * k, `${k}${x}`], deg(out)),
         miss: slips(z, [[z * k, `That is the angle ${k}${x}. The question asks for ${x}.`], [out / k, `${x} and ${k}${x} together are ${k + 1}${x}. So divide by ${k + 1}, not by ${k}.`], [(180 - out) / (k + 1), `The two far angles make ${out}° together. They do not make the angle inside, ${180 - out}°.`]]),
         tip: `${x} and ${k}${x} together are as big as the outside angle.`,
         how: `${x} + ${k}${x} = ${k + 1}${x}, and that is ${out}. ${out} ÷ ${k + 1} = ${z}.`,
@@ -1287,12 +1283,12 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const [a, b, far] = find(outer, ([, b, far]) => b !== far), touch = pick([true, false]);
-      const [lines, at, why]: Slip = touch
+      const [lines, at, why]: Work = touch
         ? [['Find the angle marked ?', `Take the angles ${a}° and ${far}°`, `${a}° + ${far}° = ${a + far}°`, `? = ${a + far}°`], 1, `The ${far}° angle touches the one outside. Take the two that do not touch it: ${a}° and ${b}°.`]
         : [['Find the angle marked ?', `${a}° + ${b}° = ${a + b}°`, `180° − ${a + b}° = ${far}°`, `? = ${far}°`], 3, `${far}° is the angle inside, next to the one marked ?. The angle outside is ${a + b}°.`];
       return {
         kind: 'mistake', q: WHICH, lines, a: at, why,
-        pic: withOutside(deg(a), touch ? deg(far) : [far, ''], deg(b), [a + b, '?']),
+        pic: angles(deg(a), touch ? deg(far) : [far, ''], deg(b), [a + b, '?']),
         how: `The two angles that do not touch it are ${a}° and ${b}°. ${a} + ${b} = ${a + b}.`,
         steps: [{ say: `The two angles that do not touch the one outside are ${a}° and ${b}°.`, line: `? = <u>${a}° + ${b}°</u>` }, { say: 'The outside angle is as big as those two together.', line: `? = <b>${a + b}°</b>` }],
       };
@@ -1421,7 +1417,7 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const r = rnd(3, 7), h = pick([4, 5, 8, 9, 10]), all = `π × ${X(r, 2)} × ${h}`, wide = rnd(0, 3) === 0;
-      const [lines, a, why]: Slip = wide ? [['Find the volume of this can', `circle: π × ${2 * r} × ${2 * r} = ${4 * r * r}π`, `${4 * r * r}π × ${h} = ${4 * r * r * h}π`, `volume: ${4 * r * r * h}π`], 1, `The ${2 * r} goes all the way across. The radius is half of it, ${r}.`] : pick<Slip>([
+      const [lines, a, why]: Work = wide ? [['Find the volume of this can', `circle: π × ${2 * r} × ${2 * r} = ${4 * r * r}π`, `${4 * r * r}π × ${h} = ${4 * r * r * h}π`, `volume: ${4 * r * r * h}π`], 1, `The ${2 * r} goes all the way across. The radius is half of it, ${r}.`] : pick<Work>([
         [[all, `= π × ${2 * r} × ${h}`, `= π × ${2 * r * h}`, `= ${2 * r * h}π`], 1, `${X(r, 2)} is ${r} × ${r}. That is ${r * r}, not ${2 * r}.`],
         [[all, `= ${r * r}π × ${h}`, `= (${r * r} + ${h})π`, `= ${r * r + h}π`], 2, `The circle is multiplied by the height. ${r * r} × ${h} is ${r * r * h}.`],
       ]);
@@ -1479,7 +1475,7 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const [r, h, side] = pick([[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 9, 15]]), can = r * r * h, lean = pick([true, false]), R = rnd(3, 6), H = 6 * rnd(1, 2), whole = R * R * H;
-      const [lines, a, why]: Slip = lean ? [['Find the volume of this cone', `circle: π × ${r} × ${r} = ${r * r}π`, `can: ${r * r}π × ${side} = ${r * r * side}π`, `cone: ${r * r * side}π ÷ 3 = ${r * r * side / 3}π`], 2, `The ${side} is the slanted side. The height goes straight up, and it is ${h}.`] : pick<Slip>([
+      const [lines, a, why]: Work = lean ? [['Find the volume of this cone', `circle: π × ${r} × ${r} = ${r * r}π`, `can: ${r * r}π × ${side} = ${r * r * side}π`, `cone: ${r * r * side}π ÷ 3 = ${r * r * side / 3}π`], 2, `The ${side} is the slanted side. The height goes straight up, and it is ${h}.`] : pick<Work>([
         [[`radius ${R}, height ${H}`, `circle: π × ${R} × ${R} = ${R * R}π`, `can: ${R * R}π × ${H} = ${whole}π`, `cone: ${whole}π ÷ 2 = ${whole / 2}π`], 3, 'A cone is a third of the can. Divide by 3, not by 2.'],
         [[`radius ${R}, height ${H}`, `circle: π × ${R} × 2 = ${2 * R}π`, `can: ${2 * R}π × ${H} = ${2 * R * H}π`, `cone: ${2 * R * H}π ÷ 3 = ${2 * R * H / 3}π`], 1, `The circle is π × ${R} × ${R}. That is ${R * R}π, not ${2 * R}π.`],
       ]);
@@ -1535,7 +1531,7 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const r = pick([3, 6, 9]), V = ballOf(r), r3 = r ** 3, wide = rnd(0, 3) === 0;
-      const [lines, a, why]: Slip = wide ? [['Find the volume of this ball', `${X(2 * r, 3)} = ${c(8 * r3)}`, `${c(8 * r3)} × 4 ÷ 3 = ${c(8 * V)}`, `volume: ${c(8 * V)}π`], 1, `The ${2 * r} goes all the way across. The radius is half of it, ${r}.`] : pick<Slip>([
+      const [lines, a, why]: Work = wide ? [['Find the volume of this ball', `${X(2 * r, 3)} = ${c(8 * r3)}`, `${c(8 * r3)} × 4 ÷ 3 = ${c(8 * V)}`, `volume: ${c(8 * V)}π`], 1, `The ${2 * r} goes all the way across. The radius is half of it, ${r}.`] : pick<Work>([
         [[`radius ${r}`, `${X(r, 3)} = ${c(r3)}`, `${c(r3)} × 4 = ${c(4 * r3)}`, `volume: ${c(4 * r3)}π`], 3, `The rule has ${F(4, 3)}. After × 4 you divide by 3: ${c(4 * r3)} ÷ 3 = ${c(V)}.`],
         [[`radius ${r}`, `${X(r, 3)} = ${3 * r}`, `${3 * r} × 4 ÷ 3 = ${4 * r}`, `volume: ${4 * r}π`], 1, `${X(r, 3)} is ${copies(r, 3)}. That is ${c(r3)}, not ${3 * r}.`],
         [[`radius ${r}`, `${X(r, 3)} = ${c(r3)}`, `${c(r3)} × 3 ÷ 4 = ${r3 * 3 / 4}`, `volume: ${r3 * 3 / 4}π`], 2, `The rule has ${F(4, 3)}. So multiply by 4 and divide by 3.`],
@@ -1732,7 +1728,7 @@ export const GRADE8: Record<string, Make[]> = {
     },
     () => {
       const [r, h] = canSize(), [round, side] = [2 * r * r, 2 * r * h], first = `radius ${r}, height ${h}`;
-      const [lines, a, why]: Slip = pick<Slip>([
+      const [lines, a, why]: Work = pick<Work>([
         [[first, `circles: 2 × ${r * r}π = ${round}π`, `side: ${2 * r}π × ${h} = ${side}π`, `surface: ${side}π − ${round}π = ${neg(side - round)}π`], 3, 'The circles and the side are all on the outside. Add them.'],
         [[first, `circles: 2 × ${r * r}π = ${round}π`, `side: ${r}π × ${h} = ${r * h}π`, `surface: ${round}π + ${r * h}π = ${round + r * h}π`], 2, `The side is as wide as the way around the circle. That is 2 × π × ${r} = ${2 * r}π, not ${r}π.`],
         [[first, `circle: π × ${r} × ${r} = ${r * r}π`, `side: ${2 * r}π × ${h} = ${side}π`, `surface: ${r * r}π + ${side}π = ${r * r + side}π`], 3, `There are two circles, one on top and one below. They are ${round}π together.`],

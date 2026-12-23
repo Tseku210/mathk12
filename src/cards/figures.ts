@@ -15,7 +15,7 @@ const put = (x: number, y: number, s: Html, k = '') => say(x, y, letters(s), `${
 export const heard = (s: Html) => s === '?' ? 'unknown' : s.replace(/<[^>]+>/g, '');
 /** words: what the figure is. parts: the name of each number on it. */
 const figure = (h: number, words: string, parts: Record<string, Size | undefined>, s: Html) =>
-  `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}. ${Object.entries(parts).flatMap(([name, part]) => part === undefined ? [] : `${name}: ${heard(label(part))}.`).join(' ')}">${s}</svg>`;
+  `<svg class="les wk" viewBox="0 0 320 ${h}" role="img" aria-label="${words}. ${Object.entries(parts).flatMap(([name, part]) => part === undefined || !label(part) ? [] : `${name}: ${heard(label(part))}.`).join(' ')}">${s}</svg>`;
 
 /** Fits a shape in a box, and keeps it from getting too long or too flat. */
 function fit(w: number, h: number, most = 200, tall = 130): [number, number] {
@@ -91,7 +91,6 @@ export function cone(r: Size, h: Size, slant?: Size) {
 export const ball = (r: Size, across = false) => figure(156, 'A ball', { [across ? 'Diameter, all the way across' : 'Radius, from the middle to the edge']: r },
   `<circle cx="160" cy="78" r="70" class="k1"/>` + line('M90 78A70 18 0 0 0 230 78', 'w0') + line('M90 78A70 18 0 0 1 230 78', 'w0 dash') + line(`M${across ? 90 : 160} 78H230`, 'w2') + `<circle cx="160" cy="78" r="4" class="ink"/>` + put(across ? 160 : 195, 53, label(r)));
 
-/** A pyramid with a square bottom. */
 export function pyramid(side: Size, h: Size) {
   const [W, H] = fit(size(side) * 1.3, size(h), 170, 120), x = 160 - W / 2, y = 12 + H, d = W * .24, tip: Point = [160, 12], front: Point[] = [[x, y + d / 2], [x + W * .7, y + d / 2], [x + W, y - d / 2]];
   return figure(y + d / 2 + 34, 'A pyramid with a square bottom', { 'Side of the bottom': side, 'Height, straight up': h },
@@ -156,7 +155,7 @@ export function plane(n: number, { lines = [], points = [], curve }: { lines?: [
     + lines.map(cut).join('') + (curve ? bend(curve) : '') + points.map(([x, y, s]) => `<circle cx="${X(x)}" cy="${Y(y)}" r="5.5" class="dot2"/>` + (s ? say(X(x) + (x > n / 2 ? -9 : 9), Y(y) - 9, letters(s), `halo ${x > n / 2 ? 'end' : 'st'}`) : '')).join('') + '</svg>';
 }
 
-/** An inequality on a number line: a circle at n, open when n is not in it, and an arrow to one side. */
+/** An inequality on a number line: a circle at n, open when n is not in it, and an arrow to one side. Without `right` there is no arrow yet. */
 export function halfLine(from: number, to: number, n: number, open: boolean, right?: boolean) {
   const { at, draw } = nline(from, to, 46, { show: k => k === n || k === 0 || k === from || k === to });
   return `<svg class="les wk" viewBox="0 0 320 86" role="img" aria-label="A number line with ${open ? 'an open' : 'a filled'} circle at ${`${n}`.replace('-', '−')}${right === undefined ? '' : ` and an arrow to the ${right ? 'right' : 'left'}`}.">${draw}`

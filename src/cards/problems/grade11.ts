@@ -2,16 +2,16 @@ import { arc, dot, each, line, polar, say } from '../draw';
 import { F, X, c, gcd, i, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, Html, Make, NumberProblem, Stop } from '../types';
 import { TRIPLES, WHICH, fact, fr, one, sg, sift } from './parts';
-import type { Option } from './parts';
+import type { Option, Work } from './parts';
 
 const x = i('x'), y = i('y'), I = i('i'), k_ = i('k');
 
 type Miss = NonNullable<NumberProblem['miss']>;
-/** Someone's work: its lines, which one is wrong, what went wrong there, and the right solution, all of it and in short. */
-type Worked = [lines: Html[], a: number, why: Html, steps: Stop[], how?: Html];
+/** Someone's work, with the right solution, all of it and in short. */
+type Worked = [...work: Work, steps: Stop[], how?: Html];
 
 const copies = (v: number, e: number) => Array<number>(e).fill(v).join(' × ');
-/** 5 × 4 × 3, and the 3 numbers in it. */
+/** 5, 4 and 3 for 5 and 3. */
 const falling = (n: number, r: number) => Array.from({ length: r }, (_, k) => n - k);
 
 // ---- Logarithms

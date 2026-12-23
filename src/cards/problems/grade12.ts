@@ -4,14 +4,11 @@ import { plane, rectangle } from '../figures';
 import { F, X, c, gcd, i, nb, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { ChoiceProblem, Html, Make, NumberProblem, Stop } from '../types';
 import { TRIPLES, WHICH, fact, fr, one, sg, sift } from './parts';
-import type { Option } from './parts';
+import type { Option, Work } from './parts';
 
 const x = i('x'), y = i('y'), r = i('r'), a_ = i('a'), b_ = i('b'), c_ = i('c'), A_ = i('A'), B_ = i('B'), C_ = i('C'), f = i('f'), g = i('g'), e = i('e');
 
 type Miss = NonNullable<NumberProblem['miss']>;
-/** Someone's work: its lines, which one is wrong, what went wrong there, and the right solution in short. */
-type Worked = [lines: Html[], a: number, why: Html];
-
 /** The right choice, and 3 of the wrong ones with what to say about them. */
 const among = (right: Html, wrong: [x: Html, why: Html][]): Pick<ChoiceProblem, 'a' | 'choices' | 'no'> => {
   const three = shuffle(wrong).slice(0, 3);
@@ -104,7 +101,8 @@ const ARMS = [[5, 8, 60, 7], [3, 8, 60, 7], [7, 15, 60, 13], [8, 15, 60, 13], [5
 const armSteps = (p: number, q: number, A: number, z: number, end = `So the third side is ${z}.`): Stop[] => {
   const sum = p * p + q * q, sharp = A === 60;
   return [
-    { say: 'Start as in a right triangle. Square both sides and add.', line: `${p * p} + ${q * q} = <b>${sum}</b>` },
+    { say: 'Start as in a right triangle. Square both sides.', line: `${p}² + ${q}² = <b>${p * p}</b> + <b>${q * q}</b>` },
+    { say: 'Add the two squares.', line: `${p * p} + ${q * q} = <b>${sum}</b>` },
     { say: `But this angle is not 90°. So work out 2 · ${p} · ${q} · cos ${A}°. cos ${A}° is ${sharp ? HALF : `−${HALF}`}.`, line: `2 · ${p} · ${q} · ${sharp ? HALF : `(−${HALF})`} = <b>${neg(sharp ? p * q : -p * q)}</b>` },
     { say: `Take that away from ${sum}.${sharp ? '' : ' Subtracting a negative number is adding.'} It leaves the square of the third side.`, line: `${sum} − ${par(sharp ? p * q : -p * q)} = <b>${z * z}</b>` },
     { say: `${z} · ${z} is ${z * z}. ${end}`, line: `√${z * z} = <b>${z}</b>` },
@@ -374,7 +372,7 @@ export const GRADE12: Record<string, Make[]> = {
     },
     () => {
       const [p, m, n] = pick(SINES), [sA, sB] = [tenth(m), tenth(n)], R = p / sA, z = mostly(R * sB), W = mostly(p / sB), other = mostly(W * sA), first = [`${a_} = ${p}`, `sin ${A_} = ${sA}`, `sin ${B_} = ${sB}`].map(nb).join(', ');
-      const [lines, a, why] = pick<Worked>([
+      const [lines, a, why] = pick<Work>([
         [[first, `${F(b_, sA)} = ${F(p, sB)}`, `${b_} = ${W} · ${sA}`, `${b_} = ${other}`], 1, `${a_} goes with sin ${A_}, and ${b_} goes with sin ${B_}. Here they are switched.`],
         [[first, `${F(b_, sB)} = ${F(p, sA)}`, `${F(b_, sB)} = ${mostly(R)}`, `${b_} = ${mostly(R)} ÷ ${sB}`, `${b_} = ${mostly(R / sB)}`], 3, `${b_} was divided by ${sB}. To undo that, multiply by ${sB}.`],
         [[first, `${b_} · ${sB} = ${p} · ${sA}`, `${b_} · ${sB} = ${mostly(p * sA)}`, `${b_} = ${other}`], 1, 'Each side has to be divided by its own sine. Here they are multiplied.'],
@@ -413,7 +411,8 @@ export const GRADE12: Record<string, Make[]> = {
         tip: `Compare ${z}² with ${p}² + ${q}². The difference is 2 · ${p} · ${q} times the cosine of the angle.`,
         how: `${p}² + ${q}² − ${z}² = ${neg(sum - z * z)}. Divide by 2 · ${p} · ${q} = ${two}. The cosine is ${value}, so the angle is ${A}°.`,
         steps: [
-          { say: `Square the two sides next to the angle, and add.`, line: `${p * p} + ${q * q} = <b>${sum}</b>` },
+          { say: 'Square the two sides next to the angle.', line: `${p}² + ${q}² = <b>${p * p}</b> + <b>${q * q}</b>` },
+          { say: 'Add the two squares.', line: `${p * p} + ${q * q} = <b>${sum}</b>` },
           { say: 'Multiply 2 by these two sides.', line: `2 · ${p} · ${q} = <b>${two}</b>` },
           { say: `The side across from the angle stands alone in the rule. ${z}² is ${z * z}.`, line: `<b>${z * z}</b> = ${sum} − ${two} · cos ${C_}` },
           { say: `So ${two} · cos ${C_} is what was taken away from ${sum}.`, line: `${sum} − ${z * z} = <b>${neg(sum - z * z)}</b>` },
@@ -575,7 +574,7 @@ export const GRADE12: Record<string, Make[]> = {
     },
     () => {
       const [A, B] = pick([[45, 30], [60, 45]]), sine = pick([true, false]), wide = A === 60, d = A + B, name = sine ? 'sin' : 'cos', of = (cosine: boolean, v: number) => v === 45 ? ROOT2 : (v === 60) === cosine ? HALF : ROOT3, sign = sine ? '+' : '−', [p, q, s, t] = [of(!sine, A), of(true, B), of(sine, A), of(false, B)], [six, two] = [F('√6', 4), F('√2', 4)], [m, l] = !sine && wide ? [two, six] : [six, two], first = `${name} ${d}°`, root = (v: Html) => v === six ? '√6' : '√2';
-      const [lines, a, why] = pick<Worked>([
+      const [lines, a, why] = pick<Work>([
         [[first, `= ${name} ${A}° + ${name} ${B}°`, `= ${of(!sine, A)} + ${of(!sine, B)}`], 1, `The ${sine ? 'sine' : 'cosine'} of a sum is not the sum of the two. Each part has to be a product of two numbers.`],
         [[first, `= ${p} · ${q} ${sine ? '−' : '+'} ${s} · ${t}`, `= ${m} ${sine ? '−' : '+'} ${l}`], 1, sine ? 'The numbers are right, but the sine adds its two parts.' : 'The numbers are right, but the cosine takes the second part away.'],
         [[first, `= ${p} · ${q} ${sign} ${s} · ${t}`, `= ${m} ${sign} ${l}`, `= ${F(`${root(m)} ${sign} ${root(l)}`, 8)}`], 3, 'Both parts have the bottom 4. So the bottom stays 4. Only the tops go together.'],
@@ -642,7 +641,7 @@ export const GRADE12: Record<string, Make[]> = {
     },
     () => {
       const q = rnd(3, 5), k = rnd(1, 4) * (q - 1), first = k * q, z = first * q / (q - 1), D = gcd(k, q), rest = F(q - 1, q), series = `${first} + ${k} + ${k % q ? F(k / D, q / D) : k / q} + …`, ratio = `${r} = ${k} ÷ ${first} = ${F(1, q)}`, sum = 'sum = ';
-      const [lines, a, why] = pick<Worked>([
+      const [lines, a, why] = pick<Work>([
         [[series, ratio, `${sum}${first} ÷ ${F(1, q)}`, `${sum}${first * q}`], 2, `Divide by 1 − ${r}, not by ${r}. 1 − ${F(1, q)} is ${rest}.`],
         [[series, `${r} = ${first} ÷ ${k} = ${q}`, `${sum}${first} ÷ (1 − ${q})`, `${sum}${neg(first / (1 - q))}`], 1, `${r} is what each number is multiplied by. So divide the second one by the first: ${k} ÷ ${first}.`],
         [[series, ratio, `${sum}${first} · (1 − ${F(1, q)})`, `${sum}${first * (q - 1) / q}`], 2, `The sum has to be more than ${first}. Divide by 1 − ${r}. Do not multiply.`],
@@ -701,7 +700,7 @@ export const GRADE12: Record<string, Make[]> = {
     },
     () => {
       const b = rnd(2, 5), [s, t, u] = [3 * b, 3 * b * b, b ** 3], first = `(${x} + ${b})³`, x2 = `${x}²`, x3 = `${x}³`;
-      const [lines, a, why] = pick<Worked>([
+      const [lines, a, why] = pick<Work>([
         [[first, `= ${x3} + 3 · ${x2} · ${b} + 3 · ${x} · ${b} + ${b}³`, `= ${x3} + ${s}${x2} + ${s}${x} + ${u}`], 1, `In the third term, two brackets give ${b}. So it is 3 · ${x} · ${b}².`],
         [[first, `= ${x3} + ${b}³`, `= ${x3} + ${u}`], 1, `The terms in the middle are missing. The coefficients are 1, 3, 3, 1.`],
         [[first, `= ${x3} + ${x2} · ${b} + ${x} · ${b}² + ${b}³`, `= ${x3} + ${b}${x2} + ${b * b}${x} + ${u}`], 1, 'The coefficients are missing. Row 3 is 1, 3, 3, 1.'],
@@ -776,7 +775,7 @@ export const GRADE12: Record<string, Make[]> = {
     },
     () => {
       const [p, q, s, t] = pick([[3, -2, 4, 5], [2, -3, 5, 4], [4, -1, 2, 6], [5, -2, 3, 4], [6, -1, 2, 5], [2, -4, 7, 3]]), [m, l] = [p * s, q * t], first = `${vector(p, q)} · ${vector(s, t)}`, both = `= ${p} · ${s} + ${par(q)} · ${t}`;
-      const [lines, a, why] = pick<Worked>([
+      const [lines, a, why] = pick<Work>([
         [[first, `= ${p} · ${t} + ${par(q)} · ${s}`, `= ${p * t} − ${-q * s}`, `= ${neg(p * t + q * s)}`], 1, `First goes with first, and second goes with second: ${p} · ${s} and ${par(q)} · ${t}.`],
         [[first, both, `= ${m} + ${-l}`, `= ${m - l}`], 2, `${neg(q)} · ${t} is ${neg(l)}. The minus got lost.`],
         [[first, `= (${p} − ${-q}) · (${s} + ${t})`, `= ${par(p + q)} · ${s + t}`, `= ${neg((p + q) * (s + t))}`], 1, 'Multiply matching parts first. Add after that.'],
@@ -929,7 +928,7 @@ export const GRADE12: Record<string, Make[]> = {
         [[first, `= ${dA} · ${B} − ${A} · ${dB}`, `= ${term(m, t)} − ${term(n, t)}`, `= ${term(m - n, t)}`], 1, 'The two parts have to be added. Both strips make the area bigger.'],
         [[first, good, `= ${term(m, t)} + ${term(n, t)}`, `= ${term(t + 1, 2 * t)}`], 3, `Both terms have the same ${xTo(t)}. Add only the numbers in front. The exponent stays.`],
         [[first, good, `= ${term(m, t)} + ${term(n, m * (n - 1))}`], 2, `When you multiply powers, add the exponents: ${m} + ${n - 1} = ${t}.`],
-      ].slice(0, m * (n - 1) === t ? 3 : 4) as Worked[]);
+      ].slice(0, m * (n - 1) === t ? 3 : 4) as Work[]);
       return {
         kind: 'mistake', q: WHICH, lines, a, why, how: `${dA} · ${B} is ${term(m, t)}, and ${A} · ${dB} is ${term(n, t)}. Together they are ${term(t + 1, t)}.`,
         steps: [
@@ -1104,7 +1103,7 @@ export const GRADE12: Record<string, Make[]> = {
       let [A, B, p, v] = [0, 0, 0, 9];
       while (v > 6) { [A, B, p] = [rnd(2, 4), rnd(1, 3), rnd(1, 2)]; v = A * p + B; }
       const u = inner(A, B), n = 3 * A, first = `${f}(${x}) = (${u})³, find ${f}′(${p})`, [d, at] = [`${f}′(${x}) = `, `${f}′(${p}) = `];
-      const [lines, a, why] = pick<Worked>([
+      const [lines, a, why] = pick<Work>([
         [[first, `${d}3(${u})²`, `${at}3 · ${v}²`, `${at}${3 * v * v}`], 1, `The derivative of the inside is missing. It is ${A}, so multiply by ${A} too.`],
         [[first, `${d}3 · ${A}²`, `${d}3 · ${A * A}`, `${at}${3 * A * A}`], 1, `The bracket keeps ${u}. Its derivative, ${A}, is multiplied in front.`],
         [[first, `${d}${n}(${u})³`, `${at}${n} · ${v}³`, `${at}${c(n * v ** 3)}`], 1, 'The exponent has to get 1 smaller: from 3 to 2.'],
@@ -1279,7 +1278,7 @@ export const GRADE12: Record<string, Make[]> = {
     },
     () => {
       const m = rnd(2, 5), [p, q] = pick([[1, 2], [1, 3], [2, 3], [1, 4], [2, 4]]), A = 3 * m, first = `∫\u00a0${A}${x}²\u00a0d${x} from ${p} to ${q}`, fits = `Integral: ${term(m, 3)}`, [hi, lo] = [q ** 3, p ** 3], z = m * (hi - lo);
-      const [lines, a, why] = pick<Worked>([
+      const [lines, a, why] = pick<Work>([
         [[first, `Integral: ${term(A, 3)}`, `${A} · ${hi} − ${A} · ${lo}`, `= ${c(A * (hi - lo))}`], 1, `Divide by the new exponent 3: ${A} ÷ 3 is ${m}.`],
         [[first, `Integral: ${term(2 * A, 1)}`, `${2 * A} · ${q} − ${2 * A} · ${p}`, `= ${2 * A * (q - p)}`], 1, 'That is the derivative. For the integral, the exponent goes up by 1.'],
         [[first, fits, `${m} · ${hi}`, `= ${m * hi}`], 2, `The part before ${p} has to be taken away. It is ${m} · ${lo} = ${m * lo}.`],

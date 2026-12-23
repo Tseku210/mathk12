@@ -114,7 +114,6 @@ function countSides(ps: Point[]): Html {
 }
 const sideSlips = (n: number): [number, string][] => [[n - 1, 'That is one too few. Put a finger on the side where you start. Then go all the way around.'], [n + 1, 'That is one too many. Put a finger on the side where you start, and stop there.']];
 
-/** p and a bigger number q. */
 const countOn = (q: number, p: number) => `Start at ${q} and count ${p} more: ${after(q, p)}.`;
 const flipSteps = (p: number, q: number): Stop[] => [
   { say: `${q} is bigger than ${p}. So turn the numbers around.`, line: `<u>${p} + ${q}</u>` },
@@ -235,11 +234,10 @@ const PAIR_STORIES: [ask: (n: number) => string, half: string][] = [
 /** Different numbers from 11 to 89, all odd or all even. */
 const twoDigits = (n: number, odd: boolean) => shuffle(range(79).map(i => i + 11).filter(x => isOdd(x) === odd)).slice(0, n);
 
-/** Is a sum even or odd? */
-const same = (p: number, q: number) => isOdd(p) === isOdd(q);
-const sameRule = (p: number, q: number) => same(p, q) ? 'Two alike make even.' : 'One of each makes odd.';
-const oddRule = (p: number, q: number) => same(p, q) ? `Both are ${parity(p)}. Two alike make even.` : 'One is even and one is odd. That makes odd.';
-const leftOvers = (p: number, q: number) => !same(p, q) ? 'One of them has one left over. It has no partner.' : isOdd(p) ? 'Each has one left over. Those two make a pair.' : 'Both are all pairs. Nothing is left over.';
+const sameParity = (p: number, q: number) => isOdd(p) === isOdd(q);
+const sameRule = (p: number, q: number) => sameParity(p, q) ? 'Two alike make even.' : 'One of each makes odd.';
+const oddRule = (p: number, q: number) => sameParity(p, q) ? `Both are ${parity(p)}. Two alike make even.` : 'One is even and one is odd. That makes odd.';
+const leftOvers = (p: number, q: number) => !sameParity(p, q) ? 'One of them has one left over. It has no partner.' : isOdd(p) ? 'Each has one left over. Those two make a pair.' : 'Both are all pairs. Nothing is left over.';
 const oddSteps = (p: number, q: number): Stop[] => [
   { say: `Look at the last digits. ${p} ends in ${p % 10}.`, line: `<u>${p}</u> + ${q}` },
   { say: `So ${p} is ${parity(p)}. And ${q} ends in ${q % 10}.`, line: `<b>${parity(p)}</b> + <u>${q}</u>` },
@@ -953,7 +951,7 @@ export const GRADEK2: Record<string, Make[]> = {
     () => {
       const p = 10 * rnd(1, 8) + rnd(0, 9), q = rnd(11, 89), first = Math.floor(p / 10), start = `${p} + ${q}`;
       const works: Work[] = [[[start, `= ${parity(p)} + ${parity(q)}`, `= ${parity(p + q + 1)}`], 2, `${leftOvers(p, q)} So it is ${parity(p + q)}.`]];
-      if (!same(first, p)) works.push([[start, `= ${parity(first)} + ${parity(q)}`, `= ${parity(first + q)}`], 1, `Look at the last digit, not the first one. ${lastDigit(p)}`]);
+      if (!sameParity(first, p)) works.push([[start, `= ${parity(first)} + ${parity(q)}`, `= ${parity(first + q)}`], 1, `Look at the last digit, not the first one. ${lastDigit(p)}`]);
       const [lines, a, why] = pick(works);
       return { kind: 'mistake', q: WHICH, lines, a, why, how: `${p} is ${parity(p)}, and ${q} is ${parity(q)}. ${sameRule(p, q)}`, steps: oddSteps(p, q) };
     },

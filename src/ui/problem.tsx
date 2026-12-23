@@ -24,7 +24,7 @@ interface Props {
   cold?: boolean;
   /** Asks first which of these cards the problem needs. They are all in one group of alike.ts. */
   alike?: string[];
-  /** The student picked a wrong rule. */
+  /** The first rule picked was wrong. */
   onMixUp?: () => void;
   /** The first try was wrong, and there is one more. */
   onSlip?: () => void;
@@ -64,14 +64,12 @@ function Which({ card, problem, alike, onMixUp, onFound }: { card: Card; problem
   );
 }
 
-/** The focus starts in the answer, not on the question. */
-const types = (p: Problem) => p.kind === 'place' || !p.kind && !p.choices;
-/** What can be checked with the button. The others are over at the first tap. */
-const checks = (p: Problem) => p.kind === 'all' || types(p);
+const startsInAnswer = (p: Problem) => p.kind === 'place' || !p.kind && !p.choices;
+const needsCheck = (p: Problem) => p.kind === 'all' || startsInAnswer(p);
 
 function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props) {
   const [over, setOver] = useState<Result>(), [said, setSaid] = useState<Said>({ text: '' }), [working, setWorking] = useState<Lesson>(), [step, setStep] = useState(0), steps = working?.beats.length ?? 0;
-  // What was said stays on the screen until the student moves on. A right answer needs it only right after the lesson, and when there was a mistake to find.
+  // A right answer moves on by itself, unless there is something to read.
   const praise = problem.kind === 'mistake' ? problem.why : guided ? problem.how : '', stay = over === 'missed' || !!praise;
   /** why: what the last answer got wrong. */
   const onEnd = (result: Result, why: Html = '') => {
@@ -87,7 +85,7 @@ function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props)
     <>
       <main className="play-area ask">
         {guided && <div className="guide"><Rule card={card} /></div>}
-        {types(problem) ? <h1 id="q" {...html(problem.q)} /> : <Title text={problem.q} />}
+        {startsInAnswer(problem) ? <h1 id="q" {...html(problem.q)} /> : <Title text={problem.q} />}
         <Figure problem={problem} />
         {problem.kind === 'mistake' ? <Mistake problem={problem} {...shared} />
           : problem.kind === 'place' ? <Place problem={problem} {...shared} />
@@ -103,7 +101,7 @@ function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props)
         <span className="gap" />
         {step + 1 < steps ? <Onward id="step" key={step} onNext={() => setStep(step + 1)}>Next step</Onward>
           : over ? <Onward id="nx" onNext={onNext} after={stay ? undefined : 650}>Next</Onward>
-          : checks(problem) && <button id="check" className="main" form="form">Check</button>}
+          : needsCheck(problem) && <button id="check" className="main" form="form">Check</button>}
       </Dock>
     </>
   );

@@ -4,15 +4,13 @@ import { heard, letters, plane, pyramid } from '../figures';
 import { F, X, c, gcd, i, nb, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { ChoiceProblem, Html, Make, NumberProblem, Stop } from '../types';
 import { TRIPLES, WHICH, fr, one, point, sg, sift } from './parts';
-import type { Option } from './parts';
+import type { Option, Work } from './parts';
 
 const x = i('x'), y = i('y'), h = i('h');
 const T45 = nb('45-45-90'), T30 = nb('30-60-90');
 
-/** Someone's work: its lines, which one is wrong, and what went wrong there. */
-type Slip = [lines: Html[], at: number, why: Html];
-/** The same, with its own solution. */
-type Worked = [lines: Html[], at: number, why: Html, how: Html, steps: Stop[]];
+/** Someone's work, with its own solution. */
+type Worked = [...work: Work, how: Html, steps: Stop[]];
 
 /** Keeps what belongs together on one line, so that an answer that is too long breaks between its parts. */
 const tight = (s: Html) => s.replace(/\([^()]*\)/g, part => part.replaceAll(' ', '\u00a0')).replace(/([+−×]) /g, '$1\u00a0');
@@ -206,7 +204,6 @@ const growSteps = (V: number, k: number, unit = ''): Stop[] => [...cubeSteps(k),
 
 // ---- Right triangles
 
-/** A right triangle with these two angles, drawn in the right shape. */
 const halfSquare = (at: { bottom?: Html; side?: Html; long?: Html }) => corner(1, 1, { ...at, left: '45°', top: '45°' });
 /** flat: the short leg is at the bottom, so 60° is at the left. */
 const halfThree = (flat: boolean, { short, tall, long }: { short?: Html; tall?: Html; long?: Html }) => flat ? corner(1, Math.sqrt(3), { bottom: short, side: tall, long, left: '60°', top: '30°' }) : corner(Math.sqrt(3), 1, { bottom: tall, side: short, long, left: '30°', top: '60°' });
@@ -368,7 +365,7 @@ export const GRADE10: Record<string, Make[]> = {
     () => {
       let m: number, n: number, d: number, e: number; do { m = rnd(3, 9); n = rnd(3, 9); d = rnd(1, 5); e = rnd(1, 5); } while (new Set([m, n, d, e]).size < 4);
       const [p, q, r, s] = [m - d, n - e, m + d, n + e], first = `${point(p, q)} and ${point(r, s)}`, across = `(${neg(p)} + ${r}) ÷ 2 = ${m}`, up = `(${neg(q)} + ${s}) ÷ 2 = ${n}`;
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[first, `${x}: (${r} − ${par(p)}) ÷ 2 = ${d}`, `${y}: ${up}`, `midpoint ${point(d, n)}`], 1, `${r} − ${par(p)} is how far apart they are. For the middle, add the two numbers.`],
         [[first, `${x}: ${across}`, `${y}: (${s} − ${par(q)}) ÷ 2 = ${e}`, `midpoint ${point(m, e)}`], 2, `The ${y}’s are subtracted here. For the middle, add them: ${neg(q)} + ${s}.`],
         [[first, `add the ${x}’s: ${neg(p)} + ${r} = ${2 * m}`, `add the ${y}’s: ${neg(q)} + ${s} = ${2 * n}`, `midpoint ${point(2 * m, 2 * n)}`], 3, 'These are only the two sums. Take half of each one.'],
@@ -429,10 +426,10 @@ export const GRADE10: Record<string, Make[]> = {
     () => {
       const n = pick([-5, -4, -3, -2, 2, 3, 4, 5]); let k: number; do k = nonzero(-9, 9); while (Math.abs(k) === Math.abs(n) || Math.abs(k) === 1);
       const eq = `${y} = ${neg(n)}${x} ${sg(k)}`, same = rnd(1, 5) === 1, first = `slope of this line: ${neg(n)}`;
-      const [lines, at, why] = same ? pick<Slip>([
+      const [lines, at, why] = same ? pick<Work>([
         [[eq, first, `parallel slope: ${slope(-1, n)}`], 2, `${slope(-1, n)} is for a perpendicular line. Parallel lines have the same slope.`],
         [[eq, first, `parallel slope: ${neg(-n)}`], 2, 'Parallel lines lean the same way. So the sign stays the same.'],
-      ]) : pick<Slip>([
+      ]) : pick<Work>([
         [[eq, first, `flip it: ${slope(1, n)}`, `perpendicular slope: ${slope(1, n)}`], 3, 'The slope is flipped, but its sign has to change too.'],
         [[eq, first, `change the sign: ${neg(-n)}`, `perpendicular slope: ${neg(-n)}`], 3, `The sign has changed, but ${neg(-n)} has to be flipped too.`],
         [[eq, `slope of this line: ${neg(k)}`, `flip it: ${slope(1, k)}`, `perpendicular slope: ${slope(-1, k)}`], 1, `The slope is the number with ${x}. ${neg(k)} says where the line crosses the ${nb(`${y}-axis`)}.`],
@@ -476,7 +473,7 @@ export const GRADE10: Record<string, Make[]> = {
     },
     () => {
       const n = pick([5, 6, 8, 9, 10, 12]), k = n - 2, all = k * 180, first = `${n} sides`, tris = `${n} − 2 = ${k} triangles`;
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[first, `${n} triangles`, `${n} × 180 = ${c(n * 180)}`, `sum: ${c(n * 180)}°`], 1, `The lines from one corner cut it into ${k} triangles, 2 fewer than the ${n} sides.`],
         [[first, tris, `${k} × 360 = ${c(k * 360)}`, `sum: ${c(k * 360)}°`], 2, 'The angles of a triangle add up to 180°, not to 360°.'],
         [[first, `${n} + 2 = ${n + 2} triangles`, `${n + 2} × 180 = ${c((n + 2) * 180)}`, `sum: ${c((n + 2) * 180)}°`], 1, `There are fewer triangles than sides. Take 2 away from ${n}.`],
@@ -543,7 +540,7 @@ export const GRADE10: Record<string, Make[]> = {
     },
     () => {
       const n = pick([5, 6, 8, 10, 12]), a = 360 / n, first = `regular polygon, ${n} sides`;
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[first, 'all turns: 180°', `180 ÷ ${n} = ${180 / n}`, `each turn: ${180 / n}°`], 1, 'When you walk around the polygon, you turn all the way around. That is 360°.'],
         [[first, 'all turns: 360°', `360 ÷ ${n} = ${a}`, `each turn: 180 − ${a} = ${180 - a}°`], 3, `${180 - a}° is the inside angle. The turn is the ${a}° itself.`],
         [[first, `${n} − 2 = ${n - 2} turns`, `360 ÷ ${n - 2} = ${360 / (n - 2)}`, `each turn: ${360 / (n - 2)}°`], 1, `Taking away 2 is for the inside angles. There are ${n} turns, one at each corner.`],
@@ -610,10 +607,10 @@ export const GRADE10: Record<string, Make[]> = {
     () => {
       let s: number, h: number; do { s = rnd(3, 9); h = 6 * rnd(1, 2); } while (s === h);
       const B = s * s, first = `side ${s}, height ${h}`, base = `base: ${s} × ${s} = ${B}`, whole = `${B} × ${h} = ${B * h}`;
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[first, base, `volume: ${whole}`], 2, `${B * h} is a box with this base and height. The pyramid is one third of it.`],
         [[first, base, whole, `volume: ${B * h} ÷ 2 = ${B * h / 2}`], 3, 'A triangle is half of a rectangle. But it takes 3 pyramids to fill a box, so divide by 3.'],
-        ...s === 4 ? [] : [[[first, `base: ${s} × 4 = ${4 * s}`, `${4 * s} × ${h} = ${4 * s * h}`, `volume: ${4 * s * h} ÷ 3 = ${4 * s * h / 3}`], 1, `${s} × 4 is the way around the square. Its area is ${s} × ${s}.`] satisfies Slip],
+        ...s === 4 ? [] : [[[first, `base: ${s} × 4 = ${4 * s}`, `${4 * s} × ${h} = ${4 * s * h}`, `volume: ${4 * s * h} ÷ 3 = ${4 * s * h / 3}`], 1, `${s} × 4 is the way around the square. Its area is ${s} × ${s}.`] satisfies Work],
         [[first, `base: ${s} × 2 = ${2 * s}`, `${2 * s} × ${h} = ${2 * s * h}`, `volume: ${2 * s * h} ÷ 3 = ${2 * s * h / 3}`], 1, `The area of a square is side times side. That is ${s} × ${s}, not ${s} × 2.`],
       ]);
       return { kind: 'mistake', q: `Someone finds the volume of a pyramid with a square base. ${WHICH}`, lines, a: at, why, how: `${s} × ${s} = ${B}, and ${whole}. One third of that is ${B * h / 3}.`, steps: pyramidSteps(`${s} × ${s}`, B, h) };
@@ -773,7 +770,7 @@ export const GRADE10: Record<string, Make[]> = {
     },
     () => {
       const k = rnd(3, 10), all = 2 * k, half = `short leg = ${all} ÷ 2 = ${k}`, steps: Stop[] = [{ say: 'The short leg is half the hypotenuse.', line: `${all} ÷ 2 = <b>${k}</b>` }, { say: 'The long leg is √3 times the short leg.', line: `${k} × √3 = <b>${k}√3</b>` }];
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[`hypotenuse: ${all}`, half, `long leg = ${k} × √2`, `long leg = ${k}√2`], 2, 'The sides are 1 : √3 : 2. √2 belongs to the 45-45-90 triangle.'],
         [[`hypotenuse: ${all}`, `short leg = ${all} ÷ √3`, `long leg = (${all} ÷ √3) × √3 = ${all}`], 1, `The short leg is half the hypotenuse. So it is ${all} ÷ 2.`],
         [[`hypotenuse: ${all}`, half, `long leg = ${all} × √3`, `long leg = ${all}√3`], 2, `Multiply the short leg by √3, not the hypotenuse. ${all}√3 would be longer than the hypotenuse.`],
@@ -843,7 +840,7 @@ export const GRADE10: Record<string, Make[]> = {
     () => {
       const [w, high] = shuffle(pick(TRIPLES).slice(0, 2)), z = Math.hypot(w, high), len = { opposite: high, adjacent: w, hypotenuse: z }, f = pick(FUNCTIONS), [up, down] = TRIG[f], first = `${f} θ = ?`, words = (t: Side, b: Side) => `${f} θ = ${t} ÷ ${b}`;
       const other = f === 'cos' ? 'sin' : f === 'sin' ? 'cos' : 'sin', [t, b] = TRIG[other], low: Side = f === 'tan' ? 'hypotenuse' : f === 'sin' ? 'adjacent' : 'opposite';
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[first, words(down, up), `${f} θ = ${F(len[down], len[up])}`], 1, `It is upside down. ${f} is ${up} divided by ${down}.`],
         [[first, words(t, b), `${f} θ = ${F(len[t], len[b])}`], 1, `That is ${other} θ. ${f} is ${up} divided by ${down}.`],
         [[first, words(up, down), `${f} θ = ${F(len[up], len[low])}`], 2, `The ${down === 'hypotenuse' ? down : `${down} side`} is ${len[down]}. So ${len[down]} goes on the bottom.`],
@@ -985,7 +982,7 @@ export const GRADE10: Record<string, Make[]> = {
     () => {
       const area = rnd(0, 1) === 1; let s: ReturnType<typeof cut>; do s = cut(area, true); while (s.part === s.other || !Number.isInteger(s.other) || s.w === 2);
       const { A, p, w, r, all, part, other } = s, what = area ? 'area' : 'arc', first = `angle ${A}°, radius ${r}`, frac = `part: ${F(A, 360)} = ${F(1, w)}`, line = area ? `π × ${r} × ${r} = ${all}π` : `2 × π × ${r} = ${all}π`, no = area ? `2 × π × ${r} = ${2 * r}π` : `π × ${r} × ${r} = ${r * r}π`;
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[first, frac, `whole: ${no}`, `${what}: ${area ? 2 * r : r * r}π ÷ ${w} = ${other}π`], 2, area ? 'That is the way around the circle. The area is π × radius × radius.' : 'That is the area of the circle. The way around is 2 × π × radius.'],
         [[first, frac, `whole: ${line}`, `${what}: ${all}π × ${w} = ${all * w}π`], 3, `The slice is smaller than the circle. So divide by ${w}.`],
         [[first, `part: ${F(A, 180)} = ${F(2 / gcd(2, w), w / gcd(2, w))}`, `whole: ${line}`, `${what}: ${2 * part}π`], 1, 'A full circle has 360°, not 180°.'],
@@ -1057,11 +1054,11 @@ export const GRADE10: Record<string, Make[]> = {
     () => {
       const p = rnd(2, 9), r = rnd(3, 10); let q: number; do q = rnd(1, 9); while (q === p);
       const eq = circleEq(p, -q, r * r), good = `center: ${point(p, -q)}`;
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[eq, `center: ${point(-p, q)}`, `radius: √${r * r} = ${r}`], 1, `The rule has ${x} minus the center. ${x} − ${p} means ${x} = ${p}, and ${y} + ${q} means ${y} = −${q}.`],
         [[eq, `center: ${point(p, q)}`, `radius: √${r * r} = ${r}`], 1, `${y} + ${q} is ${y} − (−${q}). So the center is at ${y} = −${q}.`],
         [[eq, good, `radius: ${r * r}`], 2, `${r * r} is the radius times itself. The radius is √${r * r}.`],
-        ...r % 2 ? [] : [[[eq, good, `radius: ${r * r} ÷ 2 = ${r * r / 2}`], 2, `${r * r} is the radius times itself. So take the square root, not half.`] satisfies Slip],
+        ...r % 2 ? [] : [[[eq, good, `radius: ${r * r} ÷ 2 = ${r * r / 2}`], 2, `${r * r} is the radius times itself. So take the square root, not half.`] satisfies Work],
       ]);
       return { kind: 'mistake', q: `Someone reads the equation of a circle. ${WHICH}`, lines, a: at, why, how: `The center is ${point(p, -q)}, and the radius is √${r * r} = ${r}.`, steps: [centerStep(x, p), centerStep(y, -q), { say: 'The number on the right is the radius times itself. Take the square root.', line: `√${r * r} = <b>${r}</b>` }] };
     },
@@ -1119,7 +1116,7 @@ export const GRADE10: Record<string, Make[]> = {
     },
     () => {
       const k = pick([2, 3, 4, 5]), V = pick([4, 5, 6, 7, 8, 10]), first = `volume ${V}, lengths × ${k}`, cube = `${X(k, 3)} = ${k ** 3}`;
-      const [lines, at, why] = pick<Slip>([
+      const [lines, at, why] = pick<Work>([
         [[first, `the volume grows ${k} times`, `${V} × ${k} = ${V * k}`], 1, `Length, width and height all grow. So the volume grows ${k} × ${k} × ${k} times.`],
         [[first, `the volume grows ${X(k, 2)} times`, `${X(k, 2)} = ${k * k}`, `${V} × ${k * k} = ${V * k * k}`], 1, `${X(k, 2)} is for an area. A volume has three directions, so it is ${X(k, 3)}.`],
         [[first, `the volume grows ${X(k, 3)} times`, `${X(k, 3)} = ${k} × 3 = ${3 * k}`, `${V} × ${3 * k} = ${V * 3 * k}`], 2, `${X(k, 3)} means ${k} × ${k} × ${k}. That is ${k ** 3}.`],
@@ -1376,7 +1373,7 @@ export const GRADE10: Record<string, Make[]> = {
     () => {
       let t: number, B: number, A: number, C: number; do { t = 10 * rnd(4, 9); B = rnd(12, 30); A = rnd(3, B - 4); C = A + rnd(3, 12); } while (C === B || t - B - (C - A) < 3 || A === C - A);
       const [p, q, first, second] = pick([['play tennis', 'swim', 'plays tennis', 'swims'], ['play chess', 'sing', 'plays chess', 'sings'], ['like math', 'like art', 'likes math', 'likes art']]), want = `P(${second} | ${first})`;
-      const work: Slip[] = [
+      const work: Work[] = [
         [[want, `bottom: all ${t} students`, `top: ${A} who do both`, `chance: ${F(A, t)}`], 1, `You know that the student is one of those who ${p}. So only those ${B} count.`],
         [[want, `bottom: ${C} who ${q}`, `top: ${A} who do both`, `chance: ${F(A, C)}`], 1, `What you know stands after the line |. That is “${first}”, so the bottom is the ${B} who ${p}.`],
         [[want, `bottom: ${B} who ${p}`, `top: ${C} who ${q}`, `chance: ${F(C, B)}`], 2, `Not all of the ${C} belong to the group on the bottom. Only the ${A} who do both count.`],

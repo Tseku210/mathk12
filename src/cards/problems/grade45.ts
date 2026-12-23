@@ -2,15 +2,11 @@ import { arc, bar, dot, each, grid, line, polar, px, say } from '../draw';
 import { inCorner, onLine, solidBox } from '../figures';
 import { F, c, gcd, i, pick, rnd, shuffle, slips } from '../helpers';
 import type { AllProblem, ChoiceProblem, Make, MistakeProblem, NumberProblem, Stop } from '../types';
-import { WHICH, aNumber, by4, digits, divQ, drawing, dsum, find, fr, mult, one } from './parts';
+import { WHICH, aNumber, by4, digits, divQ, drawing, dsum, find, fr, mix, mult, one, some } from './parts';
 import type { Work } from './parts';
 
 const x = i('x'), y = i('y');
 
-/** As many different things as asked for. */
-const some = <T,>(n: number, make: () => T): T[] => { const all = new Set<T>(); while (all.size < n) all.add(make()); return [...all]; };
-/** Of 4 or 5 things, how many fit and how many do not. */
-const mix = (): [fits: number, not: number] => { const fits = rnd(1, 3); return [fits, rnd(4, 5) - fits]; };
 const plural = (n: number, one: string, many = `${one}s`) => `${c(n)} ${n === 1 ? one : many}`;
 /** 1, 2, 3 and so on. */
 const upTo = (n: number) => Array.from({ length: n }, (_, k) => k + 1);
@@ -277,7 +273,6 @@ const addSteps = ({ a, b, e, d, D, one, two, n }: TwoParts): Stop[] => [
   { say: `${two} is the same as ${F(e * b, D)}. Now all the pieces have the same size.`, line: `= <u>${F(a * d, D)} + <b>${F(e * b, D)}</b></u>` },
   { say: `Add only the tops. ${a * d} + ${e * b} is ${n}. The bottom stays ${D}.`, line: `= <b>${F(n, D)}</b>` },
 ];
-/** Everything but the question. */
 function addAnswer(t: TwoParts) {
   const { a, b, e, d, D, one, two, n } = t;
   return {
@@ -286,7 +281,7 @@ function addAnswer(t: TwoParts) {
   } satisfies Omit<NumberProblem, 'q'>;
 }
 
-/** Two fractions that are close. max: how close. */
+/** Two fractions less than 0.12 apart. */
 function closeTwo() {
   const { a, b, p, q } = find(() => { const b = rnd(4, 12), q = rnd(4, 12); return { a: rnd(2, b - 1), b, p: rnd(2, q - 1), q }; }, ({ a, b, p, q }) => b !== q && a * q !== p * b && Math.abs(a / b - p / q) < .12);
   const first = a * q > p * b;
@@ -343,7 +338,6 @@ const partSteps = ({ p, q, one, whole, part }: PartOf): Stop[] => [
   { say: `The bottom says how many equal parts there are: ${q}. Find one part.`, line: `${whole} ÷ ${q} = <b>${one}</b>` },
   { say: `The top says how many parts to take: ${p}.`, line: `${one} × ${p} = <b>${part}</b>` },
 ];
-/** Everything but the question. */
 const partAnswer = (t: PartOf) => ({
   a: t.part, miss: slips(t.part, [[t.one, `That is ${F(1, t.q)} of ${t.whole}. You need ${t.p} of those.`], [t.whole - t.part, 'That is the part that is left. The question asks for the other part.'], [t.whole / t.p * t.q, `Divide by the bottom, ${t.q}. Then multiply by the top, ${t.p}.`]]),
   tip: `First cut ${t.whole} into ${t.q} equal parts: ${t.whole} ÷ ${t.q}.`, how: `${t.whole} ÷ ${t.q} = ${t.one}, and ${t.one} × ${t.p} = ${t.part}.`, steps: partSteps(t),
@@ -364,7 +358,6 @@ const timesSteps = ({ p, q, t, s, top, bottom, one, two }: PartOfPart): Stop[] =
   { say: `${p} × ${t} is ${top}. Now the bottoms: ${q} × ${s}.`, line: `= ${F(`<b>${top}</b>`, `<u>${q} × ${s}</u>`)}` },
   { say: `${q} × ${s} is ${bottom}. So the answer is ${F(top, bottom)}.`, line: `= ${F(top, `<b>${bottom}</b>`)}` },
 ];
-/** Everything but the question. */
 const timesAnswer = (z: PartOfPart) => ({
   ...fr(z.top, z.bottom), miss: slips(z.top / z.bottom, [[(z.p + z.t) / (z.q + z.s), 'Multiply the tops and the bottoms. Do not add them.'], [z.p * z.s / (z.q * z.t), 'You multiplied a top by a bottom. Multiply top by top and bottom by bottom.'], [z.q * z.t / (z.p * z.s), 'You multiplied a top by a bottom. Multiply top by top and bottom by bottom.'], [z.top, `That is the top. Multiply the bottoms too: ${z.q} × ${z.s}.`]]),
   how: `Tops: ${z.p} × ${z.t} = ${z.top}. Bottoms: ${z.q} × ${z.s} = ${z.bottom}. So it is ${F(z.top, z.bottom)}.`, tip: `Multiply the tops first: ${z.p} × ${z.t}.`, steps: timesSteps(z),
@@ -392,7 +385,6 @@ const boxSteps = (a: number, b: number, h: number, unit = 'cubes'): Stop[] => [
   { say: `The base is ${a} by ${b}. Its area tells how many cubes fit in one layer.`, line: `${a} × ${b} = <b>${a * b}</b>` },
   { say: `There are ${h} layers. So ${a * b * h} ${unit} fit in it.`, line: `${a * b} × ${h} = <b>${a * b * h}</b>` },
 ];
-/** Everything but the question. */
 const boxAnswer = (a: number, b: number, h: number) => ({
   a: a * b * h, tip: `First find the area of the base: ${a} × ${b}.`, how: `One layer holds ${a} × ${b} = ${a * b} cubes. There are ${h} layers: ${a * b} × ${h} = ${a * b * h}.`,
   miss: slips(a * b * h, [[a * b, `That is only one layer. There are ${h} layers.`], [2 * (a * b + a * h + b * h), 'That is the area of all six faces. The volume is what fits inside.'], [a + b + h, 'Multiply the three numbers. Do not add them.'], [a * b + h, `There are ${h} layers of ${a * b}. Multiply, do not add.`]]),

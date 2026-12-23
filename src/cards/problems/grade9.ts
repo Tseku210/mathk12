@@ -3,22 +3,20 @@ import { letters, plane } from '../figures';
 import { F, X, c, i, nb, neg, par, pick, rnd, shuffle, slips } from '../helpers';
 import type { ChoiceProblem, Html, Make, Stop } from '../types';
 import { WHICH, find, list, one, point, sg, sift } from './parts';
-import type { Option } from './parts';
+import type { Option, Work } from './parts';
 
 const x = i('x'), y = i('y'), a = i('a'), b = i('b'), C = i('c'), AC = i('ac');
 
-/** Someone's work: its lines, which one is wrong, and what went wrong there. */
-type Slip = [lines: Html[], at: number, why: Html];
-/** The same, with its own solution. */
-type Worked = [lines: Html[], at: number, why: Html, how: Html, steps: Stop[]];
+/** Someone's work, with its own solution. */
+type Worked = [...work: Work, how: Html, steps: Stop[]];
 
 /** Keeps what belongs together on one line, so that an answer that is too long breaks between its parts. */
 const tight = (s: Html) => s.replace(/\([^()]*\)/g, part => part.replaceAll(' ', '\u00a0')).replace(/([+−]) /g, '$1\u00a0').replaceAll(')(', ')<wbr>(');
 /** A choice from the right answer and the wrong ones, each with what to say about it. */
 const choose = (right: Html, wrong: [x: Html, why: Html][]): Pick<ChoiceProblem, 'a' | 'choices' | 'no'> => ({ ...one(tight(right), wrong.map(([s]) => tight(s))), no: Object.fromEntries(wrong.map(([s, why]) => [tight(s), why])) });
 const copies = (v: number | Html, many: number) => Array<number | Html>(many).fill(v).join(' × ');
-/** 1st, 2nd, 3rd, 11th. */
 const long = (n: number) => c(n).replace('-', '−');
+/** 1st, 2nd, 3rd, 11th. */
 const nth = (n: number) => `${n}${n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
 /** 3x, x for 1x, and −x for −1x. */
 const some = (n: number, v: Html = x) => `${n === 1 ? '' : n === -1 ? '−' : neg(n)}${v}`;
@@ -461,12 +459,12 @@ export const GRADE9: Record<string, Make[]> = {
     () => {
       let p: number, q: number, B: number, K: number; do { [p, q] = solutions(); B = -(p + q); K = p * q; } while (p - q > 9);
       const D = B * B - 4 * K, r = p - q, first = `${poly(1, B, K)} = 0`, two = (m: number, n: number) => `${x} = ${neg(m)} or ${x} = ${neg(n)}`, under = `${X(b, 2)} − 4${AC} = ${D}`;
-      const [lines, at, why]: Slip = pick<Slip>([
+      const [lines, at, why]: Work = pick<Work>([
         [[first, under, `${x} = ${F(`${neg(B)} ± ${r}`, 2)}`, two((B + r) / 2, (B - r) / 2)], 2, `The top starts with −${b}. Here ${b} is ${neg(B)}, so −${b} is ${neg(-B)}.`],
         [[first, under, `${x} = ${neg(-B)} ± ${F(r, 2)}`, two(-B + r / 2, -B - r / 2)], 2, `The 2${a} goes under the whole top. Divide ${neg(-B)} by 2 too.`],
         [[first, under, `${x} = ${neg(-B)} ± ${r}`, two(-B + r, -B - r)], 2, `That is only the top. The rule divides it by 2${a}, so by 2.`],
-        ...K < 0 ? [[[first, `${X(b, 2)} − 4${AC} = ${B * B} − ${-4 * K}`, `${B * B} − ${-4 * K} = ${neg(B * B + 4 * K)}`], 1, `${C} is ${neg(K)}, so 4${AC} is ${neg(4 * K)}. Taking away ${neg(4 * K)} is adding ${-4 * K}.`]] satisfies Slip[] : [],
-        ...B < 0 ? [[[first, `${X(b, 2)} − 4${AC} = −${B * B} − ${par(4 * K)}`, `${X(b, 2)} − 4${AC} = ${neg(-B * B - 4 * K)}`], 1, `${X(b, 2)} is ${par(B)} × ${par(B)}. A minus times a minus is a plus, so it is ${B * B}.`]] satisfies Slip[] : [],
+        ...K < 0 ? [[[first, `${X(b, 2)} − 4${AC} = ${B * B} − ${-4 * K}`, `${B * B} − ${-4 * K} = ${neg(B * B + 4 * K)}`], 1, `${C} is ${neg(K)}, so 4${AC} is ${neg(4 * K)}. Taking away ${neg(4 * K)} is adding ${-4 * K}.`]] satisfies Work[] : [],
+        ...B < 0 ? [[[first, `${X(b, 2)} − 4${AC} = −${B * B} − ${par(4 * K)}`, `${X(b, 2)} − 4${AC} = ${neg(-B * B - 4 * K)}`], 1, `${X(b, 2)} is ${par(B)} × ${par(B)}. A minus times a minus is a plus, so it is ${B * B}.`]] satisfies Work[] : [],
       ]);
       return {
         kind: 'mistake', q: `Someone solves an equation. ${WHICH}`, lines, a: at, why,
@@ -798,7 +796,7 @@ export const GRADE9: Record<string, Make[]> = {
     },
     () => {
       const A = pick([2, 3, 4]), k = pick([-4, -3, -2, 2, 3, 4, 5]), B = -2 * A * k, first = `${y} = ${poly(A, B, rnd(1, 9))}`, right = `${a} = ${A}, ${b} = ${neg(B)}`;
-      const [lines, at, why]: Slip = pick<Slip>([
+      const [lines, at, why]: Work = pick<Work>([
         [[first, right, `−${b} = ${neg(B)}`, `${x} = ${neg(B)} ÷ ${2 * A} = ${neg(-k)}`], 2, `${b} is ${neg(B)}, so −${b} is ${neg(-B)}. It has the other sign.`],
         [[first, `${a} = ${A}, ${b} = ${neg(-B)}`, `−${b} = ${neg(B)}`, `${x} = ${neg(B)} ÷ ${2 * A} = ${neg(-k)}`], 1, `The sign belongs to the number. ${b} is ${neg(B)}.`],
         [[first, right, `−${b} = ${neg(-B)}`, `${x} = ${neg(-B)} ÷ ${A} = ${neg(2 * k)}`], 3, `Divide by 2${a}, so by ${2 * A}. ${a} alone is not enough.`],
@@ -952,7 +950,7 @@ export const GRADE9: Record<string, Make[]> = {
     },
     () => {
       const p = rnd(2, 9), D = rnd(3, 8), k = rnd(8, 15), first = `${a}<sub>1</sub> = ${p}, ${i('d')} = ${D}`, all = (k - 1) * D;
-      const [lines, at, why]: Slip = pick<Slip>([
+      const [lines, at, why]: Work = pick<Work>([
         [[first, `jumps to the ${nth(k)} term: ${k}`, `${k} × ${D} = ${k * D}`, `${p} + ${k * D} = ${p + k * D}`], 1, `You start on the 1st term. So there are ${k} − 1 jumps, and that is ${k - 1}.`],
         [[first, `jumps to the ${nth(k)} term: ${k - 1}`, `${k - 1} × ${D} = ${all}`, `the ${nth(k)} term is ${all}`], 3, `That is only what the jumps add. Start at ${p} and add ${all}.`],
         [[first, `jumps to the ${nth(k)} term: ${k - 1}`, `${p} + ${k - 1} × ${D} = ${p + k - 1} × ${D}`, `the ${nth(k)} term is ${(p + k - 1) * D}`], 2, `× comes before +. First find ${k - 1} × ${D}, then add ${p}.`],
@@ -1026,7 +1024,7 @@ export const GRADE9: Record<string, Make[]> = {
     },
     () => {
       const [R, k] = pick([[2, 5], [2, 6], [3, 4], [3, 5], [4, 4]]), p = pick([2, 3, 4, 5].filter(n => n !== R)), first = `${a}<sub>1</sub> = ${p}, ${i('r')} = ${R}`, all = R ** (k - 1);
-      const [lines, at, why]: Slip = pick<Slip>([
+      const [lines, at, why]: Work = pick<Work>([
         [[first, `jumps to the ${nth(k)} term: ${k}`, `${X(R, k)} = ${c(R ** k)}`, `${p} × ${c(R ** k)} = ${c(p * R ** k)}`], 1, `You start on the 1st term. So there are ${k} − 1 jumps, and that is ${k - 1}.`],
         [[first, `jumps to the ${nth(k)} term: ${k - 1}`, `${X(R, k - 1)} = ${R * (k - 1)}`, `${p} × ${R * (k - 1)} = ${p * R * (k - 1)}`], 2, `${X(R, k - 1)} is ${copies(R, k - 1)}. That is ${all}, not ${R} × ${k - 1}.`],
         [[first, `jumps to the ${nth(k)} term: ${k - 1}`, `${p} × ${X(R, k - 1)} = ${X(p * R, k - 1)}`, `${X(p * R, k - 1)} = ${c((p * R) ** (k - 1))}`], 2, `Only the ${R} is repeated. Find ${X(R, k - 1)} first, and multiply by ${p} once.`],
@@ -1147,10 +1145,10 @@ export const GRADE9: Record<string, Make[]> = {
     },
     () => {
       const [B, R, P] = pick([[3, 3, 2], [2, 4, 3], [4, 3, 2], [3, 2, 3], [4, 2, 3], [5, 3, 2], [10, 3, 2]] as const), n = B ** R, first = ratio(B, R, P), inner = root(c(n), R), right = `= (${inner})<sup>${P}</sup>`;
-      const [lines, at, why]: Slip = pick<Slip>([
-        ...n * P % R ? [] : [[[first, `= ${c(n)} × ${F(P, R)}`, `= ${c(n * P / R)}`], 1, `An exponent does not multiply. The bottom, ${R}, says to take the ${rootName(R)}.`]] satisfies Slip[],
-        ...n % R ? [] : [[[first, right, `= ${X(c(n / R), P)}`, `= ${c((n / R) ** P)}`], 2, `The ${rootName(R)} is not ${c(n)} ÷ ${R}. ${copies(B, R)} is ${c(n)}, so it is ${B}.`]] satisfies Slip[],
-        ...B * P === B ** P ? [] : [[[first, right, `= ${X(B, P)}`, `= ${B * P}`], 3, `${X(B, P)} is ${copies(B, P)}. That is ${c(B ** P)}, not ${B} × ${P}.`]] satisfies Slip[],
+      const [lines, at, why]: Work = pick<Work>([
+        ...n * P % R ? [] : [[[first, `= ${c(n)} × ${F(P, R)}`, `= ${c(n * P / R)}`], 1, `An exponent does not multiply. The bottom, ${R}, says to take the ${rootName(R)}.`]] satisfies Work[],
+        ...n % R ? [] : [[[first, right, `= ${X(c(n / R), P)}`, `= ${c((n / R) ** P)}`], 2, `The ${rootName(R)} is not ${c(n)} ÷ ${R}. ${copies(B, R)} is ${c(n)}, so it is ${B}.`]] satisfies Work[],
+        ...B * P === B ** P ? [] : [[[first, right, `= ${X(B, P)}`, `= ${B * P}`], 3, `${X(B, P)} is ${copies(B, P)}. That is ${c(B ** P)}, not ${B} × ${P}.`]] satisfies Work[],
       ]);
       return { kind: 'mistake', q: WHICH, lines, a: at, why, how: `The ${rootName(R)} of ${c(n)} is ${B}, and ${X(B, P)} is ${c(B ** P)}.`, steps: ratioSteps(B, R, P) };
     },

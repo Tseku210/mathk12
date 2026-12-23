@@ -1,4 +1,4 @@
-// A walk shows a worked example one small step at a time. Near the end the student may do one of the calculations.
+// A walk shows a worked example one small step at a time. At some steps the student does the calculation.
 import { mv, on } from './draw';
 import { parse, whole } from './helpers';
 import type { Beat, Html, Lesson, Stop } from './types';

@@ -9,14 +9,13 @@ function setTime(pic: HTMLElement, time: number) {
   pic.querySelectorAll<HTMLElement>('[data-ask]').forEach(e => e.classList.toggle('asks', time === Number(e.dataset.ask)));
 }
 
-/** Where each line of math is. */
-const tops = (pic: HTMLElement) => [...pic.querySelectorAll<HTMLElement>('.ln')].map(line => ({ line, top: line.offsetTop }));
+const lineTops = (pic: HTMLElement) => [...pic.querySelectorAll<HTMLElement>('.ln')].map(line => ({ line, top: line.offsetTop }));
 
 /** Draws a picture as it is at this time. was: the time it showed before. The new picture starts there, so that only the change of time animates. */
 export function draw(el: HTMLElement, inside: Html, time: number, was = time) {
   el.innerHTML = inside;
   if (was !== time) { setTime(el, was); el.getBoundingClientRect(); }
-  const before = tops(el);
+  const before = lineTops(el);
   setTime(el, time);
   if (time <= was || time > was + 2 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
   // One step forward: the math of this step happens. On a short phone the lines above it move up to make room.

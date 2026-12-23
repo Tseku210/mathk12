@@ -4,7 +4,7 @@ import { byId } from '../cards/deck';
 import type { Card } from '../cards/types';
 import { answered, enter, explained, jump, learnMore, next, slip, teach, test } from '../practice/practice';
 import { status } from '../practice/progress';
-import { NEW_PER_DAY, unseen } from '../practice/queue';
+import { unseen } from '../practice/queue';
 import { useApp } from './app';
 import type { Act } from './app';
 import { Body, Title, plural } from './bits';
@@ -82,7 +82,7 @@ function Done() {
         <WhatNext progress={progress} />
       </main>
       <Dock>
-        {left > 0 && <button id="more" onClick={() => act(learnMore)}>Learn {Math.min(NEW_PER_DAY, left)} more</button>}
+        {left > 0 && <button id="more" onClick={() => act(learnMore)}>Learn {Math.min(progress.perDay, left)} more</button>}
         {testing && <button id="skip" onClick={() => act(jump)}>Jump to tomorrow (for testing)</button>}
         <span className="gap" /><Link to="/" id="home" className="btn main">Done</Link>
       </Dock>

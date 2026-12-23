@@ -1,7 +1,7 @@
 // Small pieces that several screens share.
 import { useEffectEvent, useRef } from 'react';
 import type { ReactNode } from 'react';
-import type { Card, Html } from '../cards/types';
+import type { Card, Grade, Html } from '../cards/types';
 import { FIG, KINDS } from '../cards/visuals';
 import { GRADES, TOPICS } from '../cards/rules';
 import { html, mainKeys, useKeys, useMountEffect, useSettled } from './hooks';
@@ -51,6 +51,14 @@ export function Brief({ card }: { card: Card }) {
 
 /** The answer and why it works. */
 export const Body = ({ card }: { card: Card }) => <><Brief card={card} /><p className="why" {...html(card.why)} /></>;
+
+/** A button for each grade. More than one can be on. */
+export const Grades = ({ on, onPick, ...name }: { on: Grade[]; onPick: (g: Grade | 'all') => void; 'aria-label'?: string; 'aria-labelledby'?: string }) => (
+  <div className="grades" role="group" {...name}>
+    {GRADES.map((grade, g) => <button key={g} aria-label={grade} aria-pressed={on.includes(g)} onClick={() => onPick(g)}>{g || 'K'}</button>)}
+    <button aria-pressed={on.length === GRADES.length} onClick={() => onPick('all')}>All</button>
+  </div>
+);
 
 /** The type, topic and grade of a card. */
 export const Tag = ({ card }: { card: Card }) => <p className={`tag ${card.kind}`}><span className="k">{KINDS[card.kind][0]}</span><span>{TOPICS[card.t]}</span><span>{GRADES[card.g]}</span></p>;

@@ -112,6 +112,7 @@ export interface Demo<V = Values> {
 }
 
 interface Asked<V> {
+  plays?: undefined;
   q: Html;
   /** Said once it is answered. */
   yes: Html;
@@ -144,13 +145,20 @@ interface TapBeat<V> extends Asked<V> {
   pick?: undefined;
   slide?: undefined;
 }
-/** One small question about the picture. */
-export type Beat<V = Values> = PickBeat<V> | SlideBeat<V> | TapBeat<V>
+/** A step that only shows something. */
+interface ShowBeat {
+  q: Html;
+  /** Does something happen that the student may want to watch again? */
+  plays?: boolean;
+  yes?: undefined; start?: undefined; goal?: undefined; pick?: undefined; slide?: undefined; tap?: undefined;
+}
+/** One small step: a question about the picture, or something to look at. */
+export type Beat<V = Values> = PickBeat<V> | SlideBeat<V> | TapBeat<V> | ShowBeat
 
-/** Asks before it tells: a few beats about one picture, and the rule comes last. */
+/** A few small steps with one picture, and the rule comes last. lessons.ts asks at each step, and walk.ts only shows. */
 export interface Lesson<V = Values> {
   v: V;
-  /** The time in the picture is 2k when beat k is asked, 2k + 1 once it is answered, and 2n under the rule. */
+  /** The time in the picture is 2k when beat k is asked, 2k + 1 once it is answered, and 2n under the rule. A step that only shows something counts as answered. */
   draw(v: V): Html;
   beats: Beat<V>[];
   /** The card's rule, colored to match the picture. */

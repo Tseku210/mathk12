@@ -5,8 +5,6 @@ import { recall } from './fsrs';
 import { today } from './progress';
 import type { Progress } from './progress';
 
-export const NEW_PER_DAY = 3;
-
 /** learn: a new card. test: one that is due. again: one that was missed today. */
 export interface Item {
   id: string;
@@ -15,6 +13,8 @@ export interface Item {
   stage?: 'teach' | 'test' | 'missed';
   /** The rule was explained, and only the problem about it is left. */
   read?: true;
+  /** They put the rule back together, and only the problem went wrong. So only a problem comes back. */
+  recalled?: true;
   /** The first try was wrong. It still counts when the student leaves and gets another problem. */
   slipped?: true;
 }
@@ -47,7 +47,7 @@ export function build(p: Progress, extra: number): Item[] {
   // A lesson that was left before its problem starts again.
   const taught = all.flatMap(([id, c]): Item[] => c.s ? [] : [{ id, mode: 'test', stage: c.taught ? undefined : 'teach' }]);
   const reviews = [...mixed.map((id): Item => ({ id, mode: 'test' })), ...taught];
-  const news = unseen(p).slice(0, Math.max(0, NEW_PER_DAY + extra - p.newN)).map((id): Item => ({ id, mode: 'learn' }));
+  const news = unseen(p).slice(0, Math.max(0, p.perDay + extra - p.newN)).map((id): Item => ({ id, mode: 'learn' }));
   // Two reviews, then a new card.
   const queue: Item[] = [];
   while (reviews.length || news.length) queue.push(...reviews.splice(0, 2), ...news.splice(0, 1));

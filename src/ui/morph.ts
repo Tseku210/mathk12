@@ -7,6 +7,8 @@
 //     5 × 5 = <b>25</b>              Here the work is in the same line.
 // The same happens to the side: 5 × 5 turns into 25. Then 25 moves behind the =, and 5 × 5 is there again.
 
+import type { Html } from '../cards/types';
+
 /** A number, a word or a sign, and how it looks right now. x and y are its middle. bar: it is the line of a fraction. */
 interface Piece { text: string; x: number; y: number; wide: number; bar?: true; size: number; color: string; from: Element; part: Element | null; el?: HTMLElement }
 /** What was worked on, and what came out of it. pairs: what is in both. made: only in the result. used: only in the work. */
@@ -102,7 +104,7 @@ function stage(line: HTMLElement) {
   };
   /** Marks the part to work on until the work starts. */
   const mark = ({ left, top, width, height }: DOMRect, { start, copyOff, arrive }: When) => {
-    const el = put('mark', left, top, copyOff, { width: `${width}px`, height: `${height}px` });
+    const el = put('lit', left, top, copyOff, { width: `${width}px`, height: `${height}px` });
     if (arrive !== undefined) appear([el], arrive);
     vanish(el, start, JOIN);
   };
@@ -144,7 +146,13 @@ function stage(line: HTMLElement) {
   return { all, move, appear, copy, mark, go, turn };
 }
 
-/** Shows a new line, and plays how it came to be. show: sets the new time. The lines above are read before that. */
+/** Puts the line back together when everything has moved. html: what was in it. */
+function after(all: Animation[], line: HTMLElement, html?: Html) {
+  const done = () => { if (html !== undefined) line.innerHTML = html; all.forEach(a => a.cancel()); line.getBoundingClientRect(); line.classList.remove('busy'); };
+  Promise.all(all.map(a => a.finished)).then(done, () => {});
+}
+
+/** Shows a new line, and plays how it came to be. show: sets the new time. The lines above are read before that. A line where the student types has no result yet, so it only comes in. */
 export function play(line: HTMLElement, show: () => void) {
   const lines = [...line.parentElement?.querySelectorAll<HTMLElement>('.ln') ?? []], earlier = lines.slice(0, lines.indexOf(line)), above = earlier.at(-1);
   const were = earlier.map(l => l.getBoundingClientRect()), old = above ? read(above, 'u') : [], marked = [...above?.querySelectorAll('u') ?? []].map(u => u.getBoundingClientRect());
@@ -153,9 +161,9 @@ export function play(line: HTMLElement, show: () => void) {
   line.classList.add('busy');
   show();
   line.getAnimations({ subtree: true }).forEach(a => a.finish());
-  const html = line.innerHTML, { all, move, appear, copy, mark, go, turn } = stage(line);
+  const asks = line.classList.contains('asks'), html = line.innerHTML, { all, move, appear, copy, mark, go, turn } = stage(line);
 
-  const now = split(line, copy), works = [...new Set(old.flatMap(p => p.part ?? []))], results = [...new Set(now.flatMap(p => p.part ?? []))];
+  const now = asks ? [] : split(line, copy), works = [...new Set(old.flatMap(p => p.part ?? []))], results = [...new Set(now.flatMap(p => p.part ?? []))];
   const [first, ...others] = now.filter(p => !p.part), stays = old.filter(p => !p.part), leads = first?.text === '=' && stays[0]?.text !== '=', rest = leads ? others : first ? [first, ...others] : [];
   const goesOn = results.length > 0 && (works.length > 0 || stays.length > 0) && stays.map(p => p.text).join(' ') === rest.map(p => p.text).join(' ');
   // On a short phone the oldest line leaves, and the others move to where it was.
@@ -203,6 +211,18 @@ export function play(line: HTMLElement, show: () => void) {
     }
     if (said) appear(withBars(text.slice(said)).map(p => p.el), time - LEAVE / 2); else appear([line], time, 300);
   }
-  const done = () => { line.innerHTML = html; all.forEach(a => a.cancel()); line.getBoundingClientRect(); line.classList.remove('busy'); };
-  Promise.all(all.map(a => a.finished)).then(done, () => {});
+  after(all, line, asks ? undefined : html);
+}
+
+/** The student typed the result. It stays where they typed it. Its box goes, and the line closes up around it. */
+export function settle(line: HTMLElement, show: () => void) {
+  const box = line.querySelector('.slot')?.getBoundingClientRect(), were = read(line, 'b').filter(p => !p.part);
+  if (!box || matchMedia('(prefers-reduced-motion:reduce)').matches) return show();
+  line.classList.add('busy');
+  show();
+  const html = line.innerHTML, { all, move, copy, mark, go } = stage(line), now = split(line, copy), got = now.filter(p => p.part), x = middle(box).x - edges(got).x;
+  now.filter(p => !p.part).forEach((q, k) => go(were[k], q, 0, NONE));
+  for (const { el } of got) move(el, [{ transform: `translateX(${x}px)` }, { transform: 'none' }], 0, RESULT, MOVE);
+  mark(box, { start: 0, at: 0, off: NONE, copyOff: NONE });
+  after(all, line, html);
 }

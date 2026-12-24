@@ -3,12 +3,14 @@ import { useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, PointerEvent } from 'react';
 import { flushSync } from 'react-dom';
 import type { Beat, Card, Html, Lesson, Values } from '../cards/types';
+import { parse } from '../cards/helpers';
+import { decimals, same } from '../practice/answer';
 import { Title } from './bits';
 import { html, isMain, mainKeys, useKeys, useMountEffect } from './hooks';
 import { Again, Back } from './icons';
-import { play } from './morph';
 import { Dock, Steps, Top, reveal } from './player';
 import type { Exit } from './player';
+import { draw } from './stage';
 
 /** One step, as the student left it. There is one for each beat, and the last one is the rule. */
 interface Step {
@@ -30,17 +32,11 @@ const left = new Map<string, Walk>();
 /** A drag that started at (x, y). It moves one slider or more. Moving by (dx, dy) in the picture takes a slider from min to max. */
 interface Drag { x: number; y: number; scale: number; moves: { key: string; min: number; max: number; from: number; dx: number; dy: number }[] }
 
-/** Shows each part of a picture at its time. draw.ts sets data-on and data-mv. */
-function setTime(pic: HTMLElement, time: number) {
-  pic.querySelectorAll<SVGElement>('[data-on]').forEach(e => { const [from, to] = (e.dataset.on ?? '').split(',').map(Number); e.classList.toggle('off', time < from || time > to); });
-  pic.querySelectorAll<SVGElement>('[data-mv]').forEach(e => { const moves: Record<string, string> = JSON.parse(e.dataset.mv ?? '{}'), last = Object.keys(moves).filter(t => Number(t) <= time).pop(); e.style.transform = last ? moves[last] : ''; });
-}
-
-const asks = (beat?: Beat) => !!(beat?.pick || beat?.slide || beat?.tap);
+const asks = (beat?: Beat) => !!(beat?.pick || beat?.slide || beat?.tap || beat?.type !== undefined);
 const change = (v: Values, ...to: (Partial<Values> | undefined)[]): Values => Object.assign({ ...v }, ...to);
 
 /** The step as it is before the student did anything. before: the steps that lead to it. */
-function fresh({ v, beats }: Lesson, before: Step[]): Step {
+function fresh(v: Values, beats: Beat[], before: Step[]): Step {
   const k = before.length, start = k ? change(before[k - 1].v, beats[k - 1].goal) : v;
   return { solved: !asks(beats[k]), v: change(start, beats[k]?.start), said: '', misses: 0, tried: [] };
 }
@@ -52,34 +48,60 @@ const text = (s: Html) => {
   const kept = s.replace(/ ([×÷+−=]) /g, '\u00a0$1\u00a0'), long = kept.replace(/<[^>]*>/g, '').split(' ').some(piece => piece.length > 22);
   return html(long ? kept.replaceAll('=\u00a0', '= ') : kept);
 };
+const EMPTY = 'Type a number in the box.';
+/** A decimal that has to be rounded somewhere, such as 0.3333 for 1/3. */
+const ENDLESS = /\.\d{5}/;
 const notQuite = (hint: Html) => `<b class="bad">Not quite.</b> ${hint}`;
 
-export function LessonScreen({ card, lesson, exit, done, onDone }: { card: Card; lesson: Lesson; exit: Exit; done: string; onDone: () => void }) {
-  const { beats } = lesson, [{ at: k, steps }, show] = useState((): Walk => left.get(card.id) ?? { at: 0, steps: [fresh(lesson, [])] }), now = steps[k], { solved, v } = now;
-  const say = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), pic = useRef<HTMLDivElement>(null), reply = useRef<HTMLDivElement>(null), drag = useRef<Drag>(null), drawn = useRef<{ v: Values; time: number }>(null);
+interface Props {
+  card: Card;
+  lesson: Lesson;
+  exit: Exit;
+  done: string;
+  onDone: () => void;
+  /** Shows only the example that comes when the first one was not enough. */
+  more?: boolean;
+  onMore: () => void;
+}
+
+export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }: Props) {
+  // The steps shown here are a part of the lesson. The times in its picture count all of them.
+  const total = lesson.beats.length, from = more && lesson.more || 0, to = more ? total : lesson.more ?? total, beats = lesson.beats.slice(from, to), saved = `${card.id} ${from}`;
+  const [{ at: k, steps }, show] = useState((): Walk => left.get(saved) ?? { at: 0, steps: [fresh(lesson.v, beats, [])] }), now = steps[k], { solved, v } = now;
+  const say = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), pic = useRef<HTMLDivElement>(null), reply = useRef<HTMLDivElement>(null), drag = useRef<Drag>(null), drawn = useRef<{ v: Values; time: number }>(null), solvedAt = useRef(0);
   const atRule = k === beats.length, beat = atRule ? undefined : beats[k];
-  const time = 2 * k + (solved && !atRule ? 1 : 0);
+  const time = !atRule ? 2 * (from + k) + (solved ? 1 : 0) : to < total ? 2 * to - 1 : 2 * total;
   // Has the student nothing left to move? The sliders that come with a choice stay free, to check the answer with.
   const still = solved && !(beat?.pick && beat.slide), live = !still && !!(beat?.tap || beat?.slide);
 
-  const setWalk = (to: Walk) => { left.set(card.id, to); show(to); };
+  const setWalk = (to: Walk) => { left.set(saved, to); show(to); };
   const update = (to: Partial<Step>) => setWalk({ at: k, steps: steps.with(k, { ...now, ...to }) });
+  /** The empty place in the math where the student types. */
+  const slot = () => pic.current?.querySelector<HTMLInputElement>('.asks .slot');
   // A new question gets the focus, so that a screen reader starts there.
   const open = (to: number) => {
     const all = [...steps];
-    while (all.length <= to) all.push(fresh(lesson, all));
-    flushSync(() => setWalk({ at: to, steps: all }));
+    while (all.length <= to) all.push(fresh(lesson.v, beats, all));
+    // First, because the new line of math looks where the lines are on the screen.
     scrollTo({ top: 0, behavior: 'instant' });
-    say.current?.focus({ preventScroll: true });
+    flushSync(() => setWalk({ at: to, steps: all }));
+    // On a phone the focus would bring up the keyboard, and that hides the picture.
+    const box = matchMedia('(pointer:fine)').matches && slot();
+    (box || say.current)?.focus({ preventScroll: true });
   };
-  const restart = () => { flushSync(() => update(fresh(lesson, steps.slice(0, k)))); say.current?.focus({ preventScroll: true }); };
+  const restart = () => { flushSync(() => update(fresh(lesson.v, beats, steps.slice(0, k)))); say.current?.focus({ preventScroll: true }); };
   useMountEffect(() => say.current?.focus({ preventScroll: true }));
 
   const canGoOn = solved || k + 1 < steps.length;
-  const onward = () => { if (atRule) { left.delete(card.id); onDone(); } else if (canGoOn) open(k + 1); };
+  const onward = () => {
+    // The second tap of a double tap on Check would skip what the step says.
+    if (performance.now() - solvedAt.current < 350) return;
+    if (atRule) { left.delete(`${card.id} 0`); left.delete(saved); onDone(); } else if (canGoOn) open(k + 1);
+  };
   const solve = (from: Values, praise = '') => {
     if (!beat?.yes) return;
     const said = praise + beat.yes;
+    solvedAt.current = performance.now();
     flushSync(() => update({ solved: true, v: change(from, beat.goal), said }));
     go.current?.focus({ preventScroll: true });
     reveal(pic.current);
@@ -106,6 +128,15 @@ export function LessonScreen({ card, lesson, exit, done, onDone }: { card: Card;
     if (e.type === 'keydown') pic.current?.querySelector<SVGElement>(`[data-tap="${what}"]`)?.focus();
   };
 
+  const submit = () => {
+    const box = slot(), n = parse(box?.value ?? '');
+    if (!box || beat?.type === undefined || solved) return;
+    if (Number.isNaN(n)) flushSync(() => update({ said: EMPTY }));
+    else if (same(n, beat.type, ENDLESS.test(`${beat.type}`) ? decimals(box.value) : 0)) return solve(v, '<b class="ok">Right.</b> ');
+    else miss(beat.miss?.find(([answer]) => same(n, answer))?.[1] ?? 'Work out the part with the color behind it once more.', {});
+    box.select();
+  };
+
   // Dragging a piece of the picture moves the sliders it belongs to.
   const grab = (e: PointerEvent<HTMLDivElement>) => {
     const piece = (e.target as Element).closest<SVGElement>('[data-drag]'), scale = e.currentTarget.querySelector('svg')?.getScreenCTM()?.inverse().a;
@@ -128,25 +159,22 @@ export function LessonScreen({ card, lesson, exit, done, onDone }: { card: Card;
   };
   const drop = () => { drag.current = null; };
 
-  // Draws the picture when its values or its time changed. A new picture starts at the old time, so that only the change of time animates.
   const paint = (el: HTMLDivElement) => {
     const was = drawn.current;
     if (was?.v === v && was.time === time) return;
-    el.innerHTML = lesson.draw(v);
-    if (was && was.time !== time) { setTime(el, was.time); el.getBoundingClientRect(); }
-    // One step forward: the math of this step happens.
-    const line = was && time === was.time + 2 ? el.querySelector<HTMLElement>(`.ln[data-on^="${time},"]`) : null, show = () => setTime(el, time);
-    if (line) play(line, show); else show();
+    draw(el, lesson.draw(v), time, was?.time);
     const tappable = !solved && !!beat?.tap;
     el.querySelectorAll('[data-tap]').forEach(piece => { piece.setAttribute('tabindex', tappable ? '0' : '-1'); piece.setAttribute('aria-disabled', String(!tappable)); });
     drawn.current = { v, time };
   };
 
-  /** Plays this step once more. */
-  const again = () => { drawn.current = { v, time: time - 2 }; if (pic.current) paint(pic.current); };
+  /** The next drawing plays this step from its start. */
+  const rewind = () => { drawn.current = { v, time: 2 * (from + k) - 1 }; };
+  const again = () => { rewind(); if (pic.current) paint(pic.current); };
+  const showMe = () => { if (beat?.type !== undefined) rewind(); solve(v); };
 
   useKeys({
-    ...(solved ? mainKeys(onward) : Object.fromEntries((beat?.pick ?? []).map((_, j) => [j + 1, () => choose(j)]))),
+    ...(solved ? mainKeys(onward) : beat?.type !== undefined ? { Enter: submit } : Object.fromEntries((beat?.pick ?? []).map((_, j) => [j + 1, () => choose(j)]))),
     ArrowLeft: () => { if (k) open(k - 1); },
     ArrowRight: () => { if (k + 1 < steps.length) open(k + 1); },
   });
@@ -158,8 +186,8 @@ export function LessonScreen({ card, lesson, exit, done, onDone }: { card: Card;
         <div id="say" tabIndex={-1} ref={say} {...text(beat ? beat.q : `<div class="rule">${lesson.rule || card.rule}</div>`)} />
         <div id="pic" ref={el => { pic.current = el; if (el) paint(el); }} className={live ? 'live' : undefined}
           onClick={tap} onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop}
-          onKeyDown={e => { if (isMain(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tap(e); } }} />
-        {atRule && <p id="end" {...text(lesson.end)} />}
+          onKeyDown={e => { if (beat?.tap && isMain(e.key)) { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tap(e); } }} />
+        {atRule && !more && <p id="end" {...text(lesson.end)} />}
         <div id="reply" ref={reply}>
           {beat?.slide && <div className="play" key={`slide ${k}`}>{beat.slide.map(([key, label, min, max, step]) => (
             <label key={key}><span>{label}</span><input type="range" min={min} max={max} step={step} value={Number(v[key])} disabled={still} onChange={e => slide({ [key]: e.target.valueAsNumber })} /><output>{step < 1 ? '' : Number(v[key])}</output></label>
@@ -169,14 +197,15 @@ export function LessonScreen({ card, lesson, exit, done, onDone }: { card: Card;
           ))}</div>}
         </div>
       </main>
-      <Dock tone={now.said ? solved ? 'good' : 'bad' : undefined} said={now.said}>
+      <Dock tone={now.said && now.said !== EMPTY ? solved ? 'good' : 'bad' : undefined} said={now.said}>
         {k > 0 && <button id="prev" className="icon" aria-label="Back one step" onClick={() => open(k - 1)}><Back /></button>}
-        {beat?.plays && <button className="link" id="again" onClick={again}><Again /><span>Watch again</span></button>}
+        {beat?.plays && solved && <button className="link" id="again" onClick={again}><Again /><span>Watch again</span></button>}
         {!atRule && !(solved && asks(beat)) && <button className="link" id="skip" onClick={() => open(beats.length)}>Skip to the rule</button>}
         {solved && asks(beat) && <button className="link" id="redo" onClick={restart}><Again />Do it again</button>}
         <span className="gap" />
-        {!solved && (beat?.slide && !beat.pick || beat?.tap && now.misses > 1) && <button id="hint" onClick={() => solve(v)}>Show me</button>}
-        <button id="go" className="main" ref={go} disabled={!canGoOn} onClick={onward}>{atRule ? done : 'Continue'}</button>
+        {!solved && (beat?.slide && !beat.pick || (beat?.tap || beat?.type !== undefined) && now.misses > 1) && <button id="hint" onClick={showMe}>Show me</button>}
+        {atRule && to < total && <button id="more" onClick={onMore}>One more example</button>}
+        {beat?.type !== undefined && !solved ? <button id="check" className="main" onClick={submit}>Check</button> : <button id="go" className="main" ref={go} disabled={!canGoOn} onClick={onward}>{atRule ? done : 'Continue'}</button>}
       </Dock>
     </>
   );

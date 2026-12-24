@@ -1,6 +1,7 @@
 // A practice session: the screen the student is on, and what each button does.
 // Every function here takes the state and returns the next one. Some also save progress or make a random problem,
 // so call them from event handlers, never while rendering.
+import { alikeOf } from '../cards/alike';
 import { byId } from '../cards/deck';
 import { GRADES } from '../cards/rules';
 import type { Card, Grade, Html, Problem } from '../cards/types';
@@ -18,8 +19,8 @@ export type Screen =
   | { at: 'learn'; card: Card }
   /** The rule with blanks in it. bank: the pieces to pick from. */
   | { at: 'ask'; card: Card; bank: Html[] }
-  /** The answer, explained. A problem comes after it. */
-  | { at: 'explain'; card: Card }
+  /** The answer, explained. A problem comes after it. more: with one more example, because the problem after the first one went wrong. */
+  | { at: 'explain'; card: Card; more?: true }
   | ProblemScreen
   | { at: 'done' };
 
@@ -33,6 +34,8 @@ export interface ProblemScreen {
   guided?: true;
   /** Asked without the rule's question first, so the student has to pick the rule. */
   cold?: true;
+  /** The rules that are easy to mix up with it, which the student knows too. They say first which one the problem needs. */
+  alike?: string[];
 }
 
 export interface State {
@@ -74,10 +77,13 @@ export function next(s: State): State {
   const [item] = s.queue;
   if (!item) return show(s, { at: 'done' });
   const card = cardOf(item), n = s.progress.cards[item.id]?.n ?? 0;
-  if (item.stage === 'teach' || item.stage === 'missed') return item.read ? explained(s, card) : show(s, { at: 'explain', card });
+  if (item.stage === 'teach' || item.stage === 'missed') return item.read ? explained(s, card) : show(s, { at: 'explain', card, more: item.more });
   if (item.mode === 'learn' && !item.stage) return show(s, { at: 'learn', card });
   // Every other review of a known rule shows only the problem, so the student has to pick the rule.
-  if (item.recalled || (item.mode === 'test' && n >= 2 && n % 2 === 0)) return show(s, { at: 'problem', card, problem: card.gen(), recalled: 'first', cold: true });
+  if (item.recalled || (item.mode === 'test' && n >= 2 && n % 2 === 0)) {
+    const problem = card.gen(), alike = problem.kind ? [] : Object.keys(alikeOf(card.id)?.rules ?? {}).filter(id => id !== card.id && s.progress.cards[id]?.n);
+    return show(s, { at: 'problem', card, problem, recalled: 'first', cold: true, alike: alike.length ? alike : undefined });
+  }
   return show(s, { at: 'ask', card, bank: pieces(card.recall) });
 }
 
@@ -132,20 +138,22 @@ export const slip = (s: State): State => ({ ...s, queue: mark(s.queue, { slipped
 export const use = (s: State, card: Card, recalled: Result) => show(s, { at: 'problem', card, problem: card.gen(), recalled });
 
 /** Asks a problem about the rule that was just explained. */
-export const explained = (s: State, card: Card) => show({ ...s, queue: mark(s.queue, { read: true }) }, { at: 'problem', card, problem: card.gen(), recalled: 'missed', guided: true });
+export const explained = (s: State, card: Card) => show({ ...s, queue: mark(s.queue, { read: true }) }, { at: 'problem', card, problem: card.plain(), recalled: 'missed', guided: true });
 
-/** The problem is over. The screen stays until the student moves on. */
-export function answered(s: State, { card, recalled }: ProblemScreen, result: Result): State {
-  const { id } = card, [item, ...rest] = s.queue, { tally } = s, both = [recalled, result], missed = both.includes('missed'), again: Item = { id, mode: 'again', recalled: recalled === 'missed' ? undefined : true };
+/** The problem is over. The screen stays until the student moves on. When the first problem after an explanation went wrong, one more example comes next, if the card has one. */
+export function answered(s: State, { card, recalled, guided }: ProblemScreen, result: Result): State {
+  const { id } = card, [item, ...rest] = s.queue, { tally } = s, both = [recalled, result], missed = both.includes('missed');
   let queue = rest, progress = practiced(s.progress);
-  if (item.stage === 'teach') { progress = { ...progress, cards: { ...progress.cards, [id]: { taught: true } } }; queue = later(queue, { id, mode: 'test' }); }
+  const again: Item = { id, mode: 'again', recalled: recalled === 'missed' ? undefined : true }, more = guided && result === 'missed' && !!card.lesson?.more && !item.more;
+  if (more) queue = mark(s.queue, { read: undefined, more: true });
+  else if (item.stage === 'teach') { progress = { ...progress, cards: { ...progress.cards, [id]: { taught: true } } }; queue = later(queue, { id, mode: 'test' }); }
   else if (item.mode === 'again') { if (missed) queue = later(queue, again); }
   else {
     progress = grade(progress, id, missed ? 1 : item.slipped || both.includes('second') ? 2 : item.stage === 'test' ? 4 : 3);
     if (missed) queue = later(queue, again);
   }
   save(progress);
-  return { ...s, queue, progress, done: s.done + 1, tally: { cards: tally.cards.includes(id) ? tally.cards : [...tally.cards, id], right: tally.right + (result === 'missed' ? 0 : 1), asked: tally.asked + 1 } };
+  return { ...s, queue, progress, done: s.done + (more ? 0 : 1), tally: { cards: tally.cards.includes(id) ? tally.cards : [...tally.cards, id], right: tally.right + (result === 'missed' ? 0 : 1), asked: tally.asked + 1 } };
 }
 
 /** Brings as many new cards as a new day does. */

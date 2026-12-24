@@ -73,6 +73,7 @@ kbd{display:inline-block;font:500 14px/1 Figtree,system-ui,sans-serif;padding:5p
 @media(hover:hover){.kinds button:hover:enabled{border-color:var(--k)}}
 .about{color:var(--soft)}
 #list section{margin-top:36px}
+.mixes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;margin-top:14px}
 .tile{display:flex;flex-direction:column;padding:0 0 11px;overflow:hidden;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:12px;transition:transform .14s var(--ease-out)}
 @media(hover:hover){.tile:hover{border-color:var(--k)}}
@@ -80,7 +81,7 @@ kbd{display:inline-block;font:500 14px/1 Figtree,system-ui,sans-serif;padding:5p
 .meta{display:flex;justify-content:space-between;gap:8px;padding:0 13px;margin-top:auto;font-size:14px;color:var(--soft)}
 .k{color:var(--k);font-weight:500}.tag{display:flex;flex-wrap:wrap;gap:2px 14px;margin:0 0 6px;font-size:16px;color:var(--soft)}
 .empty{margin-top:28px;padding:32px 24px;text-align:center;border-radius:14px;background:var(--fill)}.empty p{margin:0 0 16px}
-@media(max-width:480px){.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile>b{font-size:15px;padding:9px 11px 3px}.meta{padding:0 11px;font-size:13px}.pic{padding:8px}.pic:has(.sym) svg{display:none}.pic .sym{font-size:18px!important}}
+@media(max-width:480px){.choices.all,.choices.rules{grid-template-columns:1fr}.choices.rules button{min-height:56px}.work{font-size:21px}.work li>*{padding:8px 14px}.tiles{grid-template-columns:1fr 1fr;gap:10px}.tile>b{font-size:15px;padding:9px 11px 3px}.meta{padding:0 11px;font-size:13px}.pic{padding:8px}.pic:has(.sym) svg{display:none}.pic .sym{font-size:18px!important}}
 .card{max-width:760px;margin:0 auto}.when{color:var(--soft)}
 .turn{display:flex;gap:12px;margin-top:44px;padding-top:14px;border-top:1px solid var(--line)}.turn a{display:flex;align-items:center;gap:10px;min-height:48px;color:var(--soft);font-weight:500;font-size:16px;line-height:1.3;text-decoration:none}.turn .next{margin-left:auto;text-align:right}
 @media(hover:hover){.turn a:hover{color:var(--ink)}}
@@ -101,6 +102,7 @@ h1+.meter{height:14px;margin-top:22px}
 /* A full screen activity: a bar on top, the activity, and a dock with the buttons. */
 .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;height:60px;padding:0 var(--side) 0 calc(var(--side) - 12px);background:var(--bg)}
 .count{flex:none;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}.top .name{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:480px){.count span{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}}
 #bar{flex:1;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}#bar i{display:block;height:100%;background:var(--pen);border-radius:99px;transform-origin:0;transition:transform .28s var(--ease-out)}
 .steps{display:flex;flex:1;gap:5px;max-width:720px;margin:0 auto}.steps button{flex:1;min-height:44px;padding:0;border:0}.steps button::before{content:"";width:100%;height:8px;border-radius:99px;background:color-mix(in srgb,var(--pen) 42%,var(--bg))}.steps button:disabled{cursor:default}.steps button:disabled::before{background:var(--line)}.steps [aria-current]::before{height:12px;background:var(--pen)}
 .play-area{flex:1;width:100%;max-width:760px;margin:0 auto;padding:clamp(14px,3.5vh,40px) var(--side) 28px}.play-area.ask{padding-top:clamp(20px,9vh,96px)}
@@ -121,6 +123,20 @@ h1+.meter{height:14px;margin-top:22px}
 @supports(field-sizing:content){#ans:not(:last-child){field-sizing:content;width:auto;min-width:76px;text-align:right}#ans+span{margin-left:-5px}}
 .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}.choices button{font:500 24px var(--serif);min-height:64px;border-radius:12px}
 :is(.choices,.picks) .yes{color:var(--good);border-color:var(--good);background:var(--good-bg);box-shadow:inset 0 0 0 1px var(--good)}:is(.choices,.picks) .no{color:var(--red);border-color:var(--red);background:var(--bad-bg);text-decoration:line-through}
+/* The student moves a mark on a line. The slider under it is for the keyboard, and only its focus shows. */
+.place{position:relative;flex:1;max-width:600px;padding:44px 22px 40px;margin:0 -10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.place input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.place .line{position:relative;height:3px;border-radius:2px;background:var(--ink)}.place .line>*{position:absolute;top:50%;translate:-50% -50%}
+.place i{width:2px;height:12px;background:var(--soft)}.place .line>b{width:3px;height:20px;background:var(--ink);font:500 20px/1 var(--serif)}.place .line>b>span{position:absolute;top:28px;left:50%;translate:-50%;white-space:nowrap}
+.pin{width:26px;height:26px;border-radius:50%;background:var(--pen);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pen)}.pin.wrong{background:var(--red);box-shadow:0 0 0 2px var(--red)}.pin.right{background:var(--good);box-shadow:0 0 0 2px var(--good)}.pin>span{position:absolute;bottom:26px;left:50%;translate:-50%;white-space:nowrap;font:600 20px/1.2 var(--serif);color:var(--good)}
+.place:has(input:focus-visible) .pin:last-child{outline:2px solid var(--pen);outline-offset:5px}.place:has(input:disabled){cursor:default}
+.all{flex:1}.all button{justify-content:flex-start;gap:14px;text-align:left}.all button::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--soft);border-radius:6px}.all [aria-pressed=true]{border-color:var(--pen);background:var(--tint)}.all [aria-pressed=true]::before{border-color:currentColor;background:currentColor;box-shadow:inset 0 0 0 4px var(--bg)}
+/* Someone's work, with a mistake in it. */
+.work{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;counter-reset:line;font:500 24px/1.3 var(--serif)}.work li{display:grid;grid-template-columns:1.4em minmax(0,1fr);align-items:center;counter-increment:line}.work li::before{content:counter(line);font-size:.75em;color:var(--soft)}.work li>*{min-height:54px;padding:8px 18px}.work li>span{display:flex;align-items:center}.work button{justify-content:flex-start;font:inherit;text-align:left;border-radius:12px}
+.work .wrong{color:var(--red);border-color:var(--red);background:var(--bad-bg)}.work .no{border-color:var(--ink)}
+.figure{margin-top:22px}.figure svg{margin:0}.figure svg.les{width:360px;max-width:100%}
+.which{margin:30px 0 0}.which+.choices{margin-top:10px}.rules button[aria-disabled=true]{cursor:default}.rules button{font-size:20px;line-height:1.25;padding:10px 14px}
+.working{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.now{display:flex;align-items:flex-start;gap:12px;min-height:58px}.now p{flex:1;margin:0;font-size:20px;line-height:1.45}.now p b{font-weight:600}.now .icon{margin-top:-8px}.working .walk{margin-top:12px}
+.tell{display:grid;gap:16px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.tell dt{font:500 21px/1.35 var(--serif);color:var(--pen)}
 /* Recall */
 #build{color:var(--ink);line-height:1.75;margin-top:26px}
 .blank{display:inline-grid;grid-template-columns:auto;place-items:center;vertical-align:middle;gap:0;max-width:100%;min-height:0;min-width:1.9em;margin:0 .1em;padding:.1em .4em;font:inherit;line-height:1.25;color:inherit;background:var(--fill);border:2px dashed light-dark(#8d929e,#747987);border-radius:8px}
@@ -149,6 +165,7 @@ h1+.meter{height:14px;margin-top:22px}
 @media(max-width:560px) and (max-height:700px){.ln:has(~.ln:not(.off)~.ln:not(.off)~.ln:not(.off)){display:none}}
 /* A phone with the bars of its browser: the picture and the math under it still fit above the dock. */
 @media(max-width:560px) and (max-height:640px){main:has(.walk){padding-top:6px}main:has(.walk) #say{margin-top:2px}.walk{gap:6px}.walk svg{max-height:28dvh}.ln{padding:0}.math:has(.fr) .ln:has(~.ln:not(.off)~.ln:not(.off)){display:none}}
+@media(max-width:370px){.choices:not(.all,.rules) button{font-size:20px;padding:6px}}
 @media(max-width:350px){.picks.short{grid-auto-flow:row}}
 /* Fading and changing color stay. Nothing moves. */
 @media(prefers-reduced-motion:reduce){*,::before{transition-property:opacity,color,background-color,border-color!important;animation:none!important}}

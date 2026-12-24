@@ -15,9 +15,21 @@ export const par = (n: number) => n < 0 ? `(${neg(n)})` : '' + n;
 /** What to say about common mistakes, without one that happens to give the right answer. */
 export const slips = (right: number, all: [answer: number, why: Html][]) => all.filter(([answer]) => answer !== right);
 export const i = (s: Html): Html => `<i>${s}</i>`;
+/** The number in "3/4", "1 1/2", "−2", "1,200" or "$5". unit: may be typed behind it. NaN when there is none. */
+export function parse(text: string, unit = '') {
+  const typed = text.trim(), bare = unit && typed.toLowerCase().endsWith(unit.toLowerCase()) ? typed.slice(0, -unit.length) : typed;
+  const s = bare.replace(/[−–—‐‑－]/g, '-').replace(/[,$%°π\s]*$/, '').replace(/^\$/, '').replace(/^([-+])\s+/, '$1').replace(/^\+/, '').replace(/(?<=(?<![\d.,])[1-9]\d{0,2}(?:,\d{3})*),(?=\d{3}(?!\d))/g, '');
+  const k = s.match(/^(-?)(?:(\d+)\s+)?(\d+)\s*\/\s*(-?\d+)$/);
+  if (k) return +k[4] ? (k[1] ? -1 : 1) * ((+k[2] || 0) + +k[3] / +k[4]) : NaN;
+  return /^-?(\d+\.?\d*|\.\d+)$/.test(s) ? +s : NaN;
+}
+
 const TERM = String.raw`(?:</?(?:i|sup|sub)>|(?<=<i>)\w|[\d.,()²³$%°√πθ])+`, SUM = new RegExp(`(?<![\\wθ])${TERM}(?: [×÷+−·] ${TERM})+`, 'g');
-/** Keeps a short sum such as "2 × 6", "sin θ", and a fraction with the comma or period behind it on one line. */
+/** Keeps all of this on one line. */
+export const nb = (s: Html): Html => `<span class="nb">${s}</span>`;
+/** Keeps a short sum such as "2 × 6", "sin θ", a number with its unit, and a fraction with the comma or period behind it on one line. */
 export const whole = (s: Html): Html => s.replace(/\b(sin|cos|tan|log|ln)(²|<sub>\w+<\/sub>)? (?=(<i>)?[\wθ])/g, '$1$2\u00a0')
+  .replace(/(\d) (?=(?:k|h|da|d|c|m)?[mgL]\b)/g, '$1\u00a0')
   .replace(SUM, sum => sum.replace(/<[^>]+>/g, '').length > 16 ? sum : sum.replaceAll(' ', '\u00a0'))
   .replace(/(<span class="fr"><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)([,.;:?])/g, '<span class="nb">$1$2</span>');
 // A label in a picture.

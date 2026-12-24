@@ -1,5 +1,5 @@
 // The walks of every grade, by card.
-import type { Stop } from '../walk';
+import type { Stop } from '../types';
 import { GRADEK2 } from './gradek2';
 import { GRADE3 } from './grade3';
 import { GRADE45 } from './grade45';

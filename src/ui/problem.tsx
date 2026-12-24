@@ -1,14 +1,19 @@
+// One problem: which rule it needs, the answer, and the working after a miss.
 import { useRef, useState } from 'react';
-import type { SubmitEvent } from 'react';
-import { flushSync } from 'react-dom';
-import { F } from '../cards/helpers';
-import type { Card, ChoiceProblem, Html, NumberProblem, Problem } from '../cards/types';
-import { parse, same, shown } from '../practice/answer';
+import { alikeOf } from '../cards/alike';
+import type { Alike } from '../cards/alike';
+import { shuffle } from '../cards/helpers';
+import type { Card, Html, Lesson, Problem } from '../cards/types';
+import { walk } from '../cards/walk';
+import { answer } from '../practice/answer';
 import type { Result } from '../practice/recall';
+import { All, Choices, Mistake, Place, Typed } from './answers';
+import type { Said } from './answers';
 import { Onward, Rule, Title } from './bits';
-import { html, useKeys, useMountEffect } from './hooks';
+import { html, useKeys } from './hooks';
+import { Again, Back } from './icons';
 import { Dock, reveal } from './player';
-import type { Tone } from './player';
+import { draw } from './stage';
 
 interface Props {
   card: Card;
@@ -17,86 +22,99 @@ interface Props {
   guided?: boolean;
   /** The student had to find out which rule to use, so it is shown after a miss. */
   cold?: boolean;
+  /** Asks first which of these cards the problem needs. They are all in one group of alike.ts. */
+  alike?: string[];
+  /** The first rule picked was wrong. */
+  onMixUp?: () => void;
   /** The first try was wrong, and there is one more. */
   onSlip?: () => void;
   /** The problem is over. */
   onAnswer: (result: Result) => void;
   onNext: () => void;
 }
-interface Said { text: Html; tone?: Tone }
 
-export function ProblemView({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props) {
-  const [over, setOver] = useState<Result>(), [said, setSaid] = useState<Said>({ text: '' });
-  // The working stays on the screen until the student moves on. A right answer needs it only the first time, right after the lesson.
-  const stay = over === 'missed' || (!!over && guided);
-  /** why: what the last answer got wrong. */
-  const end = (result: Result, why: Html = '') => {
-    setOver(result);
-    setSaid(result !== 'missed' ? { tone: 'good', text: `<b class="ok">Right.</b>${guided ? ` ${problem.how}` : ''}` }
-      : { text: `${why && `<p>${why}</p>`}<p><b>The answer is ${shown(problem)}.</b> ${problem.how}</p>${cold ? `<div class="rule">${card.rule}</div>` : ''}` });
-    onAnswer(result);
-  };
+export function ProblemView(props: Props) {
+  const { card, problem, alike, onMixUp } = props, [found, setFound] = useState(false);
+  return found || !alike ? <Solve {...props} /> : <Which card={card} problem={problem} alike={alike} onMixUp={onMixUp} onFound={() => setFound(true)} />;
+}
+
+const Figure = ({ problem: { pic } }: { problem: Problem }) => pic && <div className="figure" {...html(pic)} />;
+
+/** Which rule does this problem need? The student picks until it is right. */
+function Which({ card, problem, alike, onMixUp, onFound }: { card: Card; problem: Problem; alike: string[]; onMixUp?: () => void; onFound: () => void }) {
+  const [ids] = useState(() => shuffle([card.id, ...shuffle(alike.filter(id => id !== card.id)).slice(0, 3)])), [tried, setTried] = useState<string[]>([]);
+  const rules: Alike['rules'] = alikeOf(card.id)?.rules ?? {}, last = tried.at(-1), over = last === card.id;
+  const choose = (id: string) => { if (over || tried.includes(id)) return; if (id !== card.id && !tried.length) onMixUp?.(); setTried([...tried, id]); };
+  useKeys(over ? {} : Object.fromEntries(ids.map((id, k) => [k + 1, () => choose(id)])));
   return (
     <>
       <main className="play-area ask">
-        {guided && <div className="guide"><Rule card={card} /></div>}
-        {problem.choices ? <Choices problem={problem} over={!!over} onEnd={end} />
-          : <Typed problem={problem} hint={guided ? problem.tip ?? 'Look at the rule again.' : `${problem.tip ?? 'This is the rule.'}<div class="rule">${card.rule}</div>`} over={over} onSlip={onSlip} onEnd={end} say={setSaid} />}
+        <Title text={problem.q} />
+        <Figure problem={problem} />
+        <p className="new which">Which rule do you need?</p>
+        <div className="choices rules">{ids.map(id => (
+          <button key={id} className={!tried.includes(id) ? undefined : id === card.id ? 'yes' : 'no'} disabled={over} aria-disabled={tried.includes(id)} onClick={() => choose(id)}><span {...html(rules[id][0])} /></button>
+        ))}</div>
       </main>
-      <Dock tone={said.tone} said={said.text}>
-        {!over && <button id="how" className="link" onClick={() => end('missed')}>I don’t know. Show me how.</button>}
+      <Dock tone={last === undefined ? undefined : over ? 'good' : 'bad'} said={last && `<b class="${over ? 'ok">Right' : 'bad">Not this one'}.</b> ${rules[last][1]}`}>
         <span className="gap" />
-        {over ? <Onward id="nx" onNext={onNext} after={stay ? undefined : 650}>Next</Onward> : !problem.choices && <button id="check" className="main" form="form">Check</button>}
+        {over && <Onward id="solve" onNext={onFound}>Now solve it</Onward>}
       </Dock>
     </>
   );
 }
 
-function Choices({ problem, over, onEnd }: { problem: ChoiceProblem; over: boolean; onEnd: (result: Result, why?: Html) => void }) {
-  const [picked, setPicked] = useState<number>(), { a, choices, no } = problem;
-  const choose = (k: number) => { if (over) return; setPicked(k); if (choices[k] === a) onEnd('first'); else onEnd('missed', no?.[choices[k]]); };
-  useKeys(over ? {} : Object.fromEntries(choices.map((_, k) => [k + 1, () => choose(k)])));
+const startsInAnswer = (p: Problem) => p.kind === 'place' || !p.kind && !p.choices;
+const needsCheck = (p: Problem) => p.kind === 'all' || startsInAnswer(p);
+
+function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props) {
+  const [over, setOver] = useState<Result>(), [said, setSaid] = useState<Said>({ text: '' }), [working, setWorking] = useState<Lesson>(), [step, setStep] = useState(0), steps = working?.beats.length ?? 0;
+  // A right answer moves on by itself, unless there is something to read.
+  const praise = problem.kind === 'mistake' ? problem.why : guided ? problem.how : '', stay = over === 'missed' || !!praise;
+  /** why: what the last answer got wrong. */
+  const onEnd = (result: Result, why: Html = '') => {
+    const missed = result === 'missed', plays = missed && problem.steps?.length ? walk(problem.steps, '') : undefined;
+    setOver(result);
+    setWorking(plays);
+    setSaid(!missed ? { tone: 'good', text: `<b class="ok">Right.</b> ${praise}` } : { text: `${why && `<p>${why}</p>`}<p><b>${answer(problem)}</b> ${plays ? '' : problem.how}</p>` });
+    onAnswer(result);
+  };
+  const tip = 'tip' in problem ? problem.tip : undefined, hint = guided ? tip ?? 'Look at the rule again.' : `${tip ?? 'This is the rule.'}<div class="rule">${card.rule}</div>`;
+  const shared = { over, hint, onSlip, onEnd, say: setSaid };
   return (
     <>
-      <Title text={problem.q} />
-      <div className="choices">{choices.map((x, k) => {
-        const [top, bottom] = x.split('/');
-        return <button key={k} className={!over ? undefined : x === a ? 'yes' : k === picked ? 'no' : undefined} disabled={over} onClick={() => choose(k)} {...html(bottom === undefined ? x : F(top, bottom))} />;
-      })}</div>
+      <main className="play-area ask">
+        {guided && <div className="guide"><Rule card={card} /></div>}
+        {startsInAnswer(problem) ? <h1 id="q" {...html(problem.q)} /> : <Title text={problem.q} />}
+        <Figure problem={problem} />
+        {problem.kind === 'mistake' ? <Mistake problem={problem} {...shared} />
+          : problem.kind === 'place' ? <Place problem={problem} {...shared} />
+          : problem.kind === 'all' ? <All problem={problem} {...shared} />
+          : problem.choices ? <Choices problem={problem} {...shared} /> : <Typed problem={problem} {...shared} />}
+        {over === 'missed' && cold && <Rule card={card} />}
+        {working && <Working lesson={working} step={step} />}
+      </main>
+      <Dock tone={said.tone} said={said.text}>
+        {!over && <button id="how" className="link" onClick={() => onEnd('missed', problem.kind === 'mistake' ? problem.why : '')}>I don’t know. Show me how.</button>}
+        {step > 0 && <button id="prev" className="icon" aria-label="Back one step" onClick={() => setStep(step - 1)}><Back /></button>}
+        {step + 1 < steps && <button id="skip" className="link" onClick={onNext}>Skip</button>}
+        <span className="gap" />
+        {step + 1 < steps ? <Onward id="step" key={step} onNext={() => setStep(step + 1)}>Next step</Onward>
+          : over ? <Onward id="nx" onNext={onNext} after={stay ? undefined : 650}>Next</Onward>
+          : needsCheck(problem) && <button id="check" className="main" form="form">Check</button>}
+      </Dock>
     </>
   );
 }
 
-/** hint: said after a wrong answer that is not a mistake the problem knows. */
-function Typed({ problem, hint, over, onSlip, onEnd, say }: { problem: NumberProblem; hint: Html; over?: Result; onSlip?: () => void; onEnd: (result: Result, why?: Html) => void; say: (s: Said) => void }) {
-  const input = useRef<HTMLInputElement>(null), [tried, setTried] = useState<number>(), [wrong, setWrong] = useState(false);
-  useMountEffect(() => { scrollTo(0, 0); input.current?.focus(); });
-  const submit = (e: SubmitEvent) => {
-    e.preventDefault();
-    const box = input.current;
-    if (over || !box) return;
-    const x = parse(box.value);
-    if (Number.isNaN(x)) return say({ text: problem.frac ? 'Type a number or a fraction, such as 3/4.' : 'Type a number.' });
-    if (same(x, problem.a, problem)) return onEnd(tried === undefined ? 'first' : 'second');
-    // The same answer again is a second press, not a second try.
-    if (x === tried) return box.select();
-    const why = problem.miss?.find(([answer]) => same(x, answer, problem))?.[1];
-    setWrong(true);
-    if (tried !== undefined) return onEnd('missed', why);
-    setTried(x);
-    onSlip?.();
-    flushSync(() => say({ tone: 'bad', text: `<b class="bad">Not quite.</b> ${why ?? hint} ${why ? 'Try once more.' : ''}` }));
-    box.select();
-    reveal(box);
-  };
+/** The solution of a missed problem, one calculation at a time. */
+function Working({ lesson: { beats, draw: picture, v }, step }: { lesson: Lesson; step: number }) {
+  const pic = useRef<HTMLDivElement>(null), drawn = useRef<number>(null), time = 2 * step + 1;
+  const paint = (el: HTMLDivElement, was?: number) => { draw(el, picture(v), time, was); drawn.current = time; reveal(el); };
   return (
-    <>
-      <h1 id="q" {...html(problem.q)} />
-      <form id="form" onSubmit={submit}>
-        {problem.pre && <span>{problem.pre}</span>}
-        <input id="ans" ref={input} className={wrong ? 'no' : over && over !== 'missed' ? 'yes' : undefined} readOnly={!!over} onChange={() => setWrong(false)} aria-label="Your answer" aria-describedby="q" autoComplete="off" spellCheck={false} inputMode="text" enterKeyHint="go" />
-        {problem.unit && <span>{problem.unit}</span>}
-      </form>
-    </>
+    <section className="working">
+      <div className="now" aria-live="polite"><p key={step} {...html(beats[step].q)} />{beats[step].plays && <button className="icon" aria-label="Watch again" onClick={() => { if (pic.current) paint(pic.current, time - 2); }}><Again /></button>}</div>
+      <div ref={el => { pic.current = el; if (el && drawn.current !== time) paint(el, drawn.current ?? undefined); }} />
+    </section>
   );
 }

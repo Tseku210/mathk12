@@ -82,8 +82,9 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
   const open = (to: number) => {
     const all = [...steps];
     while (all.length <= to) all.push(fresh(lesson.v, beats, all));
-    flushSync(() => setWalk({ at: to, steps: all }));
+    // First, because the new line of math looks where the lines are on the screen.
     scrollTo({ top: 0, behavior: 'instant' });
+    flushSync(() => setWalk({ at: to, steps: all }));
     // On a phone the focus would bring up the keyboard, and that hides the picture.
     const box = matchMedia('(pointer:fine)').matches && slot();
     (box || say.current)?.focus({ preventScroll: true });
@@ -167,8 +168,10 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
     drawn.current = { v, time };
   };
 
-  /** Plays this step once more. */
-  const again = () => { drawn.current = { v, time: time - 2 }; if (pic.current) paint(pic.current); };
+  /** The next drawing plays this step from its start. */
+  const rewind = () => { drawn.current = { v, time: 2 * (from + k) - 1 }; };
+  const again = () => { rewind(); if (pic.current) paint(pic.current); };
+  const showMe = () => { if (beat?.type !== undefined) rewind(); solve(v); };
 
   useKeys({
     ...(solved ? mainKeys(onward) : beat?.type !== undefined ? { Enter: submit } : Object.fromEntries((beat?.pick ?? []).map((_, j) => [j + 1, () => choose(j)]))),
@@ -200,7 +203,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
         {!atRule && !(solved && asks(beat)) && <button className="link" id="skip" onClick={() => open(beats.length)}>Skip to the rule</button>}
         {solved && asks(beat) && <button className="link" id="redo" onClick={restart}><Again />Do it again</button>}
         <span className="gap" />
-        {!solved && (beat?.slide && !beat.pick || (beat?.tap || beat?.type !== undefined) && now.misses > 1) && <button id="hint" onClick={() => solve(v)}>Show me</button>}
+        {!solved && (beat?.slide && !beat.pick || (beat?.tap || beat?.type !== undefined) && now.misses > 1) && <button id="hint" onClick={showMe}>Show me</button>}
         {atRule && to < total && <button id="more" onClick={onMore}>One more example</button>}
         {beat?.type !== undefined && !solved ? <button id="check" className="main" onClick={submit}>Check</button> : <button id="go" className="main" ref={go} disabled={!canGoOn} onClick={onward}>{atRule ? done : 'Continue'}</button>}
       </Dock>

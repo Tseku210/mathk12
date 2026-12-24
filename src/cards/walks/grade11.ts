@@ -145,7 +145,7 @@ export const GRADE11: Record<string, Stop[]> = {
     { say: `Now you do the work. How does ${X(x, 3)} − 64 split? 64 is ${times(4, 3)}, so the first part is ${x} − 4.`, line: `${X(x, 3)} − 64 = (${x} − 4)\u2009( ? )`, clear: 'more', pic: pic(170, table('4', '−', [15, 16, 16, 16], '16', '64')) },
     { ask: `The second part starts with ${X(x, 2)}. In the middle is ${x} times 4, with the opposite sign: +. How many ${x} are that?`, say: `${x} times 4 is 4${x}. So the middle piece is + 4${x}.`, line: `middle: + <b>4</b>${x}`, miss: [[-4, 'The first sign is −. So the next one is the opposite: +.'], [8, `Do not double it. It is ${x} times 4.`], [16, `That is 4 · 4. In the middle is ${x} times 4.`]] },
     { ask: 'The last piece is 4 times 4. What is it?', say: '4 · 4 is 16. The last sign is always +.', line: 'last: + <b>16</b>', miss: [[8, 'That is 4 + 4. Multiply.'], [-16, 'The last sign is always positive.'], [64, 'That is 4 · 4 · 4. The last piece is 4 · 4.']] },
-    { say: 'Put the pieces together.', line: `${X(x, 3)} − 64 = (${x} − 4)\u2009(${X(x, 2)} + 4${x} + 16)`, clear: true },
+    { say: `Put the pieces together. This is what ${X(x, 3)} − 64 splits into.`, line: `(${x} − 4)\u2009(${X(x, 2)} + 4${x} + 16)`, clear: true },
     { say: `Check it. The pieces in between cancel, and ${X(x, 3)} − 64 is left.` },
   ],
   asum: [

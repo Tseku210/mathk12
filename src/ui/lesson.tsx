@@ -48,6 +48,9 @@ const text = (s: Html) => {
   const kept = s.replace(/ ([×÷+−=]) /g, '\u00a0$1\u00a0'), long = kept.replace(/<[^>]*>/g, '').split(' ').some(piece => piece.length > 22);
   return html(long ? kept.replaceAll('=\u00a0', '= ') : kept);
 };
+/** In ms. How long a piece takes to get to its place when the student asks to see it. */
+const GLIDE = 800;
+const easeInOut = (t: number) => t < .5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2;
 const EMPTY = 'Type a number in the box.';
 /** A decimal that has to be rounded somewhere, such as 0.3333 for 1/3. */
 const ENDLESS = /\.\d{5}/;
@@ -68,13 +71,14 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
   // The steps shown here are a part of the lesson. The times in its picture count all of them.
   const total = lesson.beats.length, from = more && lesson.more || 0, to = more ? total : lesson.more ?? total, beats = lesson.beats.slice(from, to), saved = `${card.id} ${from}`;
   const [{ at: k, steps }, show] = useState((): Walk => left.get(saved) ?? { at: 0, steps: [fresh(lesson.v, beats, [])] }), now = steps[k], { solved, v } = now;
-  const say = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), pic = useRef<HTMLDivElement>(null), reply = useRef<HTMLDivElement>(null), drag = useRef<Drag>(null), drawn = useRef<{ v: Values; time: number }>(null), solvedAt = useRef(0);
+  const say = useRef<HTMLDivElement>(null), go = useRef<HTMLButtonElement>(null), pic = useRef<HTMLDivElement>(null), reply = useRef<HTMLDivElement>(null), drag = useRef<Drag>(null), drawn = useRef<{ v: Values; time: number }>(null), solvedAt = useRef(0), frame = useRef(0);
   const atRule = k === beats.length, beat = atRule ? undefined : beats[k];
   const time = !atRule ? 2 * (from + k) + (solved ? 1 : 0) : to < total ? 2 * to - 1 : 2 * total;
   // Has the student nothing left to move? The sliders that come with a choice stay free, to check the answer with.
   const still = solved && !(beat?.pick && beat.slide), live = !still && !!(beat?.tap || beat?.slide);
 
-  const setWalk = (to: Walk) => { left.set(saved, to); show(to); };
+  // Whatever the student does ends a glide.
+  const setWalk = (to: Walk) => { cancelAnimationFrame(frame.current); left.set(saved, to); show(to); };
   const update = (to: Partial<Step>) => setWalk({ at: k, steps: steps.with(k, { ...now, ...to }) });
   /** The empty place in the math where the student types. */
   const slot = () => pic.current?.querySelector<HTMLInputElement>('.asks .slot');
@@ -90,7 +94,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
     (box || say.current)?.focus({ preventScroll: true });
   };
   const restart = () => { flushSync(() => update(fresh(lesson.v, beats, steps.slice(0, k)))); say.current?.focus({ preventScroll: true }); };
-  useMountEffect(() => say.current?.focus({ preventScroll: true }));
+  useMountEffect(() => { say.current?.focus({ preventScroll: true }); return () => cancelAnimationFrame(frame.current); });
 
   const canGoOn = solved || k + 1 < steps.length;
   const onward = () => {
@@ -146,6 +150,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
       return slider ? [{ key, min: slider[2], max: slider[3], from: Number(v[key]), dx: Number(dx), dy: Number(dy) }] : [];
     });
     if (!moves.length) return;
+    cancelAnimationFrame(frame.current);
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { x: e.clientX, y: e.clientY, scale, moves };
   };
@@ -171,7 +176,26 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
   /** The next drawing plays this step from its start. */
   const rewind = () => { drawn.current = { v, time: 2 * (from + k) - 1 }; };
   const again = () => { rewind(); if (pic.current) paint(pic.current); };
-  const showMe = () => { if (beat?.type !== undefined) rewind(); solve(v); };
+  /** Moves the sliders to where they belong, and the picture with them. */
+  const glide = () => {
+    const goal = beat?.goal ?? {}, moves = (beat?.slide ?? []).filter(([key]) => key in goal), start = performance.now();
+    const next = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / GLIDE));
+      if (t === 1) return solve(v);
+      update({ v: change(v, Object.fromEntries(moves.map(([key, , min, , step]) => {
+        const from = Number(v[key]), at = from + (Number(goal[key]) - from) * easeInOut(t);
+        return [key, step < 1 ? at : min + step * Math.round((at - min) / step)];
+      }))) });
+      frame.current = requestAnimationFrame(next);
+    };
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(next);
+  };
+  const showMe = () => {
+    if (beat?.slide && !matchMedia('(prefers-reduced-motion:reduce)').matches) return glide();
+    if (beat?.type !== undefined) rewind();
+    solve(v);
+  };
 
   useKeys({
     ...(solved ? mainKeys(onward) : beat?.type !== undefined ? { Enter: submit } : Object.fromEntries((beat?.pick ?? []).map((_, j) => [j + 1, () => choose(j)]))),
@@ -197,7 +221,7 @@ export function LessonScreen({ card, lesson, exit, done, onDone, more, onMore }:
           ))}</div>}
         </div>
       </main>
-      <Dock tone={now.said && now.said !== EMPTY ? solved ? 'good' : 'bad' : undefined} said={now.said}>
+      <Dock tone={now.said && now.said !== EMPTY ? solved ? 'good' : 'bad' : undefined} said={now.said} misses={now.misses}>
         {k > 0 && <button id="prev" className="icon" aria-label="Back one step" onClick={() => open(k - 1)}><Back /></button>}
         {beat?.plays && solved && <button className="link" id="again" onClick={again}><Again /><span>Watch again</span></button>}
         {!atRule && !(solved && asks(beat)) && <button className="link" id="skip" onClick={() => open(beats.length)}>Skip to the rule</button>}

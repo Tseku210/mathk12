@@ -18,7 +18,7 @@ export function Top({ exit, children }: { exit: Exit; children?: ReactNode }) {
 /** done: in percent. */
 export const Bar = ({ done, label, children }: { done: number; label: string; children: ReactNode }) => (
   <>
-    <div id="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done)}><i style={{ transform: `scaleX(${done / 100})` }} /></div>
+    <div id="bar" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done)}><i style={{ transform: `translateX(${done - 100}%)` }} /></div>
     <span className="count">{children}</span>
   </>
 );
@@ -39,7 +39,8 @@ export function reveal(el: Element | null) {
 /** What the app says about an answer. */
 export type Tone = 'good' | 'bad';
 
-export function Dock({ tone, said, children }: { tone?: Tone; said?: Html; children?: ReactNode }) {
+/** misses: how often the student was wrong here. The same words come in again after another miss, so that it never looks as if nothing happened. */
+export function Dock({ tone, said, misses = 0, children }: { tone?: Tone; said?: Html; misses?: number; children?: ReactNode }) {
   const settled = useSettled();
   // The keyboard of an iPhone covers the bottom of the page instead of making it shorter.
   useMountEffect(() => {
@@ -52,7 +53,7 @@ export function Dock({ tone, said, children }: { tone?: Tone; said?: Html; child
   });
   return (
     <div id="dock" data-tone={tone}>
-      <div id="fb" role="status">{said && <div className="said" key={said}>{tone && <span className="mark">{tone === 'good' ? <Check /> : <Close />}</span>}<div {...html(said)} /></div>}</div>
+      <div id="fb" role="status">{said && <div className="said" key={`${misses} ${said}`}>{tone && <span className="mark">{tone === 'good' ? <Check /> : <Close />}</span>}<div {...html(said)} /></div>}</div>
       <div className="acts" onClickCapture={e => { if (!settled()) { e.preventDefault(); e.stopPropagation(); } }}>{children}</div>
     </div>
   );

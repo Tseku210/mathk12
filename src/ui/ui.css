@@ -9,7 +9,7 @@
   --side:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{scroll-padding:72px 0 96px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
 [hidden]{display:none!important}
 p{margin:14px 0 0;text-wrap:pretty}
@@ -131,7 +131,7 @@ h1+.meter{height:14px;margin-top:22px}
 .place{position:relative;flex:1;max-width:600px;padding:44px 22px 40px;margin:0 -10px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}.place input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
 .place .line{position:relative;height:3px;border-radius:2px;background:var(--ink)}.place .line>*{position:absolute;top:50%;translate:-50% -50%}
 .place i{width:2px;height:12px;background:var(--soft)}.place .line>b{width:3px;height:20px;background:var(--ink);font:500 20px/1 var(--serif)}.place .line>b>span{position:absolute;top:28px;left:50%;translate:-50%;white-space:nowrap}
-.pin{width:26px;height:26px;border-radius:50%;background:var(--pen);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pen)}.pin.wrong{background:var(--red);box-shadow:0 0 0 2px var(--red)}.pin.right{background:var(--good);box-shadow:0 0 0 2px var(--good)}.pin>span{position:absolute;bottom:26px;left:50%;translate:-50%;white-space:nowrap;font:600 20px/1.2 var(--serif);color:var(--good)}
+.pin{width:26px;height:26px;border-radius:50%;background:var(--pen);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pen)}.pin.wrong{background:var(--red);box-shadow:0 0 0 2px var(--red)}.pin.right{background:var(--good);box-shadow:0 0 0 2px var(--good)}.pin.right{transition:opacity .2s var(--ease-out),scale .2s var(--ease-out)}@starting-style{.pin.right{opacity:0;scale:.9}}.pin>span{position:absolute;bottom:26px;left:50%;translate:-50%;white-space:nowrap;font:600 20px/1.2 var(--serif);color:var(--good)}
 .place:has(input:focus-visible) .pin:last-child{outline:2px solid var(--ink);outline-offset:5px}.place:has(input:disabled){cursor:default}
 .all{flex:1}.all button{justify-content:flex-start;gap:14px;text-align:left}.all button::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--soft);border-radius:6px}.all [aria-pressed=true]{border-color:var(--pen);background:var(--tint)}.all [aria-pressed=true]::before{border-color:currentColor;background:currentColor;box-shadow:inset 0 0 0 4px var(--bg)}
 /* Someone's work, with a mistake in it. */
@@ -139,7 +139,7 @@ h1+.meter{height:14px;margin-top:22px}
 .work .wrong{color:var(--red);border-color:var(--red);background:var(--bad-bg)}.work .no{border-color:var(--ink)}
 .figure{margin-top:22px}.figure svg{margin:0}.figure svg.les{width:360px;max-width:100%}
 .which{margin:30px 0 0}.which+.choices{margin-top:10px}.rules button[aria-disabled=true]{cursor:default}.rules button{font-size:20px;line-height:1.25;padding:10px 14px}
-.working{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}.now{display:flex;align-items:flex-start;gap:12px;min-height:58px}.now p{flex:1;margin:0;font-size:20px;line-height:1.45}.now p b{font-weight:600}.now .icon{margin-top:-8px}.working .walk{margin-top:12px}
+.working{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);transition:opacity .2s var(--ease-out)}@starting-style{.working{opacity:0}}.now{display:flex;align-items:flex-start;gap:12px;min-height:58px}.now p{flex:1;margin:0;font-size:20px;line-height:1.45}.now p b{font-weight:600}.now .icon{margin-top:-8px}.working .walk{margin-top:12px}
 .tell{display:grid;gap:16px;margin-top:28px;padding-top:22px;border-top:1px solid var(--line)}.tell dt{font:500 21px/1.35 var(--serif);color:var(--pen)}
 /* Recall */
 #build{color:var(--ink);line-height:1.75;margin-top:26px}

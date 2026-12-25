@@ -39,8 +39,8 @@ export function reveal(el: Element | null) {
 /** What the app says about an answer. */
 export type Tone = 'good' | 'bad';
 
-/** misses: how often the student was wrong here. The same words come in again after another miss, so that it never looks as if nothing happened. */
-export function Dock({ tone, said, misses = 0, children }: { tone?: Tone; said?: Html; misses?: number; children?: ReactNode }) {
+/** nth: how often something was said here. The same words come in again the next time, so that it never looks as if nothing happened. */
+export function Dock({ tone, said, nth = 0, children }: { tone?: Tone; said?: Html; nth?: number; children?: ReactNode }) {
   const settled = useSettled();
   // The keyboard of an iPhone covers the bottom of the page instead of making it shorter.
   useMountEffect(() => {
@@ -53,7 +53,7 @@ export function Dock({ tone, said, misses = 0, children }: { tone?: Tone; said?:
   });
   return (
     <div id="dock" data-tone={tone}>
-      <div id="fb" role="status">{said && <div className="said" key={`${misses} ${said}`}>{tone && <span className="mark">{tone === 'good' ? <Check /> : <Close />}</span>}<div {...html(said)} /></div>}</div>
+      <div id="fb" role="status">{said && <div className="said" key={`${nth} ${said}`}>{tone && <span className="mark">{tone === 'good' ? <Check /> : <Close />}</span>}<div {...html(said)} /></div>}</div>
       <div className="acts" onClickCapture={e => { if (!settled()) { e.preventDefault(); e.stopPropagation(); } }}>{children}</div>
     </div>
   );

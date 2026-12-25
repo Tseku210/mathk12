@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { byId } from '../cards/deck';
 import type { Card } from '../cards/types';
 import { answered, enter, explained, jump, learnMore, next, slip, teach, test } from '../practice/practice';
+import type { State } from '../practice/practice';
 import { status } from '../practice/progress';
 import { unseen } from '../practice/queue';
 import { useApp } from './app';
@@ -21,23 +22,23 @@ import { WhatNext } from './today';
 const HOME: Exit = { to: '/' };
 
 export function Practice() {
-  const { s, act } = useApp();
+  const { s, act } = useApp(), { screen, queue, visit } = s;
   useMountEffect(() => act(enter));
-  return <Screen key={s.visit} />;
-}
-
-function Screen() {
-  const { s, act } = useApp(), { screen, queue } = s;
-  if (screen.at === 'explain') return <Explain card={screen.card} more={screen.more} exit={HOME} done="Try one" onDone={() => act(s => explained(s, screen.card))} />;
+  if (screen.at === 'explain') return <Explain key={visit} card={screen.card} more={screen.more} exit={HOME} done="Try one" onDone={() => act(s => explained(s, screen.card))} />;
   return (
     <>
-      <Top exit={HOME}>{screen.at !== 'done' && <Bar done={s.bar} label="Today’s practice">{`${queue.length} left`}</Bar>}</Top>
-      {screen.at === 'learn' ? <Learn card={screen.card} act={act} />
-        : screen.at === 'ask' ? <Ask card={screen.card} bank={screen.bank} act={act} />
-        : screen.at === 'problem' ? <ProblemView {...screen} onMixUp={() => act(slip)} onSlip={() => act(slip)} onAnswer={result => act(s => answered(s, screen, result))} onNext={() => act(next)} />
-        : <Done />}
+      {/* It stays from screen to screen, so that the bar moves. At the end it is full. */}
+      <Top exit={HOME}><Bar done={s.bar} label="Today’s practice">{`${queue.length} left`}</Bar></Top>
+      <Screen key={visit} screen={screen} act={act} />
     </>
   );
+}
+
+function Screen({ screen, act }: { screen: Exclude<State['screen'], { at: 'explain' }>; act: Act }) {
+  if (screen.at === 'learn') return <Learn card={screen.card} act={act} />;
+  if (screen.at === 'ask') return <Ask card={screen.card} bank={screen.bank} act={act} />;
+  if (screen.at === 'problem') return <ProblemView {...screen} onMixUp={() => act(slip)} onSlip={() => act(slip)} onAnswer={result => act(s => answered(s, screen, result))} onNext={() => act(next)} />;
+  return <Done />;
 }
 
 function Learn({ card, act }: { card: Card; act: Act }) {

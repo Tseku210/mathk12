@@ -5,11 +5,11 @@
   --fill:light-dark(#f3f5fa,#20232b);--tint:light-dark(#e9eefe,#26304f);
   --pen:light-dark(#1a44d8,#8fa8ff);--two:light-dark(#a34700,#ffb066);
   --good:light-dark(#0b7a3b,#6fd89a);--good-bg:light-dark(#e8f7ee,#15291e);--red:light-dark(#c4261d,#ff8a80);--bad-bg:light-dark(#fdefed,#331c1b);
-  --serif:"STIX Two Text",Georgia,serif;--ease-out:cubic-bezier(.23,1,.32,1);--keyboard:0px;
+  --serif:"STIX Two Text",Georgia,serif;--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.645,.045,.355,1);--keyboard:0px;
   --side:max(20px,env(safe-area-inset-left),env(safe-area-inset-right))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:72px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
 [hidden]{display:none!important}
 p{margin:14px 0 0;text-wrap:pretty}
@@ -17,7 +17,7 @@ ul,dl,dd{margin:0;padding:0;list-style:none}
 h1{font:500 clamp(27px,3.6vw,38px)/1.25 var(--serif);margin:0;text-wrap:balance;outline:0}
 h1 small{display:block;font:400 17px/1.5 Figtree,system-ui,sans-serif;color:var(--soft);margin-top:10px}
 h1.sm{font:500 17px/1.4 Figtree,system-ui,sans-serif;color:var(--soft)}
-h2{font-size:21px;line-height:1.3;font-weight:600;margin:0}h2 span{color:var(--soft);font-weight:400}
+h2,h3{text-wrap:balance}h2{font-size:21px;line-height:1.3;font-weight:600;margin:0}h2 span{color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
 h3{font-size:16px;line-height:1.4;font-weight:600;margin:22px 0 4px;color:var(--soft)}
 div.rule{font:500 clamp(24px,3vw,31px)/1.4 var(--serif);color:var(--pen);margin:22px 0 0;text-wrap:pretty}.rule small{display:block;font-size:.76em;color:var(--soft)}
 h1.sm+div.rule{margin-top:10px}h1.sm+.words+div.rule{margin-top:14px}
@@ -27,11 +27,15 @@ h1.sm+div.rule{margin-top:10px}h1.sm+.words+div.rule{margin-top:14px}
 svg.ico{width:22px;height:22px;margin:0;flex:none;stroke-width:2;stroke-linecap:round}
 /* Controls */
 button,.btn{font:500 16px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:10px;min-height:46px;padding:0 18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation;transition:transform .14s var(--ease-out)}
-button:active:enabled,.btn:active,.tile:active{transform:scale(.97)}
-:is(button,a,select,summary):focus-visible,input[type=range]:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+:is(.icon,.brand,#nav a,.turn a){transition:transform .14s var(--ease-out)}
+button:active:enabled:not([aria-disabled=true]),:is(.btn,.tile,.icon,.brand,#nav a,.turn a):active{transform:scale(.97)}
+/* A wide row changes color instead. */
+summary:active{background-color:var(--fill)}:is(.topics,.rows) a:active{background:var(--fill);box-shadow:-10px 0 var(--fill),10px 0 var(--fill)}
+:is(button,a,select,summary):focus-visible,input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .main{background:var(--pen);color:var(--bg);border-color:var(--pen);font-weight:600}
 button.main:disabled{background:var(--fill);color:var(--soft);border-color:var(--fill);cursor:default}
-.big{min-height:56px;padding:0 28px;font-size:19px}
+/* The arrow after the words has room of its own, so its side is a little narrower. */
+.big{min-height:56px;padding:0 26px 0 28px;font-size:19px}
 .danger{color:var(--red);border-color:var(--red)}
 a{color:var(--pen);text-underline-offset:3px}
 .link{border:0;padding:0 8px;margin-left:-8px;color:var(--soft);font-size:15px;font-weight:500}.link .ico{width:19px;height:19px}
@@ -69,7 +73,7 @@ kbd{display:inline-block;font:500 14px/1 Figtree,system-ui,sans-serif;padding:5p
 .filters{display:grid;gap:10px;margin-top:20px}
 .pick summary{display:flex;align-items:center;cursor:pointer;list-style:none;width:fit-content}.pick summary::-webkit-details-marker{display:none}.pick .grades{margin-top:10px}.pick .link{margin-top:4px}
 .search{display:flex;align-items:center;gap:10px;color:var(--soft)}.search:focus-within{border-color:var(--pen);outline:1px solid var(--pen)}.search input{flex:1;height:100%;font:400 17px/1.2 Figtree,system-ui,sans-serif;color:var(--ink);background:none;border:0;outline:0;padding:0;appearance:none}.search input::placeholder{color:var(--soft)}
-.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.kinds button{min-height:44px;padding:0 16px;border:2px solid transparent;border-radius:99px;background:var(--t);color:var(--k)}.kinds span{font-weight:400}.kinds [aria-pressed=true]{border-color:var(--k)}
+.kinds{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.kinds button{min-height:44px;padding:0 16px;border:2px solid transparent;border-radius:99px;background:var(--t);color:var(--k)}.kinds span{font-weight:400;font-variant-numeric:tabular-nums}.kinds [aria-pressed=true]{border-color:var(--k)}
 @media(hover:hover){.kinds button:hover:enabled{border-color:var(--k)}}
 .about{color:var(--soft)}
 #list section{margin-top:36px}
@@ -103,7 +107,7 @@ h1+.meter{height:14px;margin-top:22px}
 .top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:14px;height:60px;padding:0 var(--side) 0 calc(var(--side) - 12px);background:var(--bg)}
 .count{flex:none;font-size:15px;color:var(--soft);font-variant-numeric:tabular-nums}.top .name{flex:1;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:480px){.count span{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}}
-#bar{flex:1;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}#bar i{display:block;height:100%;background:var(--pen);border-radius:99px;transform-origin:0;transition:transform .28s var(--ease-out)}
+#bar{flex:1;height:10px;border-radius:99px;overflow:hidden;background:var(--line)}#bar i{display:block;height:100%;background:var(--pen);border-radius:99px;transition:transform .28s var(--ease-out)}
 .steps{display:flex;flex:1;gap:5px;max-width:720px;margin:0 auto}.steps button{flex:1;min-height:44px;padding:0;border:0}.steps button::before{content:"";width:100%;height:8px;border-radius:99px;background:color-mix(in srgb,var(--pen) 42%,var(--bg))}.steps button:disabled{cursor:default}.steps button:disabled::before{background:var(--line)}.steps [aria-current]::before{height:12px;background:var(--pen)}
 .play-area{flex:1;width:100%;max-width:760px;margin:0 auto;padding:clamp(14px,3.5vh,40px) var(--side) 28px}.play-area.ask{padding-top:clamp(20px,9vh,96px)}
 .new{margin:0 0 8px;font-weight:600;color:var(--pen)}
@@ -128,7 +132,7 @@ h1+.meter{height:14px;margin-top:22px}
 .place .line{position:relative;height:3px;border-radius:2px;background:var(--ink)}.place .line>*{position:absolute;top:50%;translate:-50% -50%}
 .place i{width:2px;height:12px;background:var(--soft)}.place .line>b{width:3px;height:20px;background:var(--ink);font:500 20px/1 var(--serif)}.place .line>b>span{position:absolute;top:28px;left:50%;translate:-50%;white-space:nowrap}
 .pin{width:26px;height:26px;border-radius:50%;background:var(--pen);border:4px solid var(--bg);box-shadow:0 0 0 2px var(--pen)}.pin.wrong{background:var(--red);box-shadow:0 0 0 2px var(--red)}.pin.right{background:var(--good);box-shadow:0 0 0 2px var(--good)}.pin>span{position:absolute;bottom:26px;left:50%;translate:-50%;white-space:nowrap;font:600 20px/1.2 var(--serif);color:var(--good)}
-.place:has(input:focus-visible) .pin:last-child{outline:2px solid var(--pen);outline-offset:5px}.place:has(input:disabled){cursor:default}
+.place:has(input:focus-visible) .pin:last-child{outline:2px solid var(--ink);outline-offset:5px}.place:has(input:disabled){cursor:default}
 .all{flex:1}.all button{justify-content:flex-start;gap:14px;text-align:left}.all button::before{content:"";flex:none;width:22px;height:22px;border:2px solid var(--soft);border-radius:6px}.all [aria-pressed=true]{border-color:var(--pen);background:var(--tint)}.all [aria-pressed=true]::before{border-color:currentColor;background:currentColor;box-shadow:inset 0 0 0 4px var(--bg)}
 /* Someone's work, with a mistake in it. */
 .work{display:grid;gap:8px;margin:26px 0 0;padding:0;list-style:none;counter-reset:line;font:500 24px/1.3 var(--serif)}.work li{display:grid;grid-template-columns:1.4em minmax(0,1fr);align-items:center;counter-increment:line}.work li::before{content:counter(line);font-size:.75em;color:var(--soft)}.work li>*{min-height:54px;padding:8px 18px}.work li>span{display:flex;align-items:center}.work button{justify-content:flex-start;font:inherit;text-align:left;border-radius:12px}
@@ -168,4 +172,6 @@ h1+.meter{height:14px;margin-top:22px}
 @media(max-width:370px){.choices:not(.all,.rules) button{font-size:20px;padding:6px}}
 @media(max-width:350px){.picks.short{grid-auto-flow:row}}
 /* Fading and changing color stay. Nothing moves. */
-@media(prefers-reduced-motion:reduce){*,::before{transition-property:opacity,color,background-color,border-color!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){*,::before{transition-property:opacity,color,background-color,border-color!important;animation:none!important}
+  /* An old picture stays until the new one is over it. */
+  .walk [data-on],.walk .layers>*,svg.les *{transition-property:opacity,visibility!important}}

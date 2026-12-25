@@ -68,19 +68,20 @@ const startsInAnswer = (p: Problem) => p.kind === 'place' || !p.kind && !p.choic
 const needsCheck = (p: Problem) => p.kind === 'all' || startsInAnswer(p);
 
 function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props) {
-  const [over, setOver] = useState<Result>(), [said, setSaid] = useState<Said>({ text: '' }), [working, setWorking] = useState<Lesson>(), [step, setStep] = useState(0), steps = working?.beats.length ?? 0;
+  const [over, setOver] = useState<Result>(), [{ said, nth }, setSaid] = useState<{ said: Said; nth: number }>({ said: { text: '' }, nth: 0 }), [working, setWorking] = useState<Lesson>(), [step, setStep] = useState(0), steps = working?.beats.length ?? 0;
   // A right answer moves on by itself, unless there is something to read.
   const praise = problem.kind === 'mistake' ? problem.why : guided ? problem.how : '', stay = over === 'missed' || !!praise;
+  const say = (said: Said) => setSaid(({ nth }) => ({ said, nth: nth + 1 }));
   /** why: what the last answer got wrong. */
   const onEnd = (result: Result, why: Html = '') => {
     const missed = result === 'missed', plays = missed && problem.steps?.length ? walk(problem.steps, '') : undefined;
     setOver(result);
     setWorking(plays);
-    setSaid(!missed ? { tone: 'good', text: `<b class="ok">Right.</b> ${praise}` } : { text: `${why && `<p>${why}</p>`}<p><b>${answer(problem)}</b> ${plays ? '' : problem.how}</p>` });
+    say(!missed ? { tone: 'good', text: `<b class="ok">Right.</b> ${praise}` } : { text: `${why && `<p>${why}</p>`}<p><b>${answer(problem)}</b> ${plays ? '' : problem.how}</p>` });
     onAnswer(result);
   };
   const tip = 'tip' in problem ? problem.tip : undefined, hint = guided ? tip ?? 'Look at the rule again.' : `${tip ?? 'This is the rule.'}<div class="rule">${card.rule}</div>`;
-  const shared = { over, hint, onSlip, onEnd, say: setSaid };
+  const shared = { over, hint, onSlip, onEnd, say };
   return (
     <>
       <main className="play-area ask">
@@ -94,7 +95,7 @@ function Solve({ card, problem, guided, cold, onSlip, onAnswer, onNext }: Props)
         {over === 'missed' && cold && <Rule card={card} />}
         {working && <Working lesson={working} step={step} />}
       </main>
-      <Dock tone={said.tone} said={said.text}>
+      <Dock tone={said.tone} said={said.text} nth={nth}>
         {!over && <button id="how" className="link" onClick={() => onEnd('missed', problem.kind === 'mistake' ? problem.why : '')}>I don’t know. Show me how.</button>}
         {step > 0 && <button id="prev" className="icon" aria-label="Back one step" onClick={() => setStep(step - 1)}><Back /></button>}
         {step + 1 < steps && <button id="skip" className="link" onClick={onNext}>Skip</button>}

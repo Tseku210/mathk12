@@ -6,6 +6,7 @@ Helps students remember the math formulas, theorems and tricks they keep forgett
 - **What it does:** a student puts a rule back together from its pieces, uses it on a new problem, and sees it again just before they would forget it.
 - **How it asks:** the same rule comes back in different ways. A student types an answer, picks one, picks everything that fits, puts a mark on a number line, or finds the wrong line in someone else's work. Some questions have a picture or a small story. Each card uses the ways that suit its rule.
 - **How it grades:** the app checks every answer and says what went wrong. Students never grade themselves.
+- **When a rule comes back:** a formula called FSRS plans the day. The review then moves to the nearby day with the fewest reviews, so they do not pile up. A missed rule keeps its planned day.
 - **How it explains:** one small step at a time, with the numbers of the problem the student missed. Each step does one calculation or shows one picture, and the rule comes last. When a step calculates something, the math changes on the screen: `(5 − 2)` closes up and becomes `3`. Every card has an explanation like this, except 8 that have a picture students can play with instead. Near the end of most explanations the student does one calculation, and can then open one more example with the numbers left out.
 - **What it isn't:** a full math course or mental math practice. Students already use other apps for those.
 

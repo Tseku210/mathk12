@@ -13,6 +13,7 @@ import { build, later } from './queue';
 import type { Item } from './queue';
 import { pieces } from './recall';
 import type { Result } from './recall';
+import { spread } from './spread';
 
 export type Screen =
   /** A new card. The student can learn it, or be tested when they know it already. */
@@ -108,8 +109,10 @@ function mark(queue: Item[], news: Partial<Item>): Item[] {
 }
 
 function grade(p: Progress, id: string, g: Score): Progress {
-  const old = p.cards[id];
-  return { ...p, cards: { ...p.cards, [id]: { ...review(old?.s ? old : null, g, today(p)), n: (old?.n ?? 0) + 1 } } };
+  const old = p.cards[id], d = today(p), memory = review(old?.s ? old : null, g, d);
+  // A missed rule keeps its exact day. Any other goes to the quietest day nearby.
+  if (g > 1) memory.due = d + spread(memory.due - d, gap => Object.values(p.cards).filter(c => c.s && c.due === d + gap).length);
+  return { ...p, cards: { ...p.cards, [id]: { ...memory, n: (old?.n ?? 0) + 1 } } };
 }
 
 // ---- Practice

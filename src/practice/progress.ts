@@ -6,8 +6,11 @@ import type { Memory } from './fsrs';
 
 export const KEY = 'math-rules-v1';
 
-/** A card that was started. It has no memory until it is graded, and n counts its grades. taught: the student did the first problem after the explanation. */
-export type Started = (Memory & { n: number; taught?: undefined }) | { s?: undefined; n?: undefined; taught?: true };
+/** What a missed card still needs: the whole rule, or only a problem when the student put the rule back together. */
+export type Owed = 'rule' | 'problem';
+
+/** A card that was started. It has no memory until it is graded, and n counts its grades. taught: the student did the first problem after the explanation. owed: it was missed and not right since, so it comes first the next time. */
+export type Started = (Memory & { n: number; owed?: Owed; taught?: undefined }) | { s?: undefined; n?: undefined; owed?: undefined; taught?: true };
 
 export interface Progress {
   cards: Record<string, Started>;
@@ -40,7 +43,7 @@ export function load(): Progress {
       if (PER_DAY.includes(o.perDay)) p.perDay = o.perDay;
       if (Array.isArray(o.days)) p.days = o.days.filter(Number.isInteger);
       if (Array.isArray(o.grades)) { const g = GRADES.map((_, k) => k).filter(k => o.grades.includes(k)); if (g.length) p.grades = g; }
-      for (const id in o.cards) { const c = o.cards[id]; if (byId[id] && c) p.cards[id] = [c.s, c.d, c.last, c.due].every(Number.isFinite) ? { ...c, n: +c.n || 0 } : c.taught ? { taught: true } : {}; }
+      for (const id in o.cards) { const c = o.cards[id]; if (byId[id] && c) p.cards[id] = [c.s, c.d, c.last, c.due].every(Number.isFinite) ? { ...c, n: +c.n || 0, owed: ['rule', 'problem'].includes(c.owed) ? c.owed : undefined } : c.taught ? { taught: true } : {}; }
     }
   } catch { /* Storage is blocked or damaged, so start fresh. */ }
   return p;
@@ -63,12 +66,15 @@ export function practiced(p: Progress): Progress {
   return p.days.includes(d) ? p : { ...p, days: [...p.days.slice(-60), d] };
 }
 
+/** The day a started card comes back. 0 when it is waiting already: it was explained and not tested yet, or missed and not right since. */
+export const dueDay = (c: Started) => c.s && !c.owed ? c.due : 0;
+
 /** When a card comes back, in words. */
 export function status(p: Progress, id: string) {
   const c = p.cards[id];
   if (!c) return '';
   if (!c.s) return 'Learning';
-  const n = c.due - today(p);
+  const n = dueDay(c) - today(p);
   return n <= 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`;
 }
 

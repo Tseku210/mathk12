@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { byId } from '../cards/deck';
 import { TOPICS } from '../cards/rules';
 import type { Card } from '../cards/types';
-import { LEVELS, level, status, today } from '../practice/progress';
+import { LEVELS, dueDay, level, status, today } from '../practice/progress';
 import type { Level, Progress } from '../practice/progress';
 import { mine } from '../practice/queue';
 import { useApp } from './app';
@@ -18,8 +18,7 @@ const Meter = ({ p, cards }: { p: Progress; cards: Card[] }) => <span className=
 export function ProgressPage() {
   const { s: { progress } } = useApp(), d = today(progress), started = Object.keys(progress.cards).flatMap(id => byId[id] ?? []);
   const cards = mine(progress);
-  // A rule that was explained and not tested yet comes back today.
-  const due = (card: Card) => { const c = progress.cards[card.id]; return c?.s ? c.due : 0; };
+  const due = (card: Card) => dueDay(progress.cards[card.id] ?? {});
   const groups: [string, Card[]][] = [
     ['Today', started.filter(c => due(c) <= d)], ['Tomorrow', started.filter(c => due(c) === d + 1)],
     ['This week', started.filter(c => due(c) > d + 1 && due(c) < d + 7)], ['Later', started.filter(c => due(c) >= d + 7)],

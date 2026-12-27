@@ -8,11 +8,12 @@ import type { Card, Grade, Html, Problem } from '../cards/types';
 import { review } from './fsrs';
 import type { Score } from './fsrs';
 import { fresh, load, practiced, save, today } from './progress';
-import type { Progress } from './progress';
+import type { Owed, Progress } from './progress';
 import { build, later } from './queue';
 import type { Item } from './queue';
 import { pieces } from './recall';
 import type { Result } from './recall';
+import { spread } from './spread';
 
 export type Screen =
   /** A new card. The student can learn it, or be tested when they know it already. */
@@ -108,8 +109,16 @@ function mark(queue: Item[], news: Partial<Item>): Item[] {
 }
 
 function grade(p: Progress, id: string, g: Score): Progress {
-  const old = p.cards[id];
-  return { ...p, cards: { ...p.cards, [id]: { ...review(old?.s ? old : null, g, today(p)), n: (old?.n ?? 0) + 1 } } };
+  const old = p.cards[id], d = today(p), memory = review(old?.s ? old : null, g, d);
+  // A missed rule keeps its exact day. Any other goes to the quietest day nearby.
+  if (g > 1) memory.due = d + spread(memory.due - d, gap => Object.values(p.cards).filter(c => c.s && c.due === d + gap).length);
+  return { ...p, cards: { ...p.cards, [id]: { ...memory, n: (old?.n ?? 0) + 1 } } };
+}
+
+/** Saves what a missed card still needs, in case the student leaves. Nothing when it went right. */
+function owe(p: Progress, id: string, owed?: Owed): Progress {
+  const card = p.cards[id];
+  return card?.s ? { ...p, cards: { ...p.cards, [id]: { ...card, owed } } } : p;
 }
 
 // ---- Practice
@@ -126,7 +135,7 @@ export const test = (s: State) => next({ ...s, progress: { ...s.progress, newN: 
 
 /** The student could not recall the rule, so it is explained next. The grade is saved now, because the answer is on the screen. The screen stays until they move on. */
 export function forgot(s: State): State {
-  const [{ id, mode }] = s.queue, progress = mode === 'again' ? s.progress : grade(s.progress, id, 1);
+  const [{ id, mode }] = s.queue, progress = mode === 'again' ? s.progress : owe(grade(s.progress, id, 1), id, 'rule');
   save(progress);
   return { ...s, progress, queue: mark(s.queue, { mode: 'again', stage: 'missed' }) };
 }
@@ -147,9 +156,9 @@ export function answered(s: State, { card, recalled, guided }: ProblemScreen, re
   const again: Item = { id, mode: 'again', recalled: recalled === 'missed' ? undefined : true }, more = guided && result === 'missed' && !!card.lesson?.more && !item.more;
   if (more) queue = mark(s.queue, { read: undefined, more: true });
   else if (item.stage === 'teach') { progress = { ...progress, cards: { ...progress.cards, [id]: { taught: true } } }; queue = later(queue, { id, mode: 'test' }); }
-  else if (item.mode === 'again') { if (missed) queue = later(queue, again); }
   else {
-    progress = grade(progress, id, missed ? 1 : item.slipped || both.includes('second') ? 2 : item.stage === 'test' ? 4 : 3);
+    if (item.mode !== 'again') progress = grade(progress, id, missed ? 1 : item.slipped || both.includes('second') ? 2 : item.stage === 'test' ? 4 : 3);
+    progress = owe(progress, id, missed ? again.recalled ? 'problem' : 'rule' : undefined);
     if (missed) queue = later(queue, again);
   }
   save(progress);

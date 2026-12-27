@@ -7,7 +7,7 @@ import { recall } from './fsrs';
 import { today } from './progress';
 import type { Progress } from './progress';
 
-/** learn: a new card. test: one that is due. again: one that was missed today. */
+/** learn: a new card. test: one that is due. again: one that was missed and not right since. */
 export interface Item {
   id: string;
   mode: 'learn' | 'test' | 'again';
@@ -51,12 +51,14 @@ export function build(p: Progress, extra: number): Item[] {
     const last = mixed.at(-1) ?? '', rules = alikeOf(last)?.rules ?? {}, alike = due.findIndex(id => id in rules);
     mixed.push(...due.splice(Math.max(0, alike < 0 ? due.findIndex(id => topic(id) !== topic(last)) : alike), 1));
   }
+  // Missed and not right since, because the student left. These come first. One that is due is tested, so that it gets a grade.
+  const owed = all.flatMap(([id, c]): Item[] => c.owed ? [c.due <= d ? { id, mode: 'test' } : { id, mode: 'again', recalled: c.owed === 'problem' || undefined }] : []);
   // A lesson that was left before its problem starts again.
   const taught = all.flatMap(([id, c]): Item[] => c.s ? [] : [{ id, mode: 'test', stage: c.taught ? undefined : 'teach' }]);
-  const reviews = [...mixed.map((id): Item => ({ id, mode: 'test' })), ...taught];
+  const reviews = [...mixed.filter(id => !p.cards[id].owed).map((id): Item => ({ id, mode: 'test' })), ...taught];
   const news = unseen(p).slice(0, Math.max(0, p.perDay + extra - p.newN)).map((id): Item => ({ id, mode: 'learn' }));
   // Two reviews, then a new card.
-  const queue: Item[] = [];
+  const queue = owed;
   while (reviews.length || news.length) queue.push(...reviews.splice(0, 2), ...news.splice(0, 1));
   return queue;
 }
